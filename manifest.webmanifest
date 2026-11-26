@@ -1,0 +1,14 @@
+{
+  "name": "Quarto do Lucas",
+  "short_name": "Quarto do Lucas",
+  "description": "O quarto do Lucas na internet: recados, álbuns, diário e playlists no estilo orkut.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#3a6ea5",
+  "theme_color": "#3a6ea5",
+  "icons": [
+    { "src": "imagens/icone-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "imagens/icone-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
+}

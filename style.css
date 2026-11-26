@@ -3533,13 +3533,17 @@ body.cel-app-janela #minado .placar-minado { max-width: 360px; margin: 0 auto 6p
 
 /* janela de conexao: primeiro escolhe o idioma, depois disca */
 .escolher-idioma { display: none; margin: 6px 0 4px; text-align: center; }
-.escolhendo .escolher-idioma { display: block; }
 .escolhendo #discando-texto, .escolhendo .barra-xp, .escolhendo .acoes { display: none; }
-.escolher-idioma p { margin: 0 0 8px; font-weight: bold; }
-.escolher-idioma small { font-weight: normal; color: #555; }
-.escolher-idioma div { display: flex; justify-content: center; gap: 8px; }
-.escolher-idioma .btn { display: inline-flex; align-items: center; gap: 5px; padding: 4px 14px; }
-.escolher-idioma .btn.marcado { outline: 2px solid #316ac5; }
+.escolhendo .escolher-idioma { display: flex; justify-content: center; gap: 14px; }
+.escolher-idioma button {
+    display: flex; flex-direction: column; align-items: center; gap: 4px;
+    width: 92px; padding: 8px 4px 6px; border: 1px solid transparent; border-radius: 3px;
+    background: none; font: inherit; font-size: 12px; color: #000; cursor: pointer;
+}
+.escolher-idioma img { width: 48px; height: 48px; image-rendering: pixelated; }
+/* selecao azul igual icone da area de trabalho do xp */
+.escolher-idioma button:hover, .escolher-idioma button:focus-visible { background: #dbe8fb; border-color: #9cbbe8; outline: none; }
+.escolher-idioma button:active { background: #c1d6f6; }
 
 /* volume da bandeja: liga e desliga os sons do site */
 .volume-bandeja { position: relative; padding: 0; background: none; border: 0; line-height: 0; cursor: var(--mao); }
