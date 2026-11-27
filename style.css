@@ -607,11 +607,6 @@ button.fl-jogo:hover .ico { transform: scale(1.1); }
 .arcade-dica { margin: 0 0 8px; color: #6dff6d; }
 .arcade-dica.pequena { margin-top: 8px; font-size: 10px; color: #888; }
 .arcade-letras { display: flex; justify-content: center; gap: 2px; flex-wrap: wrap; }
-.arcade-casa { display: flex; flex-direction: column; align-items: center; width: 34px; cursor: var(--mao); }
-.arcade-casa b { display: block; width: 100%; font-size: 26px; line-height: 34px; color: #fff; border-bottom: 3px solid #444; }
-.arcade-casa.atual b { color: #ffe000; border-color: #ffe000; animation: pisca-arcade .8s steps(2) infinite; }
-.arcade-casa button { background: none; border: none; color: #00c8ff; font-size: 12px; padding: 2px 6px; cursor: var(--mao); }
-.arcade-casa button:hover { color: #ffe000; }
 .arcade-digitar { position: absolute; opacity: 0; width: 1px; height: 1px; pointer-events: none; }
 .arcade-botoes { display: flex; justify-content: center; gap: 10px; margin-top: 8px; }
 .arcade-botoes button {
@@ -673,6 +668,14 @@ button.fl-jogo:hover .ico { transform: scale(1.1); }
 }
 .led-abas button:hover { color: #fff; border-color: #777; }
 .led-abas button.ativa { color: #000; background: #f3f08a; border-color: #f3f08a; }
+.led-trocar { position: relative; z-index: 1; display: block; font-size: 11px; margin: 8px auto 0; padding: 3px 8px; border: 1px solid #444; background: none; color: #3dff5c; cursor: var(--mao); }
+.led-trocar small { color: #aaa; font: 10px Verdana, sans-serif; }
+.led-trocar:hover { border-color: #3dff5c; }
+/* aviso de recorde salvo sozinho (canto de baixo) */
+.arcade-aviso { position: fixed; z-index: 9000; left: 50%; bottom: 48px; transform: translateX(-50%); padding: 8px 14px; background: #000; border: 2px solid #f3f08a; box-shadow: 0 0 0 2px #000, 0 4px 14px rgba(0,0,0,.6); color: #fff; text-align: center; cursor: var(--mao); transition: opacity .5s; }
+.arcade-aviso p { margin: 2px 0; }
+.arcade-aviso small { color: #aaa; font: 10px Verdana, sans-serif; }
+.arcade-aviso.some { opacity: 0; }
 .led-sair {
     position: relative; z-index: 1; margin-top: 10px; background: none; border: none; cursor: var(--mao);
     font-size: 13px; color: #fff; filter: drop-shadow(0 0 3px #fff); animation: fl-pisca 1s steps(1) infinite;
@@ -683,9 +686,41 @@ button.fl-jogo:hover .ico { transform: scale(1.1); }
     .led-lista { font-size: 13px; }
     .led-lista li { grid-template-columns: 48px 1fr auto; gap: 6px; }
 }
+/* tela do nome: mesmo painel de led do placar */
+.nome-led { max-width: 400px; padding-top: 6px; }
+.nome-letreiro { font-size: 28px; line-height: 1; }
+.nome-letreiro span:nth-child(2) { font-size: 32px; }
+.nome-led .led-high { margin: 8px 0 4px !important; font-size: 15px; }
+.nome-pontos { margin-top: 6px !important; color: #fff; font-size: 26px; filter: drop-shadow(0 0 5px #ffe000); animation: pisca-arcade .8s steps(2) infinite; }
+.nome-casas { position: relative; z-index: 1; display: flex; justify-content: center; gap: 4px; margin: 2px 0 12px; cursor: var(--mao); }
+.nome-casas span {
+    display: flex; align-items: center; justify-content: center; width: 28px; height: 36px;
+    font-size: 22px; color: #ffe000; border-bottom: 3px solid #444; filter: drop-shadow(0 0 3px #ffe000);
+}
+.nome-casas span.atual { border-color: #ffe000; animation: cursor-nome .8s steps(1) infinite; }
+@keyframes cursor-nome { 50% { border-color: transparent; } }
+.nome-teclado { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.nome-teclado div { display: flex; gap: 4px; }
+.nome-teclado button {
+    width: 28px; height: 28px; padding: 0; background: #06061a; border: 1px solid #2a2a66; border-radius: 3px;
+    color: #7fd6ff; font-size: 13px; cursor: var(--mao); filter: drop-shadow(0 0 2px #3d6bff);
+}
+.nome-teclado button.larga { width: auto; padding: 0 10px; font-size: 11px; color: #ff9d42; }
+.nome-teclado button:hover { background: #f3f08a; border-color: #f3f08a; color: #000; filter: none; }
+.nome-teclado button:active { transform: translateY(1px); }
+.nome-ok {
+    position: relative; z-index: 1; margin-top: 12px; padding: 6px 22px; cursor: var(--mao);
+    background: #000; border: 2px solid #3dff5c; border-radius: 3px; color: #3dff5c; font-size: 16px;
+    filter: drop-shadow(0 0 4px #3dff5c);
+}
+.nome-ok:hover:not(:disabled) { background: #3dff5c; color: #000; }
+.nome-ok:disabled { opacity: .35; cursor: default; }
+.nome-dica { position: relative; z-index: 1; margin-top: 10px !important; color: #aab; font: 11px Verdana, sans-serif; }
+.nome-pular { position: relative; z-index: 1; margin-top: 4px; background: none; border: none; color: #667; font: 10px Verdana, sans-serif; text-decoration: underline; cursor: var(--mao); }
+.nome-pular:hover { color: #aab; }
 @media (max-width: 420px) {
-    .arcade-casa { width: 26px; }
-    .arcade-casa b { font-size: 20px; line-height: 28px; }
+    .nome-casas span { width: 22px; height: 30px; font-size: 18px; }
+    .nome-teclado button { width: 25px; height: 30px; }
 }
 
 .cadeado { margin: 4px auto 6px; }

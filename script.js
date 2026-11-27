@@ -1024,14 +1024,15 @@ const CANAIS_TV = [
     { nome: 'Gasparzinho (1945)', tipo: 'desenho', segundos: 536, videos: ['rpKNy9a2IHA', '1gwchhoPW1s', 'RsntoM9jsQ8', 'IYJS38FELvc', '4RZ0cDCzrTA', 'NB2cJDq9rOY', 'RH7ZDt8LftA', '3L3wEytRQx0', 'c5T-AIqWZMw'] },
     { nome: 'Charlie Chaplin', tipo: 'filme', segundos: 1539, videos: ['tXNTVJ_YZn0', '4-rOPwnHjLQ', 'i15UCTIdfwI', 'GnWAQ5wYWvk', 'Yw88YvUt818', 'UbH_bTLNr4k', 'f4ZTg0hA78U', 'tGs7yUfbvW8', 'tcnHLeiMDyY', 'Mv1sExF2-Ug', '36v8vXM3RXE'] },
     { nome: 'Cavalo de Fogo', tipo: 'desenho', segundos: 18134, videos: ['rfz1YpPsQa0', 'DHfypI5gO0w', 'tVSo4KTXM0I', 'Qq-xwVO1Lh8', 'Gix8Xt6U6Dg', 'jl5JjDxxO2o', 'ewTYQqFI9is'] },
-    { nome: 'Filmes da Barbie', tipo: 'filme', segundos: 4803, videos: ['-eCEAeDGDTg', 'lBpitQv-kTI', 'dbJDXswQYBM', 'x27iPHXvJk0', 'P2eo828nhlw', 'Xwr5_gKDxMU', 'IUhbjILWSPA', 'Gw9UrQweDJk', '6DQKW_sUvU8', 'eDXGONkSNWw', '3oUMf4Y-H54', '1UJH8hs_7hQ', 'm3_TtoXVMz8', 'MqTNRCgqa3A', '1QzbHr_2kYM', '3d3UGeStr2E', 'MVh-mEHGv-s', 'o7KKKN4pR58', 'EO0E4dpIeqA', 'nMBI82jIyOg', 'QkV64UP4TJw', 'dj5ddpnO2CY', '7P9STGwJIi0', 'mbLruQq2i2Y', 'F81iziByDoQ', 'OnS6dVc4UK8', 'anJvK5Mozxs', 'i7tWKm572gw'] },
-    { nome: 'Moranguinho (anos 80)', tipo: 'desenho', segundos: 2758, videos: ['2GaNHPudtAA', '3-cf3jkfq9E', 'iy5aMov-1rw', 'SRD9OUx2d0c', 'yjTNixHM5ks', 'KVoWGzKz6nI', '5QicfQefD64', 'W2R-diGVoIo', 'WObvMJQnWik', 'cDkt6YOmAMY', 'Ee-7SZQfqs8'] },
-    { nome: 'Moranguinho em Tutti Frutti', tipo: 'desenho', segundos: 1338, videos: ['3ohZ3E5fiII', 'GXiHxMfuzZw', 'pAZ2-aMbmmA', 'YM5PrmGo4Hs', '-eVKBAgOFzs', 'Ikr-Ep3UVjE', 'fKAv2_ETGB4', 'iPkkfsNRISI', 'grSoi8i3v_Q', 'bxafz6njMbs', 'cnPE_ESEd5g', 'hWKa4HSsf2A', 'Q-6_uXX3KZM', '2ujp54G4OW4', '8UQDTO4j_3A', 'e9ZS7v9wBFQ', 'znGCyJgZKu8', 'cpofcMwFt_Y', 'RXb-dloLVcs', 'IvoIKvGOeuE', 'OnamQo70dnU', 'zfahZpGMNe0', 'GPgU9lfBfXU', 'a2Hrami9Lag', 'AAfgyJwMtt0'] },
+    { nome: 'Filmes da Barbie (clássicos, até Agente Secreta)', tipo: 'filme', segundos: 246, videos: ['3oUMf4Y-H54', 'UvDeor_51QQ', 'IE5n25WSYdU', 'dFlBrW9em_M', '_QT8Dy6Th84', 'HTI5EPWjwXk', 'dFENm6udyPk', 'y5RJ4w9K4I4', '1s2IyDnk_DA', 'Atx3-v7WX-g', '_mjLuMyZ-8c', 'OKosU8p-r5Y', '1XZML7BphBk', 'izVfAqLoJsU', 'PgFT6rSsfAE', 'ZCPVYi4-wio', 'fo9GzZoqpUY', 'wb6kBtxSlFA', 'xV6z-Sssj9Y', '3QNNjpmhSKc', 'kf64MmDBo3A', 'vt2pP_sL1nE', 'd_ChaJC05sU', 'Y01irmVTtIo', 'keA5Rnptd6E', 'EvZwrV00VTc', 'SIKbIwF8ctc', '8c05UvGChtE', 'r73lyCO66fE', 'GTURFePyD18', 'BKvE9a3uePI', 'UuSIie5sBak', 'FNQYtSVlQro', 'YDgvFQnmHOI', 'HZBNCn7g-NA', 'vIaT9qzMPKA', '8bOaZ4z0gQ4', 'woVZtiA0a5A', 'XLOPUbVXwp0', 'IB5UC3BzU9U', '6R0VatbaXUo', 'lv0EODMuvOg', '5mP7idRJeUI', 'P4UXcX2w1r0', 'dJVhnBnH3x0', 'wJV67unc5Zo', 'X9gBGvvY1iQ', '01jXCTYjQjo', 'is7q6R3LoH4', 'epSie3QOUQY', '4XCR4PeiLSg', 'ioqL0tG7VUM', 'JIqcKJqWrqQ', 'CaOqfCFPzgA', 'ua3yaahpf1k', 'oVq6jOWr6fQ', '5x-iYyJqTSw', 'RAuFyVirGWU', 'oP5aN7uYqks', 'q6Ph_KcydBA', 'Czxscr6ps_k', 'FcW9kAN93W0', 'ugZFa47n3Ao', 'ldGwVuJGlCM', 'w_ZpJ_37ln0', '0lgjJ0RI5m4', 'LHczASCrPpM', 'lBpitQv-kTI', '-eCEAeDGDTg', '-x6uA-yE86Q', 'XTpKhYARqmo', 'E8aNMw3DbHY', 'rCKUFoqEN3o', 'lRw3lCgVpuM', 'DJPetiLyTtE', 'TQXWD379lQI', 'eBnB-xHAVK0', 'Z1t7S7sVA3g', 'ee6z2JP9rZQ', 'ZfFalbR1F_k', 'CI0gFsW605o', 'QaIA120NbuI', 'YwJZX_zKH1k', '5pleth5WSVs', 'onwAcJnYFBA', 'ONaTwf1F2yQ', 'eT3hAQi66hE', 'bKprKIJwS7g', 'UlTYXiEaO5o', 'IrJAOl8w20I', 'cNkZ7qTqbGA', '4twqASe1TIk', 'JUYUr2VD-68', 'Z66CKStGNco', 'ghT-ZWr9gqY', 'GRglxVr-vyU', '_yZxvH1wLbI', 'PQ5rc-7rFFk', 'YOGL-hPSOis', 'QvWdJ5B7-1o', 'y3wH0pUTFcg', '954rxxf2z5A', 'YemQLuwnE4c', 'smjQh2qGX5E', '-6NucYXNHQA', 'jYeWXfmPaKA', 'PG1xvY1FdLc', 'PIjC8X-rc7g', 'WSiseoREpzw', 'MKDsl_qVfdo', 'RTNiSzHCk4w', 'neoEGPcN9QY', 'd6mKDoZ_HZ0', 'wz0WMuL5oI8', '0EUzRLMZeG8', 'JtGM5md_CbE', 'tDBT7x-n4dA', 'PPKeItnlaJc', 'si4NMa56BWU', 'ApY9TC0ShBE', 'iLXyfMQbQiI', 'YH-Rk6vp5tk', 'XM9uIUnn89Y', 'o9yxJlW5sPw', '5gYkY8r0HwI', 'UwU3Nh9jgnU', 'uW5QT9CuNH0', 'LhMz5HWlA3Y', '5xL6vhDdZCM', 'CuUo9yTZqhM', 'xvorpPSWYZg', '_CSeNoTbVQ0', 'Q0kpTBuvi54', '7jHb8NgiHQs', '5u8KmHSqVlg', 'CmSeyRw2AEI', 'WpZQtuKVQTQ', 'yIDMHzRYy7A', 'QI4X_QovWXY', 'KN4L8HgI5tY', '_0BUhS5Y9kY', 'tIiymZouQE0', 'mkXBGm4sjmk', 'rWIRoScn5WM', 'sBYgKf8y4oM', 'twdUCx9mtck', 'qyotgqWDPbE', 'fBi0Hr00lzY', 'FOMmjG4OHzc', 'dTQ6ZJQw03s', '5m061HOV-S8', 'lz3ZCdYyeOs', 'U7iq5ig6iB0', 'CX59CraDXfg', 'Oge0PDVlBsA', '0TcaDN1HUWk', '_RH8SKpSJgA', 'I-qMnhFXZXc', 'Wxkt9ltL7ZY', 'fbPxRQtFOmA', 'xKRsBSZsAMY', '6t4IDHaoTQI', 'eQS5kbwCyhI', 'w6sDUdLOOgc', 'qwoyfuC3EyM', 'F1FIicpzmfI', 'fcuebQ9f8Kw', 'cZ7AzWqfcAY', 'UO0rN78wSZs', 'uX37hxd7cSE', 'rp2bxSPYTII', 'mwEy8uaWNRM', 'olurLD-pJ3w', 'YjEgAsKlakM', 'XJcW0t6TeSE', 'L53h0Zx7f8Q', 'a7cjFD2c8xA', '2pAXXoEKVKk', 'aI7fsyeCz5M', 'kLJgLklaMmQ', 'pLtm5sCIkw8', 'b8DDzqNX6zI', 'ZttABFrrKog', 'Feb1IvTnn8A', 'c8SPpSdqPPM', 'iWXeFEzexk4', 'B9PI7zhxk50', '05OgPlhH_T4', 'RmIrVVPS5zI', 'U2KyZrzg8KI', 'ZSd8Jgv2KHg', 'WZugRKff2KI', 'bSOBmj-M8Yk', '6pBubdSdFmc', '2TnElMKr_yc', 'UnxaWG3j98E', 'zGBByZy2gJk', '16iWBTQ6INY', '94mUBAttKrY', 'HZ6-NoAoCfg', 'VDJXA8K1e6w', '7tWcx3aUyBw', '3DdUgkMYnLQ', 'oyJaJqOXlt8', 'UtAQoExb43I', 'gUuNKEV3zcE', 'FnH9Mzn6DEY', '95H7JtqT8mE', 'ADj6FH0uQZY', '1YAHjJ_JlmQ', 'ePmDTMgKwsY', '-tGVgImsk1Y', 'XLt2qxfBGiU', 'ssHYlERJMgg', 'Wneq3S7o_Kk', 'Ntt5QpD8qv8', '0yrtD3a-Ywk', 'gXV1KTgiDUY', 'M16c4-WrLQg', 'ZuRitgsDAeE', 'leDB7-263oI', 'Z1DV3_MJ47w', 'eOOx_wi57vQ', 'lVFv3TNF_Ag', 'YpgNCkMi8eE', 'i9uDpmm_tA4', 'Ly9ptBCIPGU', 'mai3kEBoq9E', 'EF-o6F7nuPs', 'DE395S8XWP4', 'quNNBuvrp2o', 'xBOXxiA4J_I', 'HfgADZD7wIQ', 'ccObqNrG2Cg', 'gWi57KqyuJM', 'qQTcxewACF0', 'vGkLxBlxQqw', 'dYmTTUJ-jSg', 's2tgN0hkHhc', 'CS0wcWUCmV4', '2UN3VffGTnQ', 'vhfIWFz-Tsw', '6hxyYOmoy4Q', 'RdombHiQN7Q', 'dbJDXswQYBM', 'o7KKKN4pR58', 'PuURq8IUyVA', 'BjdMi8zP_8U', 'J3sQLYKMG_g', 'b2-K_WGa6tI', 'd36oFKfsWh4', 'UJi8iOh8bLU', 'upDtzYYoC6I', '_AwAkXfYkLQ', 'XahRUt_IUlg', '5ZW2XHxMkd0', 'OpeXmqPR51A', 'SEPrMsVqLVs', 'KrXsnQDbxOM', 'uWpB9wwU7fQ', 'Q4Ukf98-5vw', 'N63rOPYOJxM', '7PNfdMnntz0', '-k7Fk05EfXQ', '-g06TVne55w', 'P76o9avgsGM', '3z6ReT_n1jA', 'txlkk6RD17E', 'j4JETKTjTew', '0Ov_cpQo-_8', 'vUrNT7zEP-E', 'JUEGD2HnRmE', '2HwHRZbb9_M', 'cJ0ApppQWfQ', 'f3j-p_k88MM', 'GIkK2reVtEI', 'bZnUlmSpELU', 'tjLYko0_jzI', '0bH1fKRj11s', 'zsmooEp9y1s', 'WCGsdeAr3sU', 'T8-8ldLYhz0', 'GOVsozYFMC0', 'j8TXflNpAGA', 'tIDWTwKvCCI', 'Kpbx78YmG4Q', 'YbrBX7C2mBg', 'ENbTOzQiHqk', 'LVsvTZWJ92g', 'o0VoNc114kE', 'rhU21RqUY-E', 'QW5dpI8Hle8', 'JGN7jvcJP2g', 'TE6qlxnYMKM', 'nn_MFHNj7cc', 'NIXeqBSIhAE', 'ZxjrTL0VyIs', 'KrGTyyd7iSg', 'j0O9npXlnGU', 'iJXsAn9eh58', 'YSqL70fcFpU', 'x2OUx6Dzgg0', 'SnVfv7SmASc', 'iOGQoGJi6Qs', 'SfRDXgiudSk', '7OmXlivtZ24', 'vh5V4344yGU', '4uv4q5HL6Mg', '3cdwPccDGDY', 'q22zpfdfwrs', 'tCPJaNBkEQo', 'lKrjxqoqnoI', 'UqOBqI300lA', '5dgjA1AZEPQ', 'EX0i-2I9L1Y', 'ziH900ODey4', 'IHWky_b6llw', 'faKrfXk27v4', 'R0vLodbI0Eo', 'x27iPHXvJk0', 'Pv_srRFq0G0', 'C8N83pagWqQ', 'MSBmPNcQVRw', 'PFdxMevZiIs', 'lceCnKJiyTM', '0tZsgddOWIc', 'ivK0HQXGWGM', 'oFrZBAOUKus', 'QlBVANQVDWs', 'J41DC3dfB1Q', 'F7sYZqLbObQ', 'wTg00mg8Vog', 'qNrmO_73vds', 'sZFoPE0Ho6g', 'wiI0s_lF674', 'je3_oPBeVUs', 'd8Lp4uLPlJI', 'wuG7x5JrTg8', 'EKFvZO6Omks', 'djVPKWLZWzU', 'NK-M_UYLkxs', 'gw7EGrwx1O8', 'tD11Oigjyn0', 'CYR1tXcNxL4', 'UFCBcq9p1mY', 'nk3aQqJXQPY', 'il_56YsjAOU', 'YdFx-l55gVw', 'iAKd0katt-o', 'LKICICantoY', '_9iIp0bZyIo', 'JJMSOMCh7Mg', 'NM5nbZiFF6M', 'L3heM4Xaky4', '2ZLRMiOxqKQ', 'r2-5_7IIiAg', 'YHY3EHkly98', 'kt41FvlnnpE', '2lgFVkle_KE', 'F81iziByDoQ', 'P2eo828nhlw', 'AJKt6hXfAyA', 'icByTvdaav4', 'eXvov5SbpxA', 'moPvM2xq5W0', 'NB4HavVIkKs', '_Wbwsuyz0LE', 'X10lp1HxrNM', 'vqjDGjUkjSQ', 'LYrDYWgeB_o', 'jlK6Vzlm5sw', 'Y4y7uKYr5_Q', '2BlzXvcvzIE', 'xvgWeyahUB4', 'Tj38_l9tpiM', 'cXLrFVxhycY', 'zCGAklGC2YU', 'v-iOnKiE5r4', '7kE_I3k01Ng', 'f8JLB2OcdLM'] },
+    { nome: 'Moranguinho (anos 80 e 2003)', tipo: 'desenho', segundos: 2400, videos: ['iy5aMov-1rw', 'SRD9OUx2d0c', '5QicfQefD64', 'W2R-diGVoIo', 'pAjZF-MUC2g', 'QUzpnS8NWEI', '6xl5DYKng3A', 'wv-ih7goCN0', 'g1vJf1E8hMQ', '2OLt54pH13s', '3fDMNd6iGZU', '3-cf3jkfq9E', 'bqrjN5HGkmw', 'Ee-7SZQfqs8', 'WObvMJQnWik', 'cDkt6YOmAMY', 'mrDDPgqlKYw', 'yjTNixHM5ks', 'KVoWGzKz6nI'] },
+    { nome: 'Moranguinho: Aventuras em Tutti Frutti (temporadas 1 a 4)', tipo: 'desenho', segundos: 1325, videos: ['3ohZ3E5fiII', 'GXiHxMfuzZw', 'pAZ2-aMbmmA', 'l-L2Ttl91zg', '9ChiuXmBXU0', 'YM5PrmGo4Hs', '-eVKBAgOFzs', 'df5ciuuLHxg', 'Ikr-Ep3UVjE', 'fKAv2_ETGB4', 'Lyzn5zCzBvA', 'djf541AYh-w', 'x4ANpWouniw', '-UzO5hPrtqY', 'iPkkfsNRISI', 'YpdKkDDjJzI', 'ILzzxhNfm2c', '7qgMrsfg8Dk', 'Heff_VFL5Qg', 'grSoi8i3v_Q', 'bxafz6njMbs', 'cnPE_ESEd5g', 'hWKa4HSsf2A', 'F1R8ZQqglgk', 'cva9yFWMmUs', 'Q-6_uXX3KZM', '2ujp54G4OW4', '8UQDTO4j_3A', 'e9ZS7v9wBFQ', 'znGCyJgZKu8', 'cpofcMwFt_Y', 'RXb-dloLVcs', 'IvoIKvGOeuE', 'OnamQo70dnU', 'GR967y-X-WM', 'zfahZpGMNe0', 'GPgU9lfBfXU', 'a2Hrami9Lag', 'AAfgyJwMtt0', 'kVCd6FW62Uc', 'uTo0h3mi5-I', 'hJRQcUQny94', 'NqhfKKoJOME', 'GdS687oE5F4', 'dEXUApTmqXI', 'dwJmHkxsvHA', 'YJ83FkGsxD8', 'U_cl35QjJcM', 'DTtwOWUYfls', 'loKnSCJGBIw', 'xRiSn3a-XOE', 'd7EN4RFZWn0', 'asUMThvODko', 'AZjYBRh2BUI', 'yZGYAaBu-SM', 'QkPeFK8VHtQ', 'vtyrPcTETy4', 'bpMWNmSttUc', '-kch7E0mm9o', 'BChxBZVQE40', 'H_lcD2mI-f8', 'zYcdWK1EJV8', 'g8cJ01yXUMw', 'SwKuDeec50A'] },
+    { nome: 'Moranguinho na Cidade Grande', tipo: 'desenho', segundos: 481, videos: ['KEGgekwd8Jk', '1JmpPFsNJDw', 'aUOPWmkxie0', 'Om1M0s7tPXY', 'ZIAxyqmvTSw', '9duYv8RPz3g', 'fKOldTyAEzk', 'xeflk-gH-J0', 'VrSGy7VV_xI', 'L695rqQlHUU', 'Qzo2QB3ArLw', 'bAZ5J2BSAEA', 'kPDJq8kArW0', '6pqNgsyRmZk', 'jqc0BJXesCA', 'GYNOxh68oSQ', '-6uLzEjtOm8', '5rIq8TSUrUQ', 'B5n9z5CGxcU', '6A6Q8NTiJUc', '31De6Wde3yM', 'DgiMDFLM-04', 'Z-pgQqB7lUY', 'UBbSUausMPE', 'x1B9N2at0c4', 'LInxbOnp6-s', 'kHTaMen4sgk', '1MlT30iUpRI', 'j-V4UgHLOWM', 'WXCbdzlvSyU', 'qCx8t4-bFE4', 'N3tRozKKjWo', 'fOGPYPkDoOc', 'rsVTsVPOVwY', 'wVbRQFsFymA', '7l22x3DPtzc', '25CdUM8rGvk', '0foi7j57hJ0', 'KN3Aq150coU', 'V1SjwzBZyqY', 'EJiskzODLjc', 'yWl1EaAzWks', 'Ii6jItHVumM', 'MU9ihqGy9OQ', 'DW0xj_cye9k', 'LqrkV26B1UA', '3qJ9j9emCeI', 'LxajAhZ0cHw', 'FqOzrLAvWZw', 'sPH5uavSU8I'] },
     { nome: 'Zica e os Camaleões', tipo: 'desenho', segundos: 676, videos: ['0DV053nX0a8', 'pcmnjDdydsk', 't5nQ0O4_qjE', 'GMPX2wPNzzM', 'IqTei1GBW8o'] },
     { nome: 'Scooby-Doo', tipo: 'desenho', segundos: 3627, videos: ['iAXCN57j7NY', 'pvwh5YwmxEE', 'J1Fsfq57wdM', 'ZydHnUTqArQ', 'he0Y7tvFNTM', '3zyNEt6uH6I', 'C-upU-cb8CY', 'nUUO-1io5pw', '0ZU5NafgZpQ', 'K5OaMRiMcQk', 'u8H7ExCFqM8', 'OnMC30iDR3s', 'NeS5RzlggnQ', 'n5mwarF-dek', 'kvoPHbt4F6s'] },
     { nome: 'Irmão do Jorel', tipo: 'desenho', segundos: 3608, videos: ['1kDGtRuPGx4', 'Iywamsi11tQ', 'RPf8cYrA9wQ', '2i2xfBEmYZc', 'tVZiwfVOkGw', 'cReHy_vzXXQ', 'MaKF-pDn2wc', 'BhF6mkQtObw'] },
     { nome: 'Historietas Assombradas', tipo: 'desenho', segundos: 715, videos: ['9HGK9Q7Aq6M', 'ljvKUIpNhAU', 'cSqhb1ER3J8', 'hRiYYNZq-u0', '8uMwKygw4RA', '9XYk01N8Xbk', 'NXMGgUs-tIw', 'Z_UyIoF0uyk', 'zF65VvQN8Ok', 'G6TwXrA2c_Y', 'jL8pnL4Vpyc', '00YsUnKiWl8', 'MxFmPqHNLlA', '1I3W73yWdBI', 'U5EndQ-M2qE', 'EoLTzTD_b7Y', 'Wwvekestvyc', 'kMlvUr5L-ag', '9QEDp9O8TuI', '9WdLOsH0mVY', '51n0LUnZBws', 'HJ6cgb3XRc4', '8pAGH4UE4Vw', 'sunTC0B5cps'] },
-    { nome: 'Oswaldo', tipo: 'desenho', segundos: 9129, videos: ['l5mZ6itKZoQ', 'HHS0ADKeS48', 'EJBLgaJwDcE', 'LtJkykxMI0Y', '9ogzjr30fNU', 'WF_LloQ7dSg', 'kzWY2g2U6rM', 'DygCnbOcZu0', 'CD6QSAhKJfo', 'Wc1ujvyMCxo', 'M8lZhQmQ0lg', 'Anu0h2kvzzY', '42XeXOYDgjE', 'EEgvH7ddWYo', 'q2JqEarol3U', 'p9b3JPUU8GA'] },
+    { nome: 'Oswaldo (temporadas 1 a 4)', tipo: 'desenho', segundos: 695, videos: ['vcA-x3wkBQU', 'Xe-q7StBfWM', 'xt9S7qgBKGg', 'LtJkykxMI0Y', '3YC9s4_VVGc', 'XPExT_J7TcU', '04cu_Qrw85g', '9ogzjr30fNU', 'PVByN6pHwok', 'c91dZRewFQo', 'S9jWR61D32M', 'WF_LloQ7dSg', 'uMAjcKWmHk0', 'rboOXlabR84', 'XTDScECeiYc', 'qmgZlSG93_8', 'kzWY2g2U6rM', 'Lpn06sO1AR4', 'DygCnbOcZu0', 'CD6QSAhKJfo', 'bFWt5P5VJao', '1pUKIZB0F6U', 'XVK-QVYQ3Hk', 'ZJ950dbFpbM', 'Wc1ujvyMCxo', 'M8lZhQmQ0lg', 'ut2n8q3Vci4', 'fOL21onYs0o', 'Anu0h2kvzzY', '42XeXOYDgjE', 'SwJ5sjhWkHQ', 'G1_LyqzfiAA', 'cQf4sDIg84Y', '2iy0nQXJeS0', 'EEgvH7ddWYo', 'bQhJe5roJD4', '6hSFWInGvfs', 'q2JqEarol3U', 'BBpVgLv9vCg', 'Ln0UHPlcSuI', 'HY9Fk9XSRsg', 'xyG2z0s9RNc', 'aB8zq6vJM3I', 'YBYpkojgOSk', 'pnUTDgc4lKU', '6muvEnBDslo', 'nsozfyG9kvE', 'wokOexW_7WI', 'ToSb9r4uC1U', 'bFnsCuEWa9o', 'jpY5nda7zeo', 'ZX_59HBT_ls'] },
     { nome: 'Sítio do Picapau Amarelo', tipo: 'desenho', segundos: 629, videos: ['lx9vXwDSoeE', 'svrLBdxEacU', 'PucpR2VtCCc', 'mQj_PiJe-ns', '5AcZXKJHJ24', 'Z2UoYMXW0HM', 'MBvlKEHoFKQ', 'f99x6q65JiM', 'nYFmRj4qmHs', 'jtA-MXnjfiU', 'ndd3izBaSII', 'KxEgVgT_NoA', 'vnDwdf8-Dxk', 'yUmUcj4TnUY', 'sKz7XyChwww', 'SDJ_vY0Tovc', 'Zyc9hTQLkA0', '-2xEANDyXMM'] },
     { nome: 'Os Backyardigans', tipo: 'desenho', segundos: 4276, videos: ['ykFDE0MHG38', 'ojO2QcVPUfU', 'oH_ZYUHvB2c', 'M_Jewy187NQ', 'vXUj3hCnpu0', '5QCLDrlt-ig', 'fhwpqyneBo0', 'AxGJxX_c7Y4', '5eoVjmquvGs', 'VDv3QbJNmdg', 'fueMMrnyBFY', '8t0JY8Ry94I', 'R9HVH_asEJI', 'BDtjra6I2ZE', '1-m4gvsHWGg', 'HJS7VZzg4S4', 'uhDIWkRhyPQ', '5jLYGo7VxeE', 'glJu9gEk3eA', '6PUkqKf9Quw', 'cjo9tgZXC18', 'uX87--cpaD8', 'aaf1izHpoCQ', 'sRVAa_Hvvos', 'e_ho88JJ0HU', 'kVepsVtF4t0', 'QaNvPH9niO0', 'RiEUw-hdLNs', 'pHd8qISpHoQ', 'C3GPmn6u2K0'] },
     { nome: 'Pingu', tipo: 'desenho', segundos: 2838, videos: ['vmsA4Usj8H4', 'Y0bOPRSi-9A', '8ZVaE1v1PEE', 'XnObkBRKoMs', '4bNgsSwXWVs', 'Z5G03rgd0Hw', 'tkHH3StbELU', 'sXLQgPgzTao', 'hF2B_Xy7rSA', '6EeccAG1TpM', 'qFr7FpS9jVM', 'Ke3hDOb7f3k', 'qbQXBaV4RA4', 'HhczvukU0ws', 'L0vOfoXjeu0', 'PpwYRAWTD8c', 'KWBTH7nR2JE', 'tySqNP-AiA4', 'HEJqMQRiwmQ', 'EYqSX8HQLKM'] },
@@ -1067,7 +1068,7 @@ const CANAIS_TV = [
     { nome: 'As Terríveis Aventuras de Billy e Mandy', tipo: 'desenho', segundos: 1434, videos: ['Tu8Q5l7jF0s', '8xG1ZWjxYwk', 'qbmDQW7WiU4', 'ze88dmjh-ew', 'AdRqiSte4VM', 'Ou_o7MksoRE', 'iqMsOWXMVls', 'YSeDm7A2VSU', 'DMqhTzVnmSg', 'xG0ZXE3qy2M', 'iVmgdohG4kI', 'MLLSs9Wl8Ag', 'ovkHs0h_4Is', 'zjmUwt7xLHc', 'VwZq3aaqwf4', 'iYfHt5exXJo'] },
     { nome: 'Pokémon (1ª temporada)', tipo: 'desenho', segundos: 1343, videos: ['z3hMX65Khtg', 'h6LFdBPjbf4', 'ObtS79k2NM4', 'PEUL-1_zGWI', 'COr4zRFX0Gw', 'iaxkOJZxzQM', 'RcBw50wD9_o', 'rcA8dMGOMCw', 'dJgDmrra3kM', 'nfpsYGAGzF0', 'JhhupHQlal8', '1TlOcjJodHw', '3l1lSNQxJA0', 'Cd-3_QOIjgU', '9wAKxOavTnw', 'R-GNznqs7cI', 'boY4QaYhBeM', 'T23nJU-KwZo', 'TYhdezzyqPo', 'hrANeOomxRw', '9IymXcXl4fk', 'rrQmjrZedac', 'XwpbJK-WE8Q', 'lKggkmrv7q4', '_LhB0LIQlQ0', 'f8mWMqLO88A', 'mRR7mbV0u4U', 'XpwNBGB6Fuo', 'RYdXQlBjjPI', '1PfJMmwI6b4', 'DhRYzCfjysY', 'dHuwaW3Vlh4', 'lSZ172BJoaE', 'xTmgJ8-HCtI', 'tuTr_cRGKds', 'XXuhIoEBB_M', 'pBXQbh0mtCE', 'J2MF6t_N8vo', 'Ss13Pnq6XII', 'pCCsYuiAIQ8', 'XTaSlC_OmV4', 'LzSRkzuKJM8', 'SpYyPHhvCFQ', '6ipxURw5U9w'] },
     { nome: 'As Aventuras de Tintim', tipo: 'desenho', segundos: 1374, videos: ['0g_BLThgoU0', 'Ayd4MMcl7Z4', 'Yha4ipJGNs0', 'fFtDL7ClXXw', 'PPcyRQZMi6w', 'Zy2R7QZSeYs', 'rjApxluAIK8', 'DiNLTel-O3s', 'WTKGktmeY2c', 'jysXNsKMuOI', 'dEyIaoAKYT0', '133uZp0wrgA', '8_21CK-gKDs', '1jSJE06wfVQ', 'YY1LMG4lkSE', 'GJmT_zwVRts', 'SfS57cE9CNY', '4ZtMoPoHLd0', '0GSigojplVU', 'ELsUawnFHRY', 'HLeMgquyU_U', 'w1n9CEUrtLE', '7hWxCGblymo', 'sm3M12vjhX4'] },
-    { nome: 'Aventuras com os Kratts', tipo: 'desenho', segundos: 1309, videos: ['RdILTtkbdmE', 'JHepsBYatmI', '6Zz0lXOQZ-8', '25G7jl-wH2w', 'RhS_UcD4dzw', '6RdpCoeLLHA', 'zezoXpVTrCo', 'URZlSaP0zzg', 'Ye5K5jEv2I0', 'nuxFuHzdh4c', 'm6tFRbmMh2A', '-11NJ_yMY0c', 'uvIgXeytbkQ', 'ce9o03VfvzU', 'hIWS9Whl7gk'] },
+    { nome: 'Aventuras com os Kratts (temporadas 1 a 3)', tipo: 'desenho', segundos: 1307, videos: ['25G7jl-wH2w', 'uS4TqmGtrMs', 'FPe6kBKPjp4', 'HAdvzJSMyFc', 'dZQRZpcH_hg', 'GxSi8JAZyKA', 'z9UNpQlNInc', '0KY1aM065bo', 'dFb0TQsvv5E', 'eceL_wE44Eg', 'oLWE7m8hHg0', 'ZdLg-0Xm024', 'QYEvcUUlD7Q', 'h_oPqM6nXgk', 'T05eHOwYkJQ', '6Zz0lXOQZ-8', 'h8aX0pfhvc4', '_JyAmQhKhKA', 'XXMKm62nInA', '6jnrvEZphgg', '9uJdEjdTHVE', 'sUuGYswT1p4', '7FFlx19_ex0', 'snHd5UyRgJM', 'a8eXjPHPYJo', 'jn_Fyu_nuAw', 'qcC9Q_cMNBQ', 'z62QzVsXFNY', 's7pZ6p5opUU', 'lGrO32S4Zec', 'RdILTtkbdmE', 'ik1IXOBYvbM', 'wNnd2rGdWq4', '02qT1a3MJSQ', 'Lv3nh03wDAM', 'f5_Ffsuly_8', 'QdEz_0iDC9s', 'Yc2tm6TeVCk', '_EmDh5LU4nw', 'e-PFvmHlp8k', 'V2aUM5sNYgw', '8flXH2tcQAA', 'azVY_fj6j58', 'ac1I-MPWOac', '0Mnk_fsTUFY', 'WubGKsXMsyM', 'OZSffQgJR8o', '2yvPbKsR7Vw', 'oXU4nwJGteU', 'ayvtPd_a8WA', '7IFMxCefPXo', 'aLL16aJ1NzM', '2lKeMaFW6fY', '4hlTCAbo1vE', 'JHepsBYatmI', 'xch-vEQxsuU', '4QQire6yQdw', 'g1PspsKwjDo', 'Ir4Eg9FFu44', 'sU2K1OxTB_c', '84kAhzR60ik', '8cwqwYvY6WQ', 'lOGhRGCcjd4', 'UjL6bEajOwQ', '3UD7_bDOJFI', 'YdjMwbKF_hQ', 'jpfOBudd7qs', 'aSQmVw4DdKU', 'Cwt6A2HXB4Q', '_mNLU6VjKhY', '4egGqUaHZCo', 'yR1rS33lRWc', 'pkqTKLH5as4', 'RhS_UcD4dzw', 'yHpCU7lGvBQ', 'ZkPsMUtDl_g', 'BMQOIZnguxU', 'Il_1yCzTEZc', 'rOWjyVv4ooM', 'Ma1lqrLMwD0', 'FAfVCMzfBPQ', '2BnzWWevXi0', 'UEjfgEQ05Rg', 'p3N5RkfBoAI', 'tSn0ysCJZyY', '33kkTTxt-Oc', 'HKoHJ3-Jr7Q', 'eRKZc3OEV4k', 'PkUofHcndJo', '_hH4moAnkkQ', 'jESibntJL18', 's0pkDnWS0mo'] },
     { nome: 'Polly World (filme, em inglês)', tipo: 'filme', segundos: 3973, videos: ['nxCgRKFWVb0'] },
     { nome: 'Pac-Man e as Aventuras Fantasmagóricas', tipo: 'desenho', segundos: 1355, videos: ['Os1NbXe4vZo', 'jsAb8ob2sx8', 'x3k6lqPfHFw', 'dsHYlCItEzA', 'KqB5XNj7aIg', 'UHy28mMc3dk', 'daAzwunWUiI', 'oVXfbWzXIOQ', 'fxrmQFpM_Qg', 'OvFzJF8zu1c', 'fz_kSF3FkPk', '3Qx15XFDK28', '9LTR_Zh-oS8', 'lz2rwlSR95U', 'vLmCJfFDHWM', 'ZltCmAf6PCE', 'vxfgasLqci0', '_i14m0KPC-k', 'L0_KntHGDCM', 'JQqPIAiO7SA', 'x1-XS2Zg5ME', 'AFgXjhp-b9g', 'kI-8K106ETI', 'qBhbNM0YTys', 'FiNknkGx7Ck', 'UoI9mTrHLLc', 'n0Sg0SN13eg', 'J33LJRNAtSk', 'z5-yNczliAE', 'gVUGjNi386k', '-ZJ6RrZqzA4', 'Wk8pJsqmINM', 'eBkKtPXFTa0', 'E-TRmM4OQyc', 'zPKGQa6d4Q4', '_wYZ8uWcPFI', 'NxAQBZQpEGo', 'AQamXhk-fGs', 'Ct9LAiV6bAI', 'ieVgvrBDz3c', 'tM_xXH1AD-A', 'kJdculOt5d8', 'SQhTE9VP964', 'tCf5KkY55PQ', 'U3wrrIKhk9w', 'gB2k2U-BYuQ', 'PV5rC26ZKV0', 'jTrgCT5VJ1Q', 'ebhgixMd4tY', 'OuXQQgW4RFs'] },
     { nome: 'Esquadrão Bizarro', tipo: 'série', segundos: 1320, videos: ['HkLOZE-m_R4', 'Ll0n7PKoELg', '6OF0gXrl4Dg', 'xEHL5cnlLOs', 'McfnJBCnZxU'] },
@@ -1084,11 +1085,15 @@ const CANAIS_TV = [
     { nome: 'Pedro e Bianca', tipo: 'série', segundos: 1478, videos: ['4Yb1bhX3j6c', 'u06SYeFBJ-A', 'MyLDNvwL6OQ', 'PiadxFtsWrw', '396rtdSvKqI', 'itUEO4n-gCs', 'Whv5rXQcK60', 'pt1zl0DbuC4', 'QBCub0IvEuI', 'VOWBSb7Pj_Q', '0-_hGWXGgKE', 'zL-9VmjeUsc', 'vQzv7RVCggE', 'MHp0zfTdZRM', 'ZYDcsxEUd_g', 'tFHYSDuBcDg', 'IKnnqcT8FgQ', 'Tdca2ZkqzaU', 'VqLL4fPqHZA', 'Ac1Ko3J2p54', 'XKfUuXhWSc4', 'BzOewXI8i7A', 'BAIAU8bUytA', 'DKyofReqsVs', 'QOUyHM5MnXw', '_Aap9Wnyjs0', 'pYqiA4Ux9vQ', 'Jp6SdgklRns', 'Zv6Q5glm88w', '6Q9FvswdppA', 'eN4265heFYU', '083slVp4_e0', 'eOgMt5gspOg', 'aLTv1Pxa4xk', 'FMNfHqu1iGg', 'KYJxE5geE2o', '_yTDSsyNzW4', '_IMG6fivZQU', 'lBsQ3uOQ2YE'] },
     { nome: 'Que Monstro te Mordeu?', tipo: 'série', segundos: 1932, videos: ['kmb2hmYq3gQ', 'GWm35h33-2g', 'RdSunzgPrrE', 's6c5vCg7lqY', '_iaL-rGkqhw', '7VHuaHRclE0', 'aIeuaXDPw8g', 'SVspAWKj6tA', 'SP5lR7zC9dY', 'Emnya6CoOnQ', 'Qj6A7YipUos', 'S-ZXWI8yG9k', 'HZw7-s2fzsw', 'VvTXgdN1fLQ', 'a4k8pjj0hn8', 'WFiRdyBYdf0', 'bruIeN2wS4Q', 'j1J9p32bMg0', 'K5_Az_u_CQQ', 'wtPnodrQS-o', '8Ox_xnOtCAk', 'HH_mDTsXvYk', 'Hu6Osdj5KTc', 'lHInvXTxgjs', '0rpj9sEA374', 'uIa2aVBo3hE', 'DRAIuZ6EqBI', 'u7QDCicFh0o', 'MQW7c7vZRL8', '5GrJyJr1tFg', 'qWKkC_SiX2E', 'NnieZO0_MEk', 'CRvyQWMkoRQ'] },
     { nome: 'Filmes Brasileiros: Os Trapalhões', tipo: 'filme', segundos: 4589, videos: ['5xOsSurzKw4', 'lbhPXV8RMZs', 'sOGjrrCv4yA', 'qja7vFscwjw', 'oowWe1ZOYrM', 'JD16lnPwQLo'] },
-    { nome: 'Filmes Brasileiros: Sucessos', tipo: 'filme', segundos: 6619, videos: ['bRRuJ6jIE2Q', 'fUtAamtCBew', 'XMe8wKUz1-g', 'bX4l_WnF7ig', 'UXxUYWxzBEA', 'QZOKwn6GIN0', 'zXiQqQEeKAw', 'uj3qjnpXLmM', 'S7csvGiocLc', 'CuPjODnuQ7Y', '1T-1pwcyN5c', 'yF5oM8pq92I', 'zP-nMen5APQ', 'qfdcZQ36u_A', 'r2N_dQ6iYUo', 'OpMwiYB_kiI', 'zer8MFw6AWg', '45-eIbA6kMY', 'RtBFWUc-brI', 'mo_rq5ctdFk', 'cQlC6eFjoc0', '9oMC5nrqEIo', 'NMKI9-6KT54', 'tJTyuOICWWU', 'Q5lG0OPKoEY', '2UuPs34ZJHM', 'jVf_PNMu6w0', '3nt4_fEfncY', 'kBqgpK361vM', 'ZDP6WQvFD1Y', 'Ar9Hd1X0ylw', '_IBqATQrDH0', 'ryPVRqQNiFE', 'fjT-CtR4AWs', 'fhy-gW2DvLk', 'WkTTITex2RE', 'uyoAIl_BwX8', 'AMTlYoqPqSo', '6Ip-j5o8DK0', 'dwnZTFin504', 'BXbOYxZLNbk', '9EV6kt6GZc4', 'kv-7As9ufMA', 'OQ5smMEG18w', 'o4ZbItxbUDA', 'il2ZIsO9y_k', '2Vzx0QYEnWM', 'd9RJ5euM4fU', 'rm6Rvv6Ap2w', 'P2wlTTNMsRE', 'O1H4HW8I8Pk', 'nhLd1r9to0E', '07eV9vCnZFM', 'Ym87smGzWaY'] },
+    { nome: 'Filmes Brasileiros: Sucessos', tipo: 'filme', segundos: 6619, videos: ['bRRuJ6jIE2Q', 'XMe8wKUz1-g', 'bX4l_WnF7ig', 'UXxUYWxzBEA', 'QZOKwn6GIN0', 'zXiQqQEeKAw', 'uj3qjnpXLmM', 'S7csvGiocLc', 'CuPjODnuQ7Y', '1T-1pwcyN5c', 'yF5oM8pq92I', 'zP-nMen5APQ', 'qfdcZQ36u_A', 'r2N_dQ6iYUo', 'OpMwiYB_kiI', 'zer8MFw6AWg', '45-eIbA6kMY', 'RtBFWUc-brI', 'mo_rq5ctdFk', 'cQlC6eFjoc0', '9oMC5nrqEIo', 'NMKI9-6KT54', 'tJTyuOICWWU', 'Q5lG0OPKoEY', '2UuPs34ZJHM', 'jVf_PNMu6w0', '3nt4_fEfncY', 'kBqgpK361vM', 'ZDP6WQvFD1Y', 'Ar9Hd1X0ylw', '_IBqATQrDH0', 'ryPVRqQNiFE', 'fjT-CtR4AWs', 'fhy-gW2DvLk', 'WkTTITex2RE', 'uyoAIl_BwX8', 'AMTlYoqPqSo', '6Ip-j5o8DK0', 'dwnZTFin504', 'BXbOYxZLNbk', '9EV6kt6GZc4', 'kv-7As9ufMA', 'OQ5smMEG18w', 'o4ZbItxbUDA', 'il2ZIsO9y_k', '2Vzx0QYEnWM', 'd9RJ5euM4fU', 'rm6Rvv6Ap2w', 'P2wlTTNMsRE', 'O1H4HW8I8Pk', 'nhLd1r9to0E', '07eV9vCnZFM', 'Ym87smGzWaY'] },
     { nome: 'Filmes Brasileiros: Infantis', tipo: 'filme', segundos: 3824, videos: ['W3JypKJmA9Q', '7m-oXqZ1s3I', 'MMovjuXEbGQ', 'RIwFGhzqKeI', 'd72gl97Wqc4', '7_vCHugdZuo', 'yJSmH1xiJ-k', 'NVd7aWnM0Mo', 'D1bktiscl3w', 'uxn34-IbVtM', 'kYq67wwE4Bs', 'QBjzXkfh3QE', 'sEt0qCIiDgU', '-zXNeeHlvZo', 'dAtjKtCw4G8', 'Vh8wJw8AunI', 'RdStCe8mcQc', 'JHZ-_0_qbBU', 'hKV_4MEGsgg', '2LpANPpokIs', 'zUx5qATz4u0', 'J9DTAfpMo1I', 'W0gPf7OkZv8', 'NI8jRmW-WFc', 'MKb9Pnse4hI', 'VMRMTYzv1_M', '2tzL--qrnjQ', 'FL7marNdmj0', '7s3-RhPXDSc'] },
     { nome: 'Filmes Brasileiros: Terror e Suspense', tipo: 'terror', segundos: 5959, videos: ['CY6MRPbrR9Y', 'GlSFXBi2n10', 'i-UsGLFEud4', 'WW4EBf8vKgQ', '86aMxklzWuk', 'dyPRGBty9_8', '9O34nRJRZwI', '2_w523xWvF4', 'X1fOfFIBf18'] },
     { nome: 'Chume Labs', tipo: 'série', segundos: 1605, videos: ['q9TuttD6oPk', 'iMVAmeote1Y', 'iBpIDMrm1M4', 'POYLzaekBaQ', '0gEf-sNCJSU', '2FWgYKRg58o', 'ok0vG0IZrOA', 'GUEIPmoSbuA', 'sPdVf9UEI2A', 'ceEkAZN2TT8', '9V2Bk8A9iu4', '95x8NP7K32I', 'eRn3HVQxVT0', 'BPyHPK17ehI', 'LURJ_n-KsXI', 'mV5GhTzBzBc', 'DZH22Cb7QTc', 'AD3EjHYGmcU', '869Za72AhTM'] },
-    { nome: 'Minha Babá é uma Vampira (filme + 1ª e 2ª temporada)', tipo: 'série', segundos: 4829, videos: ['CqwCOlI0O30', 'i1O1CqEOaVo', 'TYZvs2RPJqE', 'I8eu3Ete7dw', 'bo8so4rLSvs', 'BydpYfMPXtA', '-GI1afzPCD4', 'nNWvo-PEPO4', 'hbX-VGk1Wto', 'NTnESDbKQjs', 'gSTK5qxtMLY', 'ZfiLSLDDh5Y', 'SqsZY9INbbc', 'ECoqzJI0Fb0', 'lqF5dDZaZps', '8UFgxuk_Ycw', 'qv_lteHrqo0', 'uzzewOE0dhA', 'rkYviEusNGQ', 'YuiT65KUUqw', 'bjTouZ0aXQI', 'ah-pnndbDUg', 'TY4VtmBMYI8', '_GBsFvlHWDY', 'DHwlbBw-ijc', 'w_hdjJZ_Bf8', 'WsmkGLuZMpo'] },
+    { nome: 'Minha Babá é uma Vampira (filme + 1ª e 2ª temporada)', tipo: 'série', segundos: 1450, videos: ['CqwCOlI0O30', 'i1O1CqEOaVo', 'TYZvs2RPJqE', 'I8eu3Ete7dw', 'bo8so4rLSvs', 'BydpYfMPXtA', '-GI1afzPCD4', 'nNWvo-PEPO4', 'hbX-VGk1Wto', 'NTnESDbKQjs', 'gSTK5qxtMLY', 'ZfiLSLDDh5Y', 'SqsZY9INbbc', 'ECoqzJI0Fb0', 'lqF5dDZaZps', '8UFgxuk_Ycw', 'qv_lteHrqo0', 'uzzewOE0dhA', 'rkYviEusNGQ', 'YuiT65KUUqw', 'bjTouZ0aXQI', 'ah-pnndbDUg', 'TY4VtmBMYI8', '_GBsFvlHWDY', 'DHwlbBw-ijc', 'w_hdjJZ_Bf8', 'WsmkGLuZMpo'] },
+    { nome: 'H2O: Meninas Sereias (temporadas 1 a 3)', tipo: 'série', segundos: 1456, videos: ['BICU-3xgics', 'sBTkgYG2I6M', 'DCHv4poJcfs', 'ROS5lSLbFjE', 'ZnP5QWAqeDg', '49GFYmTNjyo', 'eBLqABZe6Ic', 'NWVKnaFrbSo', 'Kyvxh9XFe4c', '-WaQ7GIfdTY', '9b6foebCd-M', 'P0til1mdBYU', 'uNT-UNTI228', 'Qo6Af9q_91A', 'g5ZR6ZC5jhg', 'FRPmsaSDIPs', 'VV-TqQslt7A', 'C8oZrNGDUmA', 'B_AfZ1ucm9M', 'p0A48xs_wZw', '0p3B-NsH7hQ', 'wfG19em6K1Q', 'lg-G9hMk-54', '7V9kW5O8LFI', 'tSxSdClKF-c', 'eQF3WWVM1W4', 'aErMhP0H_Hg', 'pAsMT593LT0', '4GS--ZEJuBQ', 'W56mwCSVbm8', 'Sc8b0raIjM8', 'g__nXXaClJw', 'pMEjQKYoUcM', 'vDiVWxhg7bE', 'ySwh-Xe9Zag', 'xuQx0ck9vGc', '3PKtyjJirVY', 'ajWnENzk1w0', 'G9hagRMziLI', 'HN9YtOZzezo', 'sMnzFhBxAZ4', 'woSIF5K2HPw', 's1EGkdhhUQY', 'Y4aoSl9o9BE', 'enxAvi20NDY', '4ScG4tmEu60', '_fG2LZfF12o', '8EqlZmUcEVM', 'Ihu4kNM-La8', 'X6DLXoRBBxU', 'aPYZkBis0_w', 'Nys2DrG9oAU', 'aFpMQr9gdO0', 'zy2Cf6iZAfA', 'pes8gtp0_CQ', 'n_sf4H-KfHk', 'S_3tlznaKkg', 'RglTn6IydjE', 'eOZnrEOz6qQ', 'X80RJl_dtcI', 'JC5O2c-FaOI', 'F9n_YEFTf4A', 'Y_erteUo0Ps', '4PIcJDiwHdA', 'SJGWkD7nOg4', 'aQg0bK43OSc', 'AWv3rPkXeuY', 'DXfh12Z4YUM', 'ag7ManEnPcw', 'SHFISbZKstM', '3_9VDGXZAHM', 'eCldZWgi7hI', '6f-QYPfy41o', 'kodQNeCwF44', 'laqU9hsMne8', 'uBDSXraBnuU', 'AaTQXEXG7qA', 'xxRYCtQpkec'] },
+    { nome: 'Clarêncio, o Otimista', tipo: 'desenho', segundos: 1200, videos: ['gMoT8N5dHrg', 'YAL35LXBPI0', 'P0r3p96mh7w', 'WuxcDWObeQE', 'hpb98Q65d6c', 'sZUtRH6tfuQ', '8eNJ5XUkbCg', 'dgh0yW7lQZA', 't_9oCzzxs_k', 'zucKO_8w0KI', 'aCRrid56HbI', 'qGubd2piIhc', 'sTCfpenrVUM', '9uVmk2riSvc', 'DQCOmoiJQ8I', 'kBfZRIi7AiE', 'bEwwqJe19FQ', 'gpE82eXF5P0', 'JlIkpK4t_4k', 'zfGiC92KE5Y', 'NzM-XyyweiI', '6o8LwLdIOI0', 'IL5EeAcJdXg', 'ehXxkj56uEQ', 'nbaGqKP1nhw', 'KZ71fU1OnIc', '1p5LjnR8MwY', 'LG4as2FLzYs', 'eJiFckVFXN4', 'gEI5PBhTmfQ', 'JYQNC2yzgyg', '4BoT_ivGfog', 'azmWZW0B2Xc', '2hPqvCWJtcc', '-GCIyFGmwWk', 'jHTGGksHg8Q', 'EwW2LAAJ_iM', 'u2p2BqnuE-U', 'BGLXD2Iah00', '9Ur5AMYbqEs', 'ekpkcpGrX0k', 'IsrwpeLlFIA', 'YQzFRBUaJSU', 'j5U7cvGDeck', '784-3o2I0zM', 'pihUwGtyfTY', 'mQOZP3F-Mq0', 'X5MkWmDnjio', 'AFaX-jEEV_I', 'E4mzha1Yj20', 'GxNiCX8G2H0', 'SOgToipaKu0', 'Myz1B4EswzY', '0FDx-jQvqTE', 'rio3Hb-7blo', '7E6hIsQ84ns', 'R5tGxSYndO4', 'PhyJDiUN7is', 'M-P3-5hSrZ4', 'F68flhmusHU', '_35RU1czNDQ', '_K4iunxPjVE', 'PvyiKqwABok', 'mOqWMzIC_K4', 'zbxQJzDA3p8', 'NoBdjPkZMzw', 'Sh9dw2FK5IQ', 'HqJmM2FivHA', 'ZUIk9UnyqKI', 'nkSofHuTfD0', 'TqpepJCMXUs', 'MLQZtsioOI0', 'ZmjPW8UMywk', '7t86XFq13ec', 'sK8Aq1QG1Wo', 'kO0CaVTsQGE', 'hOdNvXsJGdE', '7pvUtz6L-ik', 'wCes3PzpLeU', 'pVf6rTVeuC0', 'WW6FNKVpWfY', 'bSU5fcas8xE'] },
+    { nome: 'Castelo do Medo (filme, 2010)', tipo: 'filme', segundos: 5186, videos: ['tFK3tBaJ2Pw'] },
+    { nome: 'O Auto da Compadecida', tipo: 'filme', segundos: 10620, videos: ['ighyWzQIf24'] },
 ];
 
 // no dia do halloween entram uns canais so de filme de terror (no comeco da lista)
@@ -1175,15 +1180,21 @@ function paginaTV() {
         </div>`;
 }
 
-// endereco do video, comecando "no meio" como se o canal estivesse no ar desde sempre
+// endereco do video, como se o canal estivesse no ar desde sempre:
+// cada video "passa" por c.segundos (a duracao media de um video do canal), um atras do outro em ciclo,
+// entao quem liga a tv cai no episodio que esta passando agora (e nao sempre no primeiro)
 function enderecoCanal(canal) {
     const c = canaisTV()[canal];
-    const inicio = Math.floor(Date.now() / 1000) % c.segundos;
-    const fila = [...c.videos.slice(1), c.videos[0]].join(',');
+    const total = c.videos.length;
+    const agora = Math.floor(Date.now() / 1000) % (c.segundos * total);
+    const atual = Math.floor(agora / c.segundos);
+    const inicio = agora % c.segundos;
+    // depois dele vem os proximos em ordem (o youtube aceita no maximo 200 na fila, entao vao so os proximos 60)
+    const proximos = Array.from({ length: Math.min(60, total - 1) }, (_, i) => c.videos[(atual + 1 + i) % total]);
     const parametros = new URLSearchParams({
-        autoplay: 1, mute: tv.som ? 0 : 1, start: inicio, playlist: fila, loop: 1, rel: 0, modestbranding: 1, playsinline: 1, enablejsapi: 1, iv_load_policy: 3, cc_load_policy: 0,
+        autoplay: 1, mute: tv.som ? 0 : 1, start: inicio, playlist: [...proximos, c.videos[atual]].join(','), loop: 1, rel: 0, modestbranding: 1, playsinline: 1, enablejsapi: 1, iv_load_policy: 3, cc_load_policy: 0,
     });
-    return `https://www.youtube-nocookie.com/embed/${c.videos[0]}?${parametros}`;
+    return `https://www.youtube-nocookie.com/embed/${c.videos[atual]}?${parametros}`;
 }
 
 function comandoTV(func, args = []) {
@@ -5835,7 +5846,6 @@ const JOGOS_ARCADE = {
 // top 10 igual fliperama; pro campeao geral o 1o lugar vale 10, o 2o vale 9... o 10o vale 1
 const VAGAS_PLACAR = 10;
 const PONTOS_POSICAO = Array.from({ length: VAGAS_PLACAR }, (_, i) => VAGAS_PLACAR - i);
-const LETRAS_ARCADE = ' ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
 const placar = { lista: guardar.ler('arcade-recordes', []), naNuvem: false };
 
 async function carregarPlacar() {
@@ -5853,7 +5863,7 @@ async function carregarPlacar() {
 
 // recordes feitos quando o banco ainda nao tinha o placar: sobem agora (so os que entram no top 10)
 async function enviarPendentes(pendentes) {
-    const vao = pendentes.filter(r => JOGOS_ARCADE[r.jogo] && /^[A-Z0-9 ]{1,10}$/.test(r.nome) && entraNoPlacar(r.jogo, r.pontos)).slice(0, 8);
+    const vao = pendentes.filter(r => JOGOS_ARCADE[r.jogo] && /^[A-Z0-9 ]{1,10}$/.test(r.nome) && entraNoPlacar(r.jogo, r.pontos, r.nome)).slice(0, 8);
     guardar.salvar('arcade-recordes', []);
     if (!vao.length) return;
     for (const r of vao) {
@@ -5865,17 +5875,47 @@ async function enviarPendentes(pendentes) {
 
 function topoPlacar(jogo) {
     const { menorGanha } = JOGOS_ARCADE[jogo];
+    const vistos = new Set();
+    // melhor marca primeiro; cada pessoa entra uma vez so (com a melhor marca dela)
     return placar.lista.filter(r => r.jogo === jogo)
         .sort((a, b) => (menorGanha ? a.pontos - b.pontos : b.pontos - a.pontos) || String(a.criado_em).localeCompare(String(b.criado_em)))
+        .filter(r => {
+            const nome = nomeNoPlacar(r);
+            if (vistos.has(nome)) return false;
+            vistos.add(nome);
+            return true;
+        })
         .slice(0, VAGAS_PLACAR);
 }
 
-function entraNoPlacar(jogo, pontos) {
+const melhorQue = (jogo, a, b) => JOGOS_ARCADE[jogo].menorGanha ? a < b : a > b;
+
+// entra se bater a propria marca e couber no top 10
+function entraNoPlacar(jogo, pontos, nome = nomeArcade()) {
     if (!pontos) return false;
+    const minha = nome && topoPlacar(jogo).find(r => nomeNoPlacar(r) === nome);
+    if (minha) return melhorQue(jogo, pontos, minha.pontos);
     const topo = topoPlacar(jogo);
     if (topo.length < VAGAS_PLACAR) return true;
-    const ultimo = topo[topo.length - 1].pontos;
-    return JOGOS_ARCADE[jogo].menorGanha ? pontos < ultimo : pontos > ultimo;
+    return melhorQue(jogo, pontos, topo[topo.length - 1].pontos);
+}
+
+// nome que a pessoa ja usou no placar (ou o do cadastro de amigo): depois da primeira vez nao pergunta mais
+function nomeArcade() {
+    const amigo = meuAmigo();
+    return letrasArcade(guardar.ler('arcade-nome', '') || (amigo ? amigo.nome : ''));
+}
+
+// aviso pequeno de fliperama quando o recorde e salvo sozinho
+function avisoRecorde(jogo, nome, pontos) {
+    $('.arcade-aviso')?.remove();
+    const aviso = document.createElement('div');
+    aviso.className = 'arcade-aviso';
+    aviso.innerHTML = `<p class="arcade-pisca">${letraArcade('NOVO RECORDE')}</p><p>${letraArcade(nome)} ${letraArcade(pontosArcade(jogo, pontos).replace(/\./g, ''))}</p><small>${esc(JOGOS_ARCADE[jogo].nome)} · salvo no placar</small>`;
+    aviso.addEventListener('click', () => { aviso.remove(); verPlacar(jogo); });
+    document.body.append(aviso);
+    setTimeout(() => aviso.classList.add('some'), 4000);
+    setTimeout(() => aviso.remove(), 4600);
 }
 
 // quem jogou como ANONIMO e depois virou amigo aparece com o nome do cadastro
@@ -5895,8 +5935,8 @@ function pontosArcade(jogo, pontos) {
     return `${numero(pontos)}${JOGOS_ARCADE[jogo].unidade}`;
 }
 
-// o melhor jogador de todos: quem tem mais 1o lugar (recorde) nos placares
-// empate desempata pela soma das posicoes (1o vale 10, 2o vale 9...) e depois por quem chegou primeiro
+// o melhor jogador de todos: quem soma mais pontos nos placares (1o lugar vale 10, 2o vale 9...)
+// empate desempata por quem tem mais 1o lugar e depois por quem chegou primeiro
 function campeaoGeral() {
     const jogadores = {};
     Object.keys(JOGOS_ARCADE).forEach(j => topoPlacar(j).forEach((r, i) => {
@@ -5907,7 +5947,7 @@ function campeaoGeral() {
         if (String(r.criado_em) < String(p.desde)) p.desde = r.criado_em;
     }));
     return Object.values(jogadores)
-        .sort((a, b) => b.recordes - a.recordes || b.pontos - a.pontos || String(a.desde).localeCompare(String(b.desde)))[0] || null;
+        .sort((a, b) => b.pontos - a.pontos || b.recordes - a.recordes || String(a.desde).localeCompare(String(b.desde)))[0] || null;
 }
 
 // a fazenda (dentro do iframe) avisa quando bate uma marca
@@ -5932,113 +5972,110 @@ async function salvarNoPlacar(jogo, nome, pontos) {
     caixaArcade();
 }
 
-// tela de nome do fliperama: letra por letra, setinha pra cima e pra baixo
-function pedirNomeArcade(jogo, pontos) {
+// tela de nome do fliperama, no mesmo painel de led do placar: digita no teclado ou clica nas letras
+const TECLADO_ARCADE = ['ABCDEFGHIJ', 'KLMNOPQRST', 'UVWXYZ0123', '456789'];
+
+function pedirNomeArcade(jogo, pontos, soTrocar = false) {
     return new Promise(resolve => {
         const amigo = meuAmigo();
-        const conhecido = letrasArcade(amigo ? amigo.nome : guardar.ler('arcade-nome', ''));
-        let letras = (conhecido || 'ANONIMO').padEnd(10, ' ').split('');
-        let pos = 0;
-        // ANONIMO e so o nome de reserva: a primeira letra digitada apaga ele
-        let reserva = !conhecido;
+        const guardado = guardar.ler('arcade-nome', '');
+        let nome = letrasArcade(guardado && guardado !== 'ANONIMO' ? guardado : amigo ? amigo.nome : '');
         const fundo = document.createElement('div');
         fundo.className = 'arcade-fundo';
         fundo.innerHTML = `
-            <div class="arcade-tela" role="dialog" aria-label="Novo recorde">
-                <p class="arcade-pisca">NOVO RECORDE!</p>
-                <p class="arcade-jogo">${esc(JOGOS_ARCADE[jogo].nome.toUpperCase())} · ${pontosArcade(jogo, pontos)}</p>
-                <p class="arcade-dica">${amigo ? 'É VOCÊ? CONFIRA SEU NOME' : 'DIGITE SEU NOME'}</p>
-                <div class="arcade-letras"></div>
+            <div class="placar-led nome-led" role="dialog" aria-label="${soTrocar ? 'Trocar nome' : 'Novo recorde'}">
+                <p class="led-creditos">${letraArcade(soTrocar ? 'PLAYER 1' : 'CONGRATULATIONS')}</p>
+                <h2 class="led-letreiro nome-letreiro">${soTrocar ? '<span>TROCAR</span><span>NOME</span>' : '<span>NOVO</span><span>RECORDE!</span>'}</h2>
+                ${soTrocar ? '' : `<p class="led-sub">${letraArcade(semAcento(JOGOS_ARCADE[jogo].nome).toUpperCase().replace(/[^A-Z0-9 ]+/g, " ").replace(/ +/g, " "))}</p>
+                <p class="nome-pontos">${letraArcade(pontosArcade(jogo, pontos).replace(/\./g, ''))}</p>`}
+                <p class="led-high">${letraArcade(amigo && !soTrocar ? 'E VOCE? CONFIRA' : 'SEU NOME')}</p>
+                <div class="nome-casas" aria-hidden="true"></div>
                 <input class="arcade-digitar" maxlength="10" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Seu nome no placar">
-                <p class="arcade-dica pequena">↑ ↓ troca a letra · ← → anda · ENTER confirma</p>
-                <div class="arcade-botoes"><button type="button" data-arcade="ok">OK</button><button type="button" data-arcade="pular">PULAR</button></div>
+                <div class="nome-teclado">
+                    ${TECLADO_ARCADE.map(linha => `<div>${[...linha].map(l => `<button type="button" data-tecla="${l}">${letraArcade(l)}</button>`).join('')}</div>`).join('')}
+                    <div>
+                        <button type="button" class="larga" data-tecla=" ">${letraArcade('ESPACO')}</button>
+                        <button type="button" class="larga" data-tecla="apagar">${letraArcade('APAGAR')}</button>
+                    </div>
+                </div>
+                <button type="button" class="nome-ok" data-arcade="ok">${letraArcade('PRONTO')}</button>
+                <p class="nome-dica">${soTrocar ? 'Os próximos recordes vão com esse nome.' : 'Só precisa uma vez: depois os recordes entram sozinhos com esse nome.'}</p>
+                ${soTrocar ? '' : '<button type="button" class="nome-pular" data-arcade="pular">jogar como anônimo</button>'}
             </div>`;
         document.body.append(fundo);
         const campo = $('.arcade-digitar', fundo);
         const desenhar = () => {
-            $('.arcade-letras', fundo).innerHTML = letras.map((l, i) => `
-                <span class="arcade-casa ${i === pos ? 'atual' : ''}" data-casa-arcade="${i}">
-                    <button type="button" data-letra="${i}" data-passo="1" aria-label="próxima letra">▲</button>
-                    <b>${l === ' ' ? '_' : esc(l)}</b>
-                    <button type="button" data-letra="${i}" data-passo="-1" aria-label="letra anterior">▼</button>
-                </span>`).join('');
-            campo.value = letras.join('').trimEnd();
+            // 10 casinhas de led; a primeira vazia pisca (e o cursor)
+            $('.nome-casas', fundo).innerHTML = Array.from({ length: 10 }, (_, i) =>
+                `<span class="${i === Math.min(nome.length, 9) ? 'atual' : ''}">${nome[i] && nome[i] !== ' ' ? letraArcade(nome[i]) : ''}</span>`).join('');
+            campo.value = nome;
+            $('.nome-ok', fundo).disabled = !nome.trim();
         };
-        const girar = (i, passo) => {
-            const atual = LETRAS_ARCADE.indexOf(letras[i]);
-            letras[i] = LETRAS_ARCADE[(atual + passo + LETRAS_ARCADE.length) % LETRAS_ARCADE.length];
+        const escrever = l => {
+            if (l === 'apagar') nome = nome.slice(0, -1);
+            else if (nome.length < 10 && !(l === ' ' && (!nome || nome.endsWith(' ')))) nome += l;
+            tocarSom('clique');
+            desenhar();
         };
-        const fechar = nome => {
+        const fechar = valor => {
+            document.removeEventListener('keydown', tecla, true);
             fundo.remove();
-            resolve(nome);
+            resolve(valor);
         };
         const confirmar = () => {
-            const nome = letrasArcade(letras.join('')) || 'ANONIMO';
-            if (nome !== 'ANONIMO') guardar.salvar('arcade-nome', nome);
-            fechar(nome);
+            const final = letrasArcade(nome);
+            if (!final) return;
+            guardar.salvar('arcade-nome', final);
+            fechar(final);
         };
+        // anonimo tambem fica guardado: nao pergunta de novo
+        const pular = () => {
+            guardar.salvar('arcade-nome', 'ANONIMO');
+            fechar('ANONIMO');
+        };
+        const tecla = e => {
+            if (e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); return confirmar(); }
+            if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); return soTrocar ? fechar(null) : pular(); }
+            if (e.key === 'Backspace') { e.preventDefault(); e.stopPropagation(); return escrever('apagar'); }
+            const l = e.key.length === 1 ? (letrasArcade(e.key) || (e.key === ' ' ? ' ' : '')) : '';
+            if (l && !e.ctrlKey && !e.metaKey) { e.preventDefault(); e.stopPropagation(); escrever(l); }
+        };
+        document.addEventListener('keydown', tecla, true);
         fundo.addEventListener('click', e => {
-            const seta = e.target.closest('[data-letra]');
-            const casa = e.target.closest('[data-casa-arcade]');
-            if (seta) {
-                reserva = false;
-                pos = Number(seta.dataset.letra);
-                girar(pos, Number(seta.dataset.passo));
-            } else if (casa) {
-                pos = Number(casa.dataset.casaArcade);
-            }
+            const b = e.target.closest('[data-tecla]');
+            if (b) return escrever(b.dataset.tecla);
             if (e.target.closest('[data-arcade="ok"]')) return confirmar();
-            if (e.target.closest('[data-arcade="pular"]')) return fechar(null);
-            desenhar();
-            campo.focus();
+            if (e.target.closest('[data-arcade="pular"]')) return pular();
+            if (e.target.closest('.nome-casas')) campo.focus();
         });
-        campo.addEventListener('keydown', e => {
-            e.stopPropagation();
-            const teclas = { ArrowUp: () => girar(pos, 1), ArrowDown: () => girar(pos, -1), ArrowLeft: () => { pos = Math.max(0, pos - 1); }, ArrowRight: () => { pos = Math.min(9, pos + 1); } };
-            if (e.key === 'Enter') { e.preventDefault(); return confirmar(); }
-            if (e.key === 'Escape') { e.preventDefault(); return fechar(null); }
-            if (e.key === 'Backspace') {
-                e.preventDefault();
-                reserva = false;
-                if (letras[pos] === ' ' && pos > 0) pos--;
-                letras[pos] = ' ';
-                return desenhar();
-            }
-            if (teclas[e.key]) { e.preventDefault(); reserva = false; teclas[e.key](); return desenhar(); }
-            const letra = letrasArcade(e.key.length === 1 ? e.key : '') || (e.key === ' ' ? ' ' : '');
-            if (e.key.length === 1) {
-                e.preventDefault();
-                if (letra && reserva) {
-                    letras = Array(10).fill(' ');
-                    pos = 0;
-                }
-                reserva = false;
-                if (letra) {
-                    letras[pos] = letra;
-                    pos = Math.min(9, pos + 1);
-                }
-                desenhar();
-            }
-        });
-        // no celular o teclado escreve direto no campo
+        // no celular o teclado do aparelho escreve direto no campo
         campo.addEventListener('input', () => {
-            const texto = letrasArcade(campo.value);
-            letras = texto.padEnd(10, ' ').split('');
-            pos = Math.min(9, texto.length);
+            nome = letrasArcade(campo.value);
             desenhar();
         });
-        // comeca do fim do nome que ja veio escrito
-        pos = reserva ? 0 : Math.min(9, letras.join('').trimEnd().length);
         desenhar();
-        setTimeout(() => campo.focus(), 50);
+        // so foca o campo escondido no computador (no celular abriria o teclado por cima das letras)
+        if (!matchMedia('(pointer: coarse)').matches) setTimeout(() => campo.focus(), 50);
     });
 }
 
+// se dois recordes chegam juntos (a fazenda manda um atras do outro), so pergunta o nome uma vez
+let perguntandoNome = null;
+
 async function talvezRecorde(jogo, pontos) {
-    if (!entraNoPlacar(jogo, pontos)) return false;
-    const nome = await pedirNomeArcade(jogo, pontos);
-    if (nome) await salvarNoPlacar(jogo, nome, pontos);
-    return Boolean(nome);
+    if (perguntandoNome) await perguntandoNome;
+    let nome = nomeArcade();
+    if (!entraNoPlacar(jogo, pontos, nome)) return false;
+    if (!nome) {
+        perguntandoNome = pedirNomeArcade(jogo, pontos);
+        nome = await perguntandoNome;
+        perguntandoNome = null;
+        if (!nome || !entraNoPlacar(jogo, pontos, nome)) return false; // ja tinha marca melhor com esse nome
+    } else {
+        avisoRecorde(jogo, nome, pontos);
+    }
+    await salvarNoPlacar(jogo, nome, pontos);
+    return true;
 }
 
 const NOMES_POSICAO = ['1ST', '2ND', '3RD', '4TH', '5TH', '6TH', '7TH', '8TH', '9TH', '10TH'];
@@ -6067,8 +6104,9 @@ function verPlacar(jogoInicial = 'minado-iniciante') {
             <p class="led-sub">${letraArcade(jogo.sub)}</p>
             <p class="led-high">${letraArcade('HIGH SCORES')}</p>
             <ol class="led-lista">${linhasPlacar(atual)}</ol>
-            <p class="led-campeao">${letraArcade('CHAMPION')} <b>${letraArcade(campeao ? campeao.nome : '???')}</b>${campeao ? ' ' + letraArcade(campeao.recordes ? `${campeao.recordes} REC` : `${campeao.pontos} PTS`) : ''}</p>
+            <p class="led-campeao">${letraArcade('CHAMPION')} <b>${letraArcade(campeao ? campeao.nome : '???')}</b>${campeao ? ' ' + letraArcade(`${campeao.pontos} PTS`) : ''}</p>
             <div class="led-abas">${jogos.map(j => `<button type="button" data-aba-placar="${j}" class="${j === atual ? 'ativa' : ''}">${letraArcade(JOGOS_ARCADE[j].curto)}</button>`).join('')}</div>
+            ${nomeArcade() ? `<button type="button" class="led-trocar" data-trocar-nome-arcade>${letraArcade('PLAYER ' + nomeArcade())} <small>(trocar nome)</small></button>` : ''}
             <button type="button" class="led-sair" data-arcade="ok">${letraArcade('PRESS ESC')}</button>
         </div>`;
     };
@@ -6084,6 +6122,13 @@ function verPlacar(jogoInicial = 'minado-iniciante') {
     // troca de jogo sozinho a cada 6 segundos, ate a pessoa clicar numa aba
     const roda = setInterval(() => { atual = jogos[(jogos.indexOf(atual) + 1) % jogos.length]; desenhar(); }, 6000);
     fundo.addEventListener('click', e => {
+        if (e.target.closest('[data-trocar-nome-arcade]')) {
+            clearInterval(roda);
+            return pedirNomeArcade(atual, 0, true).then(nome => {
+                if (nome) guardar.salvar('arcade-nome', nome);
+                desenhar();
+            });
+        }
         const aba = e.target.closest('[data-aba-placar]');
         if (aba) {
             clearInterval(roda);
