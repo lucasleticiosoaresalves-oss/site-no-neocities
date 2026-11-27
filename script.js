@@ -5837,9 +5837,9 @@ function letraArcade(texto, classe = '') {
 // --- arcade: placar dos jogos, igual pra todo mundo que entra no site ---
 
 const JOGOS_ARCADE = {
-    'minado-iniciante': { nome: 'Tekisminado · Iniciante', curto: 'MINA INI', letreiro: ['TEKIS', 'MINADO'], sub: 'INICIANTE', menorGanha: true, unidade: 's' },
-    'minado-intermediario': { nome: 'Tekisminado · Intermediário', curto: 'MINA INT', letreiro: ['TEKIS', 'MINADO'], sub: 'INTERMEDIARIO', menorGanha: true, unidade: 's' },
-    'minado-especialista': { nome: 'Tekisminado · Especialista', curto: 'MINA ESP', letreiro: ['TEKIS', 'MINADO'], sub: 'ESPECIALISTA', menorGanha: true, unidade: 's' },
+    'minado-iniciante': { nome: 'Tekisminado · Iniciante', curto: 'MINA INI', letreiro: ['TEKIS', 'MINADO'], sub: 'INICIANTE', menorGanha: false, unidade: 's' },
+    'minado-intermediario': { nome: 'Tekisminado · Intermediário', curto: 'MINA INT', letreiro: ['TEKIS', 'MINADO'], sub: 'INTERMEDIARIO', menorGanha: false, unidade: 's' },
+    'minado-especialista': { nome: 'Tekisminado · Especialista', curto: 'MINA ESP', letreiro: ['TEKIS', 'MINADO'], sub: 'ESPECIALISTA', menorGanha: false, unidade: 's' },
     'fazenda-infinita': { nome: 'Fazenda Infinita · moedas', curto: 'FAZ ∞', letreiro: ['FAZENDA', 'INFINITA'], sub: 'MOEDAS VENDIDAS', menorGanha: false, unidade: '' },
     'fazenda-estrelas': { nome: 'Fazenda · estrelas', curto: 'FAZ ★', letreiro: ['FAZENDA', 'DO LUCAS'], sub: 'ESTRELAS', menorGanha: false, unidade: '★' },
 };
@@ -5875,16 +5875,9 @@ async function enviarPendentes(pendentes) {
 
 function topoPlacar(jogo) {
     const { menorGanha } = JOGOS_ARCADE[jogo];
-    const vistos = new Set();
-    // melhor marca primeiro; cada pessoa entra uma vez so (com a melhor marca dela)
+    // todas as marcas (a mesma pessoa pode aparecer mais de uma vez), a melhor primeiro
     return placar.lista.filter(r => r.jogo === jogo)
         .sort((a, b) => (menorGanha ? a.pontos - b.pontos : b.pontos - a.pontos) || String(a.criado_em).localeCompare(String(b.criado_em)))
-        .filter(r => {
-            const nome = nomeNoPlacar(r);
-            if (vistos.has(nome)) return false;
-            vistos.add(nome);
-            return true;
-        })
         .slice(0, VAGAS_PLACAR);
 }
 
@@ -5893,7 +5886,8 @@ const melhorQue = (jogo, a, b) => JOGOS_ARCADE[jogo].menorGanha ? a < b : a > b;
 // entra se bater a propria marca e couber no top 10
 function entraNoPlacar(jogo, pontos, nome = nomeArcade()) {
     if (!pontos) return false;
-    const minha = nome && topoPlacar(jogo).find(r => nomeNoPlacar(r) === nome);
+    // na fazenda so entra se bater a propria marca; no tekisminado toda vitoria que couber no top 10 entra
+    const minha = nome && !jogo.startsWith('minado') && topoPlacar(jogo).find(r => nomeNoPlacar(r) === nome);
     if (minha) return melhorQue(jogo, pontos, minha.pontos);
     const topo = topoPlacar(jogo);
     if (topo.length < VAGAS_PLACAR) return true;
@@ -6154,7 +6148,7 @@ function caixaArcade() {
             <img class="fl-foto" src="imagens/arcade/fliperama.png" alt="Fliperama do Quarto do Lucas" width="360" height="444">
             <div class="fl-tela">
                 <span class="fl-estrelas" aria-hidden="true"></span>
-                <button type="button" class="fl-hud" data-comando="placar" title="Ver o placar">${letraArcade('HI-SCORE')} <b>${letraArcade(campeao ? campeao.nome : '-----')}</b></button>
+                <button type="button" class="fl-hud" data-comando="placar" title="Ver o placar">${hudPrimeiros(campeao)}</button>
                 <p class="fl-titulo">${letraArcade('SELECT GAME')}</p>
                 <div class="fl-lista">
                 ${jogos.map(j => liberado(j.id)
@@ -6167,6 +6161,21 @@ function caixaArcade() {
             <button type="button" class="fl-botao start2" ${liberado('fazenda') ? 'data-abrir="fazenda"' : 'disabled'} title="2P: Fazenda do Lucas"></button>
             <button type="button" class="fl-botao azuis" data-comando="placar" title="Placar"></button>
         </div></div>`;
+}
+
+// 1o lugar de cada jogo que ja tem recorde (se nenhum tem, mostra o hi-score geral)
+function primeirosLugares() {
+    return Object.keys(JOGOS_ARCADE).map(j => ({ jogo: j, r: topoPlacar(j)[0] })).filter(x => x.r);
+}
+
+// letreiro correndo no hi-score com o 1o lugar de cada jogo (se nenhum tem recorde, mostra o geral)
+function hudPrimeiros(campeao) {
+    const lista = primeirosLugares();
+    if (!lista.length) return `${letraArcade('HI-SCORE')} <b>${letraArcade(campeao ? campeao.nome : '-----')}</b>`;
+    const rotulo = jogo => ({ 'fazenda-infinita': 'FAZ INF', 'fazenda-estrelas': 'FAZ STAR' }[jogo] || JOGOS_ARCADE[jogo].curto);
+    const itens = lista.map(({ jogo, r }) => `<span>${letraArcade('1ST ' + rotulo(jogo))}</span> <b>${letraArcade(nomeNoPlacar(r))} ${letraArcade(pontosArcade(jogo, r.pontos).toUpperCase().replace(/[^0-9A-Z]/g, ''))}</b>`).join('<i></i>');
+    // duas copias seguidas pra emendar sem buraco; a velocidade acompanha o tamanho
+    return `<span class="fl-hud-passa" style="--duracao:${lista.length * 4.5}s">${itens}<i></i>${itens}<i></i></span>`;
 }
 
 

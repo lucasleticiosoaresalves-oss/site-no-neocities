@@ -557,6 +557,11 @@ input, textarea, select { font-family: inherit; font-size: 12px; }
 }
 .fl-hud b { color: #fff; filter: drop-shadow(0 0 2px #fff); }
 .fl-hud:hover b { color: #fff35a; }
+/* 1o lugar de cada jogo passando no hi-score */
+.fl-hud:has(.fl-hud-passa) { justify-content: flex-start; }
+.fl-hud-passa { display: inline-flex; align-items: center; gap: .5em; white-space: nowrap; flex: none; animation: fl-hud-corre var(--duracao, 20s) linear infinite; }
+.fl-hud-passa i { display: inline-block; width: 2.5em; }
+@keyframes fl-hud-corre { to { transform: translateX(-50%); } }
 .fl-titulo { font-size: 14cqh; line-height: 1; color: #fff35a; filter: drop-shadow(0 0 3px #ffb300); }
 /* so os icones dos jogos, grandes, com moldura piscando no escolhido */
 .fl-lista { display: flex; justify-content: center; gap: 10px; }
