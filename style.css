@@ -2437,10 +2437,18 @@ body.tema-orgulho .area-trabalho, body.tema-trans .area-trabalho, body.tema-cons
 .grade-programacao { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 4px; margin-top: 10px; padding: 8px; background: #000080; border: 2px inset #ccc; }
 .grade-programacao b { grid-column: 1 / -1; color: #ffff66; font: bold 13px 'Comic Sans MS', cursive; }
 .grade-programacao button { display: flex; align-items: baseline; gap: 6px; padding: 3px 6px; border: 1px solid #3a3aa8; background: #10107a; color: #fff; font: 11px Verdana, sans-serif; text-align: left; cursor: var(--mao); }
-.grade-programacao button span { color: #3dff5c; font: bold 11px 'Courier New', monospace; }
+.grade-programacao button span { white-space: nowrap; color: #3dff5c; font: bold 11px 'Courier New', monospace; }
 .grade-programacao button small { margin-left: auto; color: #aab; font-size: 9px; }
 .grade-programacao button.ativo, .grade-programacao button:hover { background: #ffff66; color: #000080; }
 .grade-programacao button.ativo span, .grade-programacao button:hover span { color: #000080; }
+.grade-programacao em { grid-column: 1 / -1; margin-top: 4px; color: #3dff5c; font: bold 11px 'Courier New', monospace; text-transform: uppercase; }
+.dica-programacao { grid-column: 1 / -1; margin: -2px 0 2px; color: #aab; font-size: 10px; }
+/* estrelinha de favoritar: apagada ate favoritar */
+.estrela-canal { display: inline-flex; margin-left: 4px; font-style: normal; opacity: .35; filter: grayscale(1); }
+.estrela-canal:hover { opacity: .8; filter: none; }
+.estrela-canal.estrela-ligada { opacity: 1; filter: none; }
+.botao-favoritar .ico { filter: grayscale(1); opacity: .5; vertical-align: -3px; }
+.botao-favoritar.estrela-ligada .ico { filter: none; opacity: 1; }
 
 /* sessao da tv ocupando a pagina inteira, como se fosse uma sala de verdade */
 body.na-sala-tv .conteudo { grid-template-columns: minmax(0, 1fr); padding: 0; background: #2a1a0e; }
@@ -3092,6 +3100,7 @@ body.cel-app-site .controle-tv [data-tela-cheia-tv]::after { inset: 0; margin: a
 body.cel-app-site .caixa-tv > .dica { margin: 0; padding: 4px 10px 8px; background: #1b1d20; color: #8a9099; font: 12px Roboto, Arial, sans-serif; }
 /* programacao vira lista do android (tema escuro) */
 body.cel-app-site .grade-programacao { display: block; margin: 0 !important; padding: 0; border: 0; background: #16171a; }
+body.cel-app-site .grade-programacao em, body.cel-app-site .dica-programacao { display: block; padding: 10px 14px 4px; color: #8a9099; }
 body.cel-app-site .grade-programacao b { display: block; padding: 14px 14px 6px; border-bottom: 1px solid #c0392b; color: #ff6f61; font: bold 13px Roboto, Arial, sans-serif; text-transform: uppercase; }
 body.cel-app-site .grade-programacao button { width: 100%; align-items: center; gap: 12px; padding: 13px 14px; border: 0; border-bottom: 1px solid #26282c; background: none; color: #eee; font: 15px Roboto, Arial, sans-serif; }
 body.cel-app-site .grade-programacao button span { min-width: 44px; color: #8a9099; font: 13px Roboto, Arial, sans-serif; }

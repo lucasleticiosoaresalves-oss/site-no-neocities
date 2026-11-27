@@ -1086,6 +1086,7 @@ const CANAIS_TV = [
     { nome: 'Filmes Brasileiros: Infantis', tipo: 'filme', segundos: 3824, videos: ['W3JypKJmA9Q', '7m-oXqZ1s3I', 'MMovjuXEbGQ', 'RIwFGhzqKeI', 'd72gl97Wqc4', '7_vCHugdZuo', 'yJSmH1xiJ-k', 'NVd7aWnM0Mo', 'D1bktiscl3w', 'uxn34-IbVtM', 'kYq67wwE4Bs', 'QBjzXkfh3QE', 'sEt0qCIiDgU', '-zXNeeHlvZo', 'dAtjKtCw4G8', 'Vh8wJw8AunI', 'RdStCe8mcQc', 'JHZ-_0_qbBU', 'hKV_4MEGsgg', '2LpANPpokIs', 'zUx5qATz4u0', 'J9DTAfpMo1I', 'W0gPf7OkZv8', 'NI8jRmW-WFc', 'MKb9Pnse4hI', 'VMRMTYzv1_M', '2tzL--qrnjQ', 'FL7marNdmj0', '7s3-RhPXDSc'] },
     { nome: 'Filmes Brasileiros: Terror e Suspense', tipo: 'terror', segundos: 5959, videos: ['CY6MRPbrR9Y', 'GlSFXBi2n10', 'i-UsGLFEud4', 'WW4EBf8vKgQ', '86aMxklzWuk', 'dyPRGBty9_8', '9O34nRJRZwI', '2_w523xWvF4', 'X1fOfFIBf18'] },
     { nome: 'Chume Labs', tipo: 'série', segundos: 1605, videos: ['q9TuttD6oPk', 'iMVAmeote1Y', 'iBpIDMrm1M4', 'POYLzaekBaQ', '0gEf-sNCJSU', '2FWgYKRg58o', 'ok0vG0IZrOA', 'GUEIPmoSbuA', 'sPdVf9UEI2A', 'ceEkAZN2TT8', '9V2Bk8A9iu4', '95x8NP7K32I', 'eRn3HVQxVT0', 'BPyHPK17ehI', 'LURJ_n-KsXI', 'mV5GhTzBzBc', 'DZH22Cb7QTc', 'AD3EjHYGmcU', '869Za72AhTM'] },
+    { nome: 'Minha Babá é uma Vampira (filme + 1ª e 2ª temporada)', tipo: 'série', segundos: 4829, videos: ['CqwCOlI0O30', 'i1O1CqEOaVo', 'TYZvs2RPJqE', 'I8eu3Ete7dw', 'bo8so4rLSvs', 'BydpYfMPXtA', '-GI1afzPCD4', 'nNWvo-PEPO4', 'hbX-VGk1Wto', 'NTnESDbKQjs', 'gSTK5qxtMLY', 'ZfiLSLDDh5Y', 'SqsZY9INbbc', 'ECoqzJI0Fb0', 'lqF5dDZaZps', '8UFgxuk_Ycw', 'qv_lteHrqo0', 'uzzewOE0dhA', 'rkYviEusNGQ', 'YuiT65KUUqw', 'bjTouZ0aXQI', 'ah-pnndbDUg', 'TY4VtmBMYI8', '_GBsFvlHWDY', 'DHwlbBw-ijc', 'w_hdjJZ_Bf8', 'WsmkGLuZMpo'] },
 ];
 
 // no dia do halloween entram uns canais so de filme de terror (no comeco da lista)
@@ -1095,8 +1096,47 @@ const CANAIS_HALLOWEEN = [
     { nome: 'Reflexões de um Liquidificador', tipo: 'terror', segundos: 4823, videos: ['a0rfrVVfnPs'] },
 ];
 
+// canais favoritados (pelo nome, salvos neste navegador) vem primeiro na lista
+let canaisFavoritos = guardar.ler('tv-favoritos', []);
+const ehFavorito = c => canaisFavoritos.includes(c.nome);
+
 function canaisTV() {
-    return datasAgora.tema === 'halloween' ? [...CANAIS_HALLOWEEN, ...CANAIS_TV] : CANAIS_TV;
+    const ordem = [...CANAIS_TV.filter(ehFavorito), ...CANAIS_TV.filter(c => !ehFavorito(c))];
+    return datasAgora.tema === 'halloween' ? [...CANAIS_HALLOWEEN, ...ordem] : ordem;
+}
+
+function programacaoHTML() {
+    const lista = canaisTV();
+    const botao = (c, i) => `<button data-ir-canal="${i}" class="${i === tv.canal ? 'ativo' : ''}"><span>CH ${String(i + 2).padStart(2, '0')}</span> ${esc(c.nome)} <small>${c.tipo}</small><i class="estrela-canal${ehFavorito(c) ? ' estrela-ligada' : ''}" data-favoritar-canal="${i}" title="${ehFavorito(c) ? 'Tirar dos favoritos' : 'Favoritar canal'}">${icone('award_star_gold_1')}</i></button>`;
+    const favoritos = lista.filter(ehFavorito).length;
+    const inicio = datasAgora.tema === 'halloween' ? CANAIS_HALLOWEEN.length : 0;
+    return `<b>Programação</b>
+        <p class="dica-programacao">clique na estrelinha pra favoritar o canal: os favoritos aparecem primeiro</p>
+        ${lista.map((c, i) => (favoritos && i === inicio ? '<em>Meus favoritos</em>' : '') + (favoritos && i === inicio + favoritos ? '<em>Todos os canais</em>' : '') + botao(c, i)).join('')}`;
+}
+
+// favorita/desfavorita sem trocar o que ta passando (so muda a posicao na lista)
+function favoritarCanal(indice) {
+    const canal = canaisTV()[indice];
+    const passando = canaisTV()[tv.canal];
+    if (!canal || CANAIS_HALLOWEEN.includes(canal)) return;
+    canaisFavoritos = ehFavorito(canal) ? canaisFavoritos.filter(n => n !== canal.nome) : [...canaisFavoritos, canal.nome];
+    guardar.salvar('tv-favoritos', canaisFavoritos);
+    tv.canal = canaisTV().indexOf(passando);
+    guardar.salvar('tv-canal', tv.canal);
+    const grade = $('.grade-programacao');
+    if (grade) grade.innerHTML = programacaoHTML();
+    atualizarBotaoFavorito();
+    if ($('#numero-canal')) $('#numero-canal').textContent = `CH ${String(tv.canal + 2).padStart(2, '0')}`;
+}
+
+function atualizarBotaoFavorito() {
+    const botao = $('[data-favoritar-atual]');
+    const c = canaisTV()[tv.canal];
+    if (!botao || !c) return;
+    botao.hidden = CANAIS_HALLOWEEN.includes(c);
+    botao.classList.toggle('estrela-ligada', ehFavorito(c));
+    botao.innerHTML = `${icone('award_star_gold_1')} ${ehFavorito(c) ? 'favoritado' : 'favoritar'}`;
 }
 
 const tv = { canal: guardar.ler('tv-canal', 0), som: false, timerChiado: null, timerNumero: null, chiado: null, arrasto: null };
@@ -1124,14 +1164,12 @@ function paginaTV() {
                 <button class="btn" data-canal-tv="-1">« canal</button>
                 <span id="nome-canal-tv"></span>
                 <button class="btn" data-canal-tv="1">canal »</button>
+                <button class="btn botao-favoritar" data-favoritar-atual></button>
                 <button class="btn" data-som-tv>ligar o som</button>
                 <button class="btn" data-tela-cheia-tv>tela cheia</button>
             </div>
             <p class="dica centro">arraste pro lado em cima da TV (ou use as setinhas do teclado) pra mudar de canal</p>
-            <div class="grade-programacao">
-                <b>Programação</b>
-                ${canaisTV().map((c, i) => `<button data-ir-canal="${i}"><span>CH ${String(i + 2).padStart(2, '0')}</span> ${esc(c.nome)} <small>${c.tipo}</small></button>`).join('')}
-            </div>
+            <div class="grade-programacao">${programacaoHTML()}</div>
         </div>`;
 }
 
@@ -1174,6 +1212,7 @@ function sintonizar(canal) {
     tv.timerNumero = setTimeout(() => numero.classList.remove('aparece'), 2500);
     $('#nome-canal-tv').textContent = canaisTV()[tv.canal].nome;
     $$('[data-ir-canal]').forEach(b => b.classList.toggle('ativo', Number(b.dataset.irCanal) === tv.canal));
+    atualizarBotaoFavorito();
 }
 
 // chiadinho preto e branco (desenhado bem pequeno e esticado)
@@ -1265,6 +1304,9 @@ document.addEventListener('keydown', e => {
     if (e.key === 'ArrowLeft') sintonizar(tv.canal - 1);
 });
 document.addEventListener('click', e => {
+    const estrela = e.target.closest?.('[data-favoritar-canal]');
+    if (estrela) return favoritarCanal(Number(estrela.dataset.favoritarCanal));
+    if (e.target.closest?.('[data-favoritar-atual]')) return favoritarCanal(tv.canal);
     const b = e.target.closest?.('[data-canal-tv], [data-ir-canal], [data-som-tv], [data-tela-cheia-tv], [data-sair-tela-cheia]');
     if (!b) return;
     if ('telaCheiaTv' in b.dataset) return telaCheiaTV(true);
