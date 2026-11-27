@@ -1696,7 +1696,9 @@ img.foto-amigo { object-fit: cover; background: #fff; padding: 0; }
 .janela-app { max-height: calc(100vh - 40px); overflow: auto; }
 
 /* fazendinha (o jogo roda num iframe e se ajusta ao tamanho) */
+/* janela grande: o maior tamanho que cabe na tela (sem esticar o jogo), nunca menor que o original */
 #fazenda { width: 776px; overflow: hidden; }
+#fazenda.nova { width: min(1180px, calc(100vw - 16px), max(776px, calc((100vh - 84px) * 760 / 600 + 8px))); }
 #fazenda-frame { display: block; width: 100%; aspect-ratio: 760 / 600; max-height: calc(100vh - 80px); border: 0; background: #1c3309; }
 #fazenda.maximizada { display: flex; flex-direction: column; }
 #fazenda.maximizada #fazenda-frame { flex: 1; aspect-ratio: auto; max-height: none; }

@@ -26,7 +26,10 @@ const m3ry = a => { const c = Math.cos(a), s = Math.sin(a); m3ap([c, 0, s, 0, 0,
 const m3rz = a => { const c = Math.cos(a), s = Math.sin(a); m3ap([c, -s, 0, 0, s, c, 0, 0, 0, 0, 1, 0]); };
 const m3esc = (x, y = x, z = x) => m3ap([x, 0, 0, 0, 0, y, 0, 0, 0, 0, z, 0]);
 function m3pt(x, y, z) { const m = m3mat; return [m[0] * x + m[1] * y + m[2] * z + m[3], m[4] * x + m[5] * y + m[6] * z + m[7], m[8] * x + m[9] * y + m[10] * z + m[11]]; }
-function m3face(pts, cor, extra) { m3faces.push(Object.assign({ p: pts.map(q => m3pt(q[0], q[1], q[2])), cor }, extra)); }
+// m3vies: detalhes colados na parede (porta, janela, manchas) ganham prioridade pra parede grande nao passar por cima
+let m3vies = 0;
+function m3face(pts, cor, extra) { m3faces.push(Object.assign({ p: pts.map(q => m3pt(q[0], q[1], q[2])), cor, vies: m3vies }, extra)); }
+function m3decal(fn, forca = 8) { const v = m3vies; m3vies = forca; fn(); m3vies = v; }
 
 // ---------- desenhos basicos ----------
 // caixa centrada em x/z, de y0 ate y0+h
@@ -114,7 +117,7 @@ function render3d(c, fn, cam = CAM_PADRAO) {
         const dif = Math.max(0, nx * L[0] + ny * L[1] + nz * L[2]);
         // variacao pequena por face: aquele jeito "malfeito" de render antigo
         const ruido = 1 + (((idx * 7919) % 13) - 6) * .006;
-        itens.push({ q, cor: cor3d(f.cor, (.6 + .55 * dif) * ruido), d: f.chao ? -1e9 + d : d / q.length });
+        itens.push({ q, cor: cor3d(f.cor, (.6 + .55 * dif) * ruido), d: f.chao ? -1e9 + d : d / q.length + (f.vies || 0) });
     });
     itens.sort((a, b) => a.d - b.d);
     c.lineJoin = 'round';
@@ -141,30 +144,39 @@ const esc3 = (hex, f) => mix(hex, -f);
 
 // ======================= natureza =======================
 const COPAS = { macieira: ['#4fa02c', '#3f8a22', '#d8281e'], mato: ['#3f8f26', '#2f7a1c'], mato2: ['#5aa833', '#468f26'] };
+// arvores: as bolas da copa vao de tras pra frente em camadas (sem uma cortar a outra) e as frutas ficam sempre por cima
 function arvoreDes(c, sub, fruta) {
-    const [a, b, f] = COPAS[sub] || COPAS.mato;
-    sombra(c, 6, 0, 30, 9, .3);
+    const [a, b, f] = COPAS[sub] || COPAS.mato, claro = mix(a, .18);
+    sombra(c, 6, 0, 30, 9, .32);
     render3d(c, () => {
-        m3cil(5, 3.5, 34, 6, '#7a4a24');
-        m3push(); m3mov(0, 52, 0); m3esf(22, 18, 22, a, 3, 7); m3pop();
-        m3push(); m3mov(-13, 42, 8); m3esf(13, 11, 13, b, 3, 6); m3pop();
-        m3push(); m3mov(14, 44, 6); m3esf(12, 10, 12, a, 3, 6); m3pop();
-        m3push(); m3mov(2, 66, -4); m3esf(13, 9, 13, a, 3, 6); m3pop();
-        if (fruta && f) for (const [x, y, z] of [[-8, 48, 20], [7, 56, 19], [15, 42, 15], [-17, 38, 15], [1, 40, 21], [11, 64, 12], [-6, 62, 15]]) { m3push(); m3mov(x, y, z); m3esf(3.2, 3.2, 3.2, f, 2, 4); m3pop(); }
+        m3cil(5.5, 3.6, 36, 7, '#7a4a24', '#5a3416');
+        // galhos saindo do tronco
+        for (const [ang, y] of [[.7, 26], [-.8, 30]]) { m3push(); m3mov(0, y, 0); m3rz(ang); m3cil(2.2, 1.2, 12, 5, '#6e4220'); m3pop(); }
+        // copa: fundo, meio e frente
+        m3decal(() => { m3push(); m3mov(2, 56, -8); m3esf(20, 16, 16, b, 4, 9); m3pop(); m3push(); m3mov(-14, 46, -4); m3esf(13, 11, 12, b, 4, 8); m3pop(); }, 2);
+        m3decal(() => { m3push(); m3mov(0, 52, 2); m3esf(22, 18, 20, a, 4, 9); m3pop(); m3push(); m3mov(15, 46, 4); m3esf(13, 11, 12, a, 4, 8); m3pop(); }, 5);
+        m3decal(() => { m3push(); m3mov(-6, 48, 13); m3esf(13, 10, 9, claro, 4, 8); m3pop(); m3push(); m3mov(4, 66, 2); m3esf(13, 9, 12, claro, 4, 8); m3pop(); }, 8);
+        if (fruta && f) m3decal(() => {
+            for (const [x, y, z] of [[-9, 47, 21], [7, 55, 21], [17, 44, 15], [-18, 40, 12], [1, 41, 22], [11, 64, 12], [-6, 61, 17]]) { m3push(); m3mov(x, y, z); m3esf(3.2, 3.2, 3.2, f, 3, 6); m3mov(.4, 3, 0); m3caixa(.6, 1.6, .6, '#5a3416'); m3pop(); }
+        }, 12);
     });
 }
 function pinheiroDes(c) {
-    sombra(c, 5, 0, 22, 7, .3);
+    sombra(c, 5, 0, 22, 7, .32);
     render3d(c, () => {
-        m3cil(4, 3, 14, 5, '#6e4520');
-        for (const [y, r, h] of [[8, 22, 22], [22, 17, 20], [36, 12, 20]]) { m3push(); m3mov(0, y, 0); m3cil(r, 0, h, 7, '#2f7d32'); m3pop(); }
+        m3cil(4, 3, 14, 6, '#6e4520', '#4a2c12');
+        // andares do pinheiro, cada um por cima do de baixo
+        [[7, 23, 20, '#2a7030'], [19, 19, 19, '#2f7d32'], [31, 15, 17, '#368a38'], [42, 10, 15, '#3e9640']].forEach(([y, r, h, cor], i) => {
+            m3decal(() => { m3push(); m3mov(0, y, 0); m3cil(r, 0, h, 8, cor, mix(cor, -.25)); m3pop(); }, 2 + i * 3);
+        });
     });
 }
 function arbustoDes(c) {
-    sombra(c, 4, 0, 22, 6, .3);
+    sombra(c, 4, 0, 22, 6, .32);
     render3d(c, () => {
-        for (const [x, y, z, r] of [[-8, 9, 0, 10], [9, 8, 2, 9], [0, 14, -3, 11], [1, 8, 7, 8]]) { m3push(); m3mov(x, y, z); m3esf(r, r * .85, r, '#3f9a2c', 3, 6); m3pop(); }
-        for (const [x, y, z] of [[-6, 16, 8], [8, 14, 9], [2, 22, 4]]) { m3push(); m3mov(x, y, z); m3esf(2, 2, 2, '#f06a8a', 2, 4); m3pop(); }
+        m3decal(() => { for (const [x, y, z, r] of [[0, 13, -4, 11], [-9, 9, -1, 10]]) { m3push(); m3mov(x, y, z); m3esf(r, r * .85, r, '#358a24', 4, 8); m3pop(); } }, 2);
+        m3decal(() => { for (const [x, y, z, r] of [[9, 8, 2, 9], [1, 8, 7, 8]]) { m3push(); m3mov(x, y, z); m3esf(r, r * .85, r, '#45a330', 4, 8); m3pop(); } }, 5);
+        m3decal(() => { for (const [x, y, z] of [[-6, 15, 8], [8, 13, 10], [2, 21, 5], [-2, 10, 12]]) { m3push(); m3mov(x, y, z); m3esf(2, 2, 2, '#f06a8a', 2, 5); m3pop(); } }, 9);
     });
 }
 // tufo de grama do pasto (n = 1 a 3)
@@ -293,21 +305,217 @@ const ANIMAL_DES = Object.fromEntries(Object.entries(MODELOS_BICHO).map(([k, fn]
 }]));
 
 // ======================= construcoes =======================
-function predioFF(c, cfg) {
-    const par = cfg.parede;
-    sombra(c, 8, -6, 64, 16, .3);
+// cada fabrica tem a cara do que ela faz (todas no mesmo terreno de 104 x 74)
+const P3 = {
+    // janela na frente (z) com moldura
+    janela(x, y, z, w = 14, h = 12, vidro = '#5aa8e0', moldura = '#f4f0e8') { m3decal(() => { m3push(); m3mov(x, y, z); m3caixa(w + 4, h + 4, 1.6, moldura); m3caixa(w, h, 2.4, vidro, 2); m3pop(); }); },
+    porta(x, z, w, h, cor, moldura = '#e8e0d0') { m3decal(() => { m3push(); m3mov(x, 3, z); m3caixa(w + 4, h + 3, 1.6, moldura); m3caixa(w, h, 2.4, cor); m3pop(); }); },
+    // toldo de ripas inclinadas
+    toldo(x0, n, larg, y, z, cores) { for (let i = 0; i < n; i++) { m3push(); m3mov(x0 + i * larg, y, z); m3rx(.55); m3caixa(larg, 1.4, 12, cores[i % cores.length]); m3pop(); } },
+    chamine(x, y, z, cor = '#b0583a') { m3push(); m3mov(x, y, z); m3caixa(10, 22, 10, cor); m3caixa(13, 3, 13, esc3(cor, .35), 22); m3pop(); },
+    chao() { m3caixa(104, 3, 74, '#b4a284', 0, true); },
+    // fileiras de telha na agua da frente + tabua na beirada (o telhado deixa de ser liso)
+    telhas(w, d, h, y0, cor, n = 4, beira = '#6e4220') {
+        const a = Math.atan2(h, d / 2), escura = esc3(cor, .22);
+        m3decal(() => {
+            for (let i = 1; i <= n; i++) { const t = i / (n + 1); m3push(); m3mov(0, y0 + h * t, d / 2 * (1 - t)); m3rx(a); m3caixa(w - 1, .7, 1.4, escura); m3pop(); }
+            m3push(); m3mov(0, y0 - .6, d / 2); m3rx(a); m3caixa(w + 1, 1.6, 2.6, beira); m3pop();
+        }, 3);
+    },
+    // floreira embaixo da janela
+    floreira(x, y, z, w = 16, flores = ['#e84a6a', '#ffd23a', '#ffffff']) {
+        m3decal(() => {
+            m3push(); m3mov(x, y, z); m3caixa(w, 3.4, 4, '#8a5a2b');
+            for (let i = 0; i < 4; i++) { m3push(); m3mov(-w / 2 + 2.5 + i * (w - 5) / 3, 3.4, 0); m3esf(1.8, 1.6, 1.8, '#4f9a22', 3, 5); m3mov(0, 1.4, .6); m3esf(1.4, 1.2, 1.4, flores[i % flores.length], 3, 5); m3pop(); }
+            m3pop();
+        }, 12);
+    },
+};
+const PREDIO_DES = {
+    // fabrica de maionese: galpao com faixa amarela, pote gigante de maionese e um ovo enorme no telhado
+    maionese() {
+        P3.chao();
+        m3push(); m3mov(-16, 3, 4);
+        m3caixa(62, 34, 48, '#f7f1dc');
+        m3caixa(63, 7, 49, '#f5c542', 20);
+        m3caixa(66, 3, 52, '#c8b48a', 34);
+        m3decal(() => { m3push(); m3mov(0, 0, 24.3); m3caixa(20, 23, 1.6, '#e8e0d0'); m3caixa(16, 21, 2.4, '#d89a20'); m3pop(); });
+        for (const x of [-21, 21]) P3.janela(x, 9, 24.3, 10, 8);
+        // ovo gigante no suporte amarelo
+        m3push(); m3mov(4, 34, -2); m3cil(9, 7, 6, 10, '#f5c542', '#e0a820'); m3pop();
+        m3decal(() => { m3push(); m3mov(4, 50, -2); m3esf(10, 13, 10, '#fff6e6', 4, 10); m3pop(); }, 6);
+        // respiros de metal no telhado
+        for (const [x, z] of [[-20, -10], [-20, 8]]) { m3push(); m3mov(x, 37, z); m3cil(3, 3, 5, 6, '#9aa4ad'); m3mov(0, 5, 0); m3cil(4.4, 1, 3, 6, '#8a949c'); m3pop(); }
+        m3pop();
+        // pote de maionese: vidro branco, rotulo vermelho e tampa amarela
+        m3push(); m3mov(32, 3, 4);
+        m3cil(15, 15, 40, 10, '#fbf7ea');
+        m3push(); m3mov(0, 14, 0); m3cil(15.5, 15.5, 13, 10, '#d64b3a'); m3pop();
+        m3mov(0, 40, 0); m3cil(15, 12, 3, 10, '#efe6c8');
+        m3mov(0, 3, 0); m3cil(12.5, 12.5, 7, 10, '#f5c542', '#ffd85a');
+        m3pop();
+        // cano do galpao pro pote
+        m3push(); m3mov(15, 28, 4); m3rz(-Math.PI / 2); m3cil(2.4, 2.4, 6, 6, '#9aa4ad'); m3pop();
+        return [-16, 26.5, 31];
+    },
+    // padaria: casinha enxaimel com vitrine de paes acesa, forno de tijolo e um pao no telhado
+    padaria() {
+        P3.chao();
+        m3push(); m3mov(4, 0, 0);
+        m3caixa(78, 40, 52, '#f6e6c4', 3);
+        m3decal(() => {
+            for (const x of [-37.5, -12, 13, 37.5]) { m3push(); m3mov(x, 3, 26.3); m3caixa(3, 40, 1.4, '#6e4220'); m3pop(); }
+            m3push(); m3mov(0, 27, 26.3); m3caixa(78, 3, 1.4, '#6e4220'); m3pop();
+        });
+        P3.porta(0, 26.4, 14, 22, '#7a4520');
+        P3.janela(-25, 7, 26.4, 18, 14, '#ffd98a', '#8a5a2b');
+        P3.janela(25, 9, 26.4, 12, 12);
+        m3tel(90, 66, 30, '#8a4b2a', 43, '#f0dcb4');
+        P3.telhas(90, 66, 30, 43, '#8a4b2a', 5, '#5a3016');
+        P3.floreira(25, 5.5, 29, 16);
+        P3.chamine(22, 54, -10);
+        // pao gigante deitado na cumeeira: casca, cortes e farinha em camadas (sempre por cima do telhado)
+        m3decal(() => { m3push(); m3mov(-8, 77, 2); m3esf(22, 8, 10, '#c97f2c', 4, 10); m3pop(); }, 40);
+        m3decal(() => { m3push(); m3mov(-8, 77.6, 2); m3esf(20, 7.6, 8.6, '#e0a04a', 4, 10); m3pop(); }, 80);
+        m3decal(() => { for (const x of [-12, -4, 4]) { m3push(); m3mov(-8 + x + 4, 85, 2); m3ry(.6); m3caixa(7, .6, 2.2, '#f6deac'); m3pop(); } }, 120);
+        m3pop();
+        // forno de tijolo redondo encostado na lateral
+        m3push(); m3mov(-42, 3, 12); m3cil(11, 11, 12, 10, '#b8573a'); m3mov(0, 12, 0); m3cil(11, 4, 9, 10, '#c4643f'); m3mov(0, 9, 0); m3cil(2.4, 2.4, 6, 6, '#5a3020'); m3pop();
+        m3decal(() => { m3push(); m3mov(-42, 3, 11.4); m3caixa(1.4, 7, 8, '#2a1408'); m3pop(); });
+        return [4, 37, 32];
+    },
+    // salsicharia: acougue de tijolo com toldo listrado, linguicas penduradas e torre de defumar
+    salsicharia() {
+        P3.chao();
+        m3push(); m3mov(-12, 3, 4);
+        m3caixa(68, 38, 48, '#f2ece0');
+        m3caixa(69, 14, 49, '#a8402e');
+        m3decal(() => { for (let i = 0; i < 6; i++) { m3push(); m3mov(0, 2 + i * 2.2, 0); m3caixa(69.4, .6, 49.4, '#7e2a1c'); m3pop(); } }, 4);
+        P3.porta(0, 24.4, 14, 22, '#5a2a14');
+        P3.janela(-21, 15, 24.4, 14, 11);
+        P3.janela(21, 15, 24.4, 14, 11);
+        P3.toldo(-31, 6, 12.4, 30, 28, ['#d8302a', '#ffffff']);
+        m3decal(() => { for (let i = 0; i < 8; i++) { m3push(); m3mov(-25 + i * 7.2, 17, 34.5); m3cil(1.9, 1.9, 7, 6, '#9a3e1e', '#b5532a'); m3mov(0, 7, 0); m3cil(.5, .5, 2.5, 4, '#e8dcc0'); m3pop(); } }, 30);
+        m3tel(76, 56, 22, '#9e2a20', 38, '#e8dccb');
+        P3.telhas(76, 56, 22, 38, '#9e2a20', 4, '#f2ece0');
+        m3pop();
+        // defumador de madeira com chamine de lata
+        m3push(); m3mov(37, 3, -8);
+        m3caixa(24, 56, 24, '#7a4a24');
+        m3decal(() => {
+            for (const x of [-6, 0, 6]) { m3push(); m3mov(x, 0, 12.2); m3caixa(.8, 56, .6, '#5a3216'); m3pop(); }
+            m3push(); m3mov(0, 30, 12.3); m3caixa(10, 8, 1.4, '#3a1e0c'); m3pop();
+        });
+        m3tel(30, 30, 12, '#4a2a14', 56, '#6a3e1c');
+        m3push(); m3mov(4, 62, -3); m3cil(2.6, 2.6, 14, 6, '#8a949c'); m3pop();
+        m3pop();
+        return [-12, 50, 26];
+    },
+    // laticinio: celeiro com malhas de vaca, porta de celeiro em X, silo e latoes de leite
+    laticinio() {
+        P3.chao();
+        m3push(); m3mov(-14, 3, 0);
+        m3caixa(64, 38, 54, '#fbfbf6');
+        m3decal(() => {
+            for (const [x, y, w, h, dx, dy, w2, h2] of [[-23, 19, 12, 9, 5, 6, 7, 6], [21, 7, 9, 10, -4, 6, 6, 7], [21, 27, 8, 6, 4, -3, 5, 5], [-27, 4, 7, 6, 3, 4, 4, 4]]) {
+                m3push(); m3mov(x, y, 27.2); m3caixa(w, h, 1, '#2a2a2a'); m3mov(dx, dy, 0); m3caixa(w2, h2, 1, '#2a2a2a'); m3pop();
+            }
+            for (const [z, y, d, h] of [[-12, 12, 16, 12], [8, 24, 12, 9]]) { m3push(); m3mov(32.2, y, z); m3caixa(1, h, d, '#2a2a2a'); m3pop(); }
+            m3push(); m3mov(0, 0, 27.3);
+            m3caixa(26, 28, 1.6, '#f4f0e8'); m3caixa(22, 25, 2.4, '#2f6fb8');
+            for (const a of [.86, -.86]) { m3push(); m3mov(0, 12.5, 2); m3rz(a); m3caixa(30, 2.2, 1, '#f4f0e8', -1.1); m3pop(); }
+            m3pop();
+        });
+        m3tel(70, 62, 28, '#2f6fb8', 38, '#fbfbf6');
+        P3.telhas(70, 62, 28, 38, '#2f6fb8', 4, '#fbfbf6');
+        m3pop();
+        // silo
+        m3push(); m3mov(36, 3, -8);
+        m3cil(13, 13, 62, 10, '#d8dde4');
+        for (const y of [18, 40]) { m3push(); m3mov(0, y, 0); m3cil(13.5, 13.5, 2, 10, '#9aa4ad'); m3pop(); }
+        m3mov(0, 62, 0); m3cil(13.5, 2, 11, 10, '#2f6fb8');
+        m3pop();
+        // fardo de feno redondo
+        m3decal(() => { m3push(); m3mov(-34, 9, 33); m3rz(Math.PI / 2); m3cil(6, 6, 13, 10, '#e2c060', '#d4a840'); m3pop(); }, 10);
+        for (const x of [26, 36]) { m3push(); m3mov(x, 3, 27); m3cil(4, 4, 10, 8, '#c8d0d8'); m3mov(0, 10, 0); m3cil(4, 2.2, 3, 8, '#c8d0d8'); m3mov(0, 3, 0); m3cil(2.6, 2.6, 2, 8, '#a8b2bc'); m3pop(); }
+        return [-14, 48, 33];
+    },
+    // pizzaria: parede terracota, toldo da italia, terraco com forno a lenha e uma pizza gigante
+    pizzaria() {
+        P3.chao();
+        m3caixa(84, 38, 54, '#eaa86a', 3);
+        m3caixa(85, 6, 55, '#c8784a', 3);
+        P3.porta(0, 27.3, 14, 22, '#7a3a20');
+        for (const x of [-26, 26]) { P3.janela(x, 11, 27.3, 14, 13, '#ffe0a0', '#fff4e6'); P3.floreira(x, 7.5, 30, 18, ['#d8302a', '#ffffff', '#2e9a3e']); }
+        // lousa do cardapio do lado da porta
+        m3decal(() => { m3push(); m3mov(-12, 3, 33); m3rx(-.2); m3caixa(9, 13, 1.4, '#6a3e1c'); m3mov(0, 1.5, .8); m3caixa(7, 10, .6, '#2a3a2a'); m3pop(); }, 14);
+        P3.toldo(-39, 6, 15.6, 32, 31, ['#2e9a3e', '#ffffff', '#d8302a']);
+        m3caixa(88, 3, 58, '#c8784a', 41);
+        for (const [x, z, w, d] of [[0, 28, 88, 2], [0, -28, 88, 2], [-43, 0, 2, 58], [43, 0, 2, 58]]) { m3push(); m3mov(x, 44, z); m3caixa(w, 5, d, '#eaa86a'); m3pop(); }
+        // forno a lenha em cupula
+        m3push(); m3mov(26, 44, -10); m3cil(12, 12, 7, 10, '#b8573a'); m3mov(0, 7, 0); m3cil(12, 3, 10, 10, '#c4643f'); m3mov(0, 10, 0); m3cil(2.6, 2.6, 9, 6, '#5a3020'); m3pop();
+        // pizza gigante de pe no terraco
+        m3push(); m3mov(-14, 44, -6); m3caixa(3, 14, 3, '#6a3e1c'); m3mov(0, 30, 0); m3rx(Math.PI / 2 - .25);
+        m3cil(17, 17, 3, 12, '#d89a3a');
+        m3mov(0, 3, 0);
+        m3decal(() => m3cil(14.5, 14.5, .6, 12, '#d8402a'), 40);
+        m3mov(0, .6, 0);
+        m3decal(() => m3cil(13, 13, .5, 12, '#f5d870'), 80);
+        m3mov(0, .5, 0);
+        // calabresa: rodelas com a bordinha mais escura
+        m3decal(() => { for (const [x, z] of [[-6, -6], [5, -8], [8, 3], [-3, 7], [1, -1], [-9, 2], [6, 9]]) { m3push(); m3mov(x, 0, z); m3cil(2.8, 2.8, .5, 8, '#9e2416', '#b8321e'); m3pop(); } }, 120);
+        m3pop();
+        return [0, 34, 31];
+    },
+    // atelie de travesseiros: casinha lilas, janela redonda, travesseiro fofo no telhado e carretel gigante
+    atelie() {
+        P3.chao();
+        m3push(); m3mov(-4, 0, 0);
+        m3caixa(76, 40, 52, '#f4cfe4', 3);
+        m3caixa(77, 4, 53, '#d9a6c8', 3);
+        m3decal(() => { m3push(); m3mov(-22, 24, 26.2); m3rx(Math.PI / 2); m3cil(9, 9, 1.6, 10, '#ffffff'); m3cil(7, 7, 2.4, 10, '#b8e0ff'); m3pop(); });
+        P3.porta(0, 26.4, 14, 22, '#9a5ab8');
+        P3.janela(22, 9, 26.4, 14, 14, '#ffe6f4', '#ffffff');
+        P3.floreira(22, 5, 29, 18, ['#f080c0', '#ffffff', '#b06ad0']);
+        P3.floreira(-22, 12.5, 29, 18, ['#f080c0', '#ffffff', '#b06ad0']);
+        m3tel(86, 64, 30, '#7d3f9a', 43, '#f4cfe4');
+        P3.telhas(86, 64, 30, 43, '#7d3f9a', 5, '#f4cfe4');
+        // travesseiro fofo deitado na cumeeira: almofada, pontinhas e o botao do meio (em camadas)
+        m3decal(() => { m3push(); m3mov(0, 75, 2); m3esf(21, 7, 12, '#f2eef6', 5, 12); m3pop(); }, 40);
+        m3decal(() => { m3push(); m3mov(0, 76, 2); m3esf(18, 6.2, 10, '#ffffff', 5, 12); m3pop(); }, 80);
+        m3decal(() => { for (const [x, z] of [[-18, -6], [18, -6], [-18, 10], [18, 10]]) { m3push(); m3mov(x, 75, z); m3esf(3.6, 2.6, 3.6, '#e8d8f0', 3, 6); m3pop(); } }, 100);
+        m3decal(() => { m3push(); m3mov(0, 82, 2); m3cil(2.4, 2.4, .8, 8, '#b06ad0'); m3pop(); }, 120);
+        m3pop();
+        // carretel de linha rosa
+        m3push(); m3mov(43, 3, 16); m3cil(8, 8, 3, 10, '#c8925a'); m3mov(0, 3, 0); m3cil(6, 6, 12, 10, '#e04a8a'); m3mov(0, 12, 0); m3cil(8, 8, 3, 10, '#c8925a'); m3pop();
+        return [-4, 53, 31];
+    },
+};
+// casinha da vila (mapa): mesma receita das fabricas, com cores e detalhes que variam
+const CORES_VILA = [['#f6e6c4', '#c0392b'], ['#f4cfe4', '#7d3f9a'], ['#dcecfa', '#2f6fb8'], ['#f5d26a', '#8a4b2a'], ['#e8d8c0', '#5a8a3a'], ['#fff4e6', '#d6702a'], ['#e6c8a0', '#9e2a20'], ['#d8f0d0', '#3e6e8e']];
+function casaVilaDes(c, v) {
+    const [par, tel] = CORES_VILA[v % CORES_VILA.length];
+    sombra(c, 6, -4, 40, 12, .3);
     render3d(c, () => {
-        m3caixa(104, 3, 74, '#b4a284', 0, true);
-        m3caixa(84, 42, 56, par, 3);
-        for (const [x, z] of [[-42, 28], [42, 28], [42, -28], [-42, -28]]) { m3push(); m3mov(x, 3, z); m3caixa(4.5, 43, 4.5, esc3(par, .45)); m3pop(); }
-        m3push(); m3mov(0, 3, 28.3); m3caixa(21, 28, 1.6, '#e8e0d0'); m3caixa(17, 25, 2.4, '#7a4520'); m3pop();
-        for (const x of [-26, 26]) { m3push(); m3mov(x, 15, 28.3); m3caixa(18, 16, 1.6, '#f4f0e8'); m3caixa(14, 12, 2.4, '#5aa8e0', 2); m3pop(); }
-        m3push(); m3mov(42.3, 15, 0); m3caixa(1.6, 16, 18, '#f4f0e8'); m3caixa(2.4, 12, 14, '#5aa8e0', 2); m3pop();
-        m3tel(98, 70, 28, cfg.telhado, 45, esc3(par, .1));
-        if (cfg.chamine) { m3push(); m3mov(22, 56, -10); m3caixa(10, 22, 10, '#b0583a'); m3caixa(13, 3, 13, '#7a3020', 22); m3pop(); }
-        if (cfg.toldo) for (let i = 0; i < 6; i++) { m3push(); m3mov(-35 + i * 14, 36, 33); m3rx(.55); m3caixa(14, 1.4, 12, i % 2 ? '#ffffff' : '#d8302a'); m3pop(); }
+        m3caixa(62, 2, 48, '#c8b48a', 0, true);
+        m3caixa(44, 28, 32, par, 2);
+        m3caixa(45, 4, 33, esc3(par, .18), 2);
+        P3.porta(v % 2 ? -10 : 8, 16.4, 9, 15, ['#7a4520', '#2f6fb8', '#9a5ab8', '#3f8a2c'][v % 4]);
+        P3.janela(v % 2 ? 10 : -11, 11, 16.4, 9, 9);
+        m3decal(() => { m3push(); m3mov(22.4, 12, 0); m3caixa(1.4, 9, 9, '#f4f0e8'); m3caixa(2.2, 7, 7, '#5aa8e0', 1); m3pop(); }, 8);
+        if (v % 3 === 0) P3.floreira(v % 2 ? 10 : -11, 7.5, 19, 12);
+        m3tel(52, 42, 18, tel, 30, esc3(par, .06));
+        P3.telhas(52, 42, 18, 30, tel, 3, esc3(tel, .35));
+        if (v % 2 === 0) P3.chamine(12, 36, -6);
     }, CAM_PADRAO);
-    const [sx, sy] = proj3d(0, 54, 30, CAM_PADRAO);
+}
+function predioFF(c, cfg, tipo) {
+    tipo = tipo || Object.keys(PREDIOS).find(k => PREDIOS[k] === cfg);
+    sombra(c, 8, -6, 64, 16, .3);
+    let placa = [0, 54, 30];
+    render3d(c, () => { placa = PREDIO_DES[tipo]() || placa; }, CAM_PADRAO);
+    // plaquinha redonda com o produto que sai dali
+    const [sx, sy] = proj3d(...placa, CAM_PADRAO);
     circ(c, sx, sy, 11); c.fillStyle = '#5a3410'; c.fill();
     circ(c, sx, sy, 9.5); c.fillStyle = '#fff4d6'; c.fill();
     c.drawImage(iconeCv(cfg.sai), sx - 9, sy - 9, 18, 18);
@@ -319,21 +527,41 @@ function loteVazioDes(c) {
         for (const [x, z] of [[-46, -28], [0, -30], [46, -28], [46, 28], [0, 30], [-46, 28]]) { m3push(); m3mov(x, 0, z); m3caixa(3, 14, 3, '#9a6a38'); m3pop(); }
         for (const [x, z, w] of [[-30, 14, 24], [-28, 6, 20]]) { m3push(); m3mov(x, 2, z); m3caixa(w, 4, 6, '#c8a060'); m3pop(); }
         m3push(); m3mov(24, 2, 10); m3caixa(10, 8, 10, '#a8743a'); m3pop();
+        m3decal(() => { m3push(); m3mov(-4, 2, 22); m3caixa(2.4, 20, 2.4, '#7a4a24'); m3mov(0, 12, 1.4); m3caixa(20, 10, 1.6, '#e0b878'); m3caixa(17, 7, 2.2, '#c89858', 1.5); m3pop(); }, 6);
     }, CAM_PADRAO);
 }
+// poco na mesma camera das fabricas: calcada redonda, mureta de pedra em blocos, telhadinho e manivela
 function pocoDes(c, cheio) {
-    sombra(c, 6, -2, 48, 12, .28);
+    sombra(c, 4, -1, 40, 13, .3);
     render3d(c, () => {
-        m3caixa(90, 2, 40, '#c49a5c', 0, true);
-        m3cil(26, 26, 28, 10, '#a49c8c');
-        m3push(); m3mov(0, 28, 0); m3cil(28, 28, 4, 10, '#8c8478'); m3pop();
-        m3push(); m3mov(0, 31.6, 0); m3cil(22, 22, .6, 10, cheio ? '#3c8ad0' : '#2a2218'); m3pop();
-        for (const x of [-25, 25]) { m3push(); m3mov(x, 31, 0); m3caixa(5, 46, 5, '#8a5a2b'); m3pop(); }
-        m3push(); m3mov(-27, 64, 0); m3rz(-Math.PI / 2); m3cil(2.6, 2.6, 54, 6, '#6e4520'); m3pop();
-        m3push(); m3mov(5, 44, 0); m3cil(5, 6, 8, 7, '#9aa4ad', '#6a7480'); m3pop();
-        m3tel(76, 42, 20, '#c84a30', 76, '#a8402a');
-    }, CAM_FRENTE);
-    const a = proj3d(5, 64, 0, CAM_FRENTE), b = proj3d(5, 52, 0, CAM_FRENTE);
+        // calcada de pedra redonda
+        m3cil(33, 33, 2, 12, '#bdb3a0', '#c8bea9');
+        m3decal(() => { for (let i = 0; i < 12; i++) { const a = (i + .5) / 12 * TAU; m3push(); m3mov(Math.cos(a) * 29, 2, Math.sin(a) * 29); m3ry(-a); m3caixa(7, .5, 9, i % 2 ? '#aaa08c' : '#b5ab97'); m3pop(); } }, 1);
+        // mureta
+        m3push(); m3mov(0, 2, 0); m3cil(23, 23, 26, 12, '#a49c8c');
+        m3decal(() => {
+            for (let fil = 0; fil < 3; fil++) for (let i = 0; i < 12; i++) {
+                const a = (i + (fil % 2) * .5) / 12 * TAU;
+                if (Math.sin(a) < -.2) continue; // so a metade que aparece
+                m3push(); m3mov(Math.cos(a) * 23.2, .6 + fil * 8.5, Math.sin(a) * 23.2); m3ry(-a); m3caixa(1, 7.6, 11, (i + fil) % 3 ? '#b2aa9a' : '#968e7e'); m3pop();
+            }
+        }, 2);
+        m3pop();
+        m3push(); m3mov(0, 28, 0); m3cil(26, 26, 4, 12, '#8c8478', '#9a9284'); m3pop();
+        m3push(); m3mov(0, 31.6, 0); m3cil(20, 20, .6, 12, cheio ? '#3c8ad0' : '#2a2218'); m3pop();
+        if (cheio) m3decal(() => { m3push(); m3mov(-6, 32.3, -5); m3cil(6, 6, .3, 8, '#7cc4f4'); m3pop(); }, 1);
+        // colunas, rolo, corda e manivela
+        for (const x of [-24, 24]) { m3push(); m3mov(x, 30, 0); m3caixa(4.5, 46, 4.5, '#8a5a2b'); m3pop(); }
+        m3push(); m3mov(-26, 64, 0); m3rz(-Math.PI / 2); m3cil(2.4, 2.4, 52, 6, '#6e4520'); m3pop();
+        m3decal(() => { m3push(); m3mov(-6, 64, 0); m3rz(-Math.PI / 2); m3cil(3.4, 3.4, 9, 8, '#c8a868'); m3pop(); }, 4);
+        m3push(); m3mov(29, 57, 0); m3caixa(1.8, 8, 1.8, '#5a5a5a'); m3mov(0, 0, 0); m3push(); m3mov(0, 0, 0); m3rx(Math.PI / 2); m3cil(1.3, 1.3, 6, 6, '#8a5a2b'); m3pop(); m3pop();
+        // balde
+        m3push(); m3mov(0, 42, 0); m3cil(4.6, 5.6, 8, 8, '#9aa4ad', '#6a7480'); m3decal(() => { m3push(); m3mov(0, 5, 0); m3cil(5.5, 5.5, 1, 8, '#6a7480'); m3pop(); }, 1); m3pop();
+        // telhadinho com telhas
+        m3tel(68, 44, 20, '#c84a30', 76, '#a8402a');
+        P3.telhas(68, 44, 20, 76, '#c84a30', 3, '#7a2a18');
+    }, CAM_PADRAO);
+    const a = proj3d(0, 62, 0, CAM_PADRAO), b = proj3d(0, 50, 0, CAM_PADRAO);
     c.beginPath(); c.moveTo(a[0], a[1]); c.lineTo(b[0], b[1]); c.lineWidth = 1; c.strokeStyle = '#4a3a2a'; c.stroke();
 }
 // deposito: galpao de palha; os produtos ficam na prateleira e no piso (desenhados pelo jogo)
@@ -351,6 +579,12 @@ function armazemDes(c) {
         for (const x of [-60, 0, 60]) { m3push(); m3mov(x, 7, -16); m3caixa(3, 27, 3, '#6a3e1c'); m3pop(); }
         for (const [x, z] of [[-92, 27], [92, 27], [-84, -27], [84, -27]]) { m3push(); m3mov(x, 7, z); m3cil(4, 4, 86, 6, '#9a6a38'); m3pop(); }
         m3tel(226, 90, 32, '#d8b048', 92, '#c49a38');
+        P3.telhas(226, 90, 32, 92, '#d8b048', 4, '#a8822a');
+        // caixotes e barril nos cantos do piso (fora da area dos produtos)
+        m3decal(() => {
+            m3push(); m3mov(-88, 7, 20); m3caixa(13, 11, 12, '#c8925a'); m3mov(1, 11, 0); m3caixa(10, 9, 10, '#d8a868'); m3pop();
+            m3push(); m3mov(88, 7, 20); m3cil(6, 6, 16, 8, '#8a5a2b'); for (const y of [3, 12]) { m3push(); m3mov(0, y, 0); m3cil(6.3, 6.3, 1.2, 8, '#4a4a4a'); m3pop(); } m3pop();
+        }, 10);
         m3push(); m3mov(0, 106, 30); m3rx(-.55); m3caixa(92, 18, 2.4, '#e8c488'); m3pop();
     }, CAM_FRENTE);
     const [tx, ty] = proj3d(0, 112, 31, CAM_FRENTE);
@@ -361,7 +595,22 @@ function garagemDes(c) {
     render3d(c, () => {
         m3caixa(150, 2, 50, '#a89a84', 0, true);
         for (const [x, z] of [[-66, 20], [66, 20], [-66, -20], [66, -20]]) { m3push(); m3mov(x, 0, z); m3caixa(5, 70, 5, '#8a5a2b'); m3pop(); }
-        m3push(); m3mov(0, 72, 0); m3rx(-.22); m3caixa(152, 3.5, 60, '#5f9a3a'); m3pop();
+        // parede de tabuas no fundo, com pa e forcado pendurados
+        m3push(); m3mov(0, 0, -22); m3caixa(132, 64, 3, '#9a6a38'); m3pop();
+        m3decal(() => {
+            for (let x = -60; x <= 60; x += 12) { m3push(); m3mov(x, 0, -20.4); m3caixa(1, 64, .6, '#7a4e26'); m3pop(); }
+            m3push(); m3mov(-30, 18, -20); m3caixa(1.6, 32, 1, '#c8925a'); m3mov(0, -8, 0); m3caixa(8, 9, 1, '#8a949c'); m3pop();
+            m3push(); m3mov(-14, 18, -20); m3caixa(1.6, 32, 1, '#c8925a'); for (const dx of [-3, 0, 3]) { m3push(); m3mov(dx, -9, 0); m3caixa(1, 10, 1, '#8a949c'); m3pop(); } m3push(); m3mov(0, 0, 0); m3caixa(8, 1.4, 1, '#8a949c'); m3pop(); m3pop();
+        }, 10);
+        m3push(); m3mov(0, 66, 20); m3caixa(138, 5, 4, '#7a4a24'); m3pop();
+        m3push(); m3mov(0, 72, 0); m3rx(-.22); m3caixa(152, 3.5, 60, '#5f9a3a');
+        m3decal(() => { for (let x = -70; x <= 70; x += 10) { m3push(); m3mov(x, 3.5, 0); m3caixa(2.6, 1, 60, '#4a7e2c'); m3pop(); } m3push(); m3mov(0, 0, 30); m3caixa(154, 4, 1.6, '#3e6a22'); m3pop(); }, 3);
+        m3pop();
+        // barril de oleo e pilha de pneus no fundo
+        m3decal(() => {
+            m3push(); m3mov(60, 1, -12); m3cil(6, 6, 15, 8, '#c8402a'); m3mov(0, 15, 0); m3cil(6, 6, .6, 8, '#9a2a1a'); m3pop();
+            for (let i = 0; i < 3; i++) { m3push(); m3mov(-58, 1 + i * 4, -12); m3cil(7, 7, 4, 10, '#262626', '#3a3a3a'); m3pop(); }
+        }, 2);
     }, CAM_FRENTE);
 }
 function caminhaoLado(c, t, carregado) {
@@ -390,8 +639,21 @@ function hangarDes(c) {
     render3d(c, () => {
         m3push(); m3mov(30, 0, 0); m3caixa(150, 1.5, 30, '#7a7a7a', 0, true); m3pop();
         for (let x = -30; x < 100; x += 24) { m3push(); m3mov(x, 1.6, 0); m3caixa(10, .5, 2.5, '#f4f4f4', 0, true); m3pop(); }
-        m3push(); m3mov(-34, 0, -10); m3arco(36, 46, 8, '#8aa880', '#2e3a2c'); m3pop();
-        m3push(); m3mov(34, 0, -14); m3caixa(3, 56, 3, '#888888'); m3mov(0, 50, 0); m3caixa(14, 6, 2, '#ff8a1a'); m3pop();
+        m3push(); m3mov(-34, 0, -10); m3arco(36, 46, 8, '#8aa880', '#2e3a2c');
+        // nervuras de chapa e moldura da porta
+        m3decal(() => {
+            const seg = 8, r = 36.8, lado = 2 * r * Math.sin(Math.PI / seg / 2);
+            for (const [z, cor] of [[-14, '#6e8c66'], [0, '#6e8c66'], [14, '#6e8c66'], [22.4, '#5a7452']]) for (let i = 0; i < seg; i++) {
+                const ang = (i + .5) / seg * Math.PI;
+                m3push(); m3mov(Math.cos(ang) * r, Math.sin(ang) * r, z); m3rz(ang + Math.PI / 2); m3caixa(lado + .6, 1.4, 2.2, cor, -.7); m3pop();
+            }
+        }, 2);
+        m3pop();
+        m3push(); m3mov(34, 0, -14); m3caixa(3, 56, 3, '#888888');
+        // biruta: cone listrado laranja e branco
+        m3mov(1.5, 50, 0); m3rz(-Math.PI / 2 + .25);
+        for (let i = 0; i < 4; i++) { m3cil(3.6 - i * .5, 3.1 - i * .5, 4, 8, i % 2 ? '#ffffff' : '#ff8a1a'); m3mov(0, 4, 0); }
+        m3pop();
     }, CAM_FRENTE);
 }
 function aviaoDes(c, t) {

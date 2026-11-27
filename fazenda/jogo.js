@@ -6,6 +6,8 @@ const $$ = s => [...document.querySelectorAll(s)];
 const LARG = 760, ALT = 600;
 const palco = $('#palco'), cv = $('#cv'), ctx = cv.getContext('2d');
 let escala = 1, escalaPalco = 1, dpr = 1;
+// tela mais larga que o jogo: o cenario se estende MARGEM px pra cada lado (sem esticar nada)
+let MARGEM = 0;
 
 const fmtN = n => Math.floor(n).toLocaleString('pt-BR');
 function fmtT(s) { s = Math.max(0, Math.floor(s)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; }
@@ -15,17 +17,42 @@ const dist = (a, b, x, y) => Math.hypot(a - x, b - y);
 const ic = (nome, extra = '') => `<img src="${iconeURL(nome)}" alt="" ${extra}>`;
 
 // ---------- posicoes fixas da tela ----------
-const PASTO = { x0: 160, y0: 150, x1: 600, y1: 462 };
-const CEL = 16, COLS = Math.floor((PASTO.x1 - PASTO.x0) / CEL), ROWS = Math.floor((PASTO.y1 - PASTO.y0) / CEL);
+const PASTO = { x0: 118, y0: 122, x1: 642, y1: 500 };
+// forma do pasto (quase retangulo de cantos redondos): o que fica dentro dela e chao de pasto
+const PASTO_C = { x: 380, y: 313, a: 266, b: 195 };
+// cantos do pasto onde ficam o poco, o deposito, a garagem e o hangar: bicho e grama nao vao ali (senao aparecem por cima deles)
+const atrasDoDeposito = (x, y) => (Math.abs(x - 380) < 128 && y > 446) || (Math.abs(x - 400) < 48 && y < 170)
+    || ((Math.abs(x - GARAGEM.x) < 108 || Math.abs(x - HANGAR.x - 30) < 112) && y > 478);
+const dentroPasto = (x, y, folga = 0) => (Math.abs(x - PASTO_C.x) / (PASTO_C.a - folga)) ** 6 + (Math.abs(y - PASTO_C.y) / (PASTO_C.b - folga)) ** 6 < 1;
+// a grade de grama ja nasce do tamanho maximo (tela bem larga): assim o jogo salvo vale em qualquer tela
+const MARGEM_MAX = 340, GRADE_X0 = PASTO.x0 - MARGEM_MAX;
+const CEL = 16, COLS = Math.floor((PASTO.x1 + MARGEM_MAX - GRADE_X0) / CEL), ROWS = Math.floor((PASTO.y1 - PASTO.y0) / CEL);
 const LOTES = [
-    { x: 80, y: 206, lado: 1 }, { x: 80, y: 320, lado: 1 }, { x: 80, y: 434, lado: 1 },
-    { x: 680, y: 206, lado: -1 }, { x: 680, y: 320, lado: -1 }, { x: 680, y: 434, lado: -1 },
+    { x: 62, y: 206, lado: 1 }, { x: 62, y: 320, lado: 1 }, { x: 62, y: 434, lado: 1 },
+    { x: 698, y: 206, lado: -1 }, { x: 698, y: 320, lado: -1 }, { x: 698, y: 434, lado: -1 },
 ];
 const POCO = { x: 400, y: 142 };
 const ARMAZEM = { x: 380, y: 592 };
 const GARAGEM = { x: 196, y: 590 };
 const HANGAR = { x: 542, y: 590 };
 const ALVO_MOEDAS = { x: 520, y: 25 };
+// tela larga: o pasto cresce pros lados e os lotes vao junto pra perto da beirada (MARGEM = sobra de cada lado)
+const LOTES_X = LOTES.map(L => L.x), PASTO_BASE = { x0: PASTO.x0, x1: PASTO.x1, a: PASTO_C.a };
+let margemLayout = -1;
+function recalcularLayout() {
+    if (margemLayout === MARGEM) return;
+    margemLayout = MARGEM;
+    // os lotes param um pouco antes da beirada (senao a fabrica fica cortada na borda da tela)
+    const abre = Math.max(0, MARGEM - 8);
+    LOTES.forEach((L, i) => { L.x = LOTES_X[i] - L.lado * abre; });
+    PASTO.x0 = PASTO_BASE.x0 - abre; PASTO.x1 = PASTO_BASE.x1 + abre; PASTO_C.a = PASTO_BASE.a + abre;
+    PASTO_FORMA = formaPasto();
+    if (!J) return;
+    // tela ficou mais estreita (girou o celular, saiu da tela cheia): grama e bichos que ficaram de fora voltam pra dentro
+    J.grama.forEach((v, i) => { if (v && !dentroPasto(GRADE_X0 + (i % COLS + .5) * CEL, PASTO.y0 + (Math.floor(i / COLS) + .5) * CEL, 10)) J.grama[i] = 0; });
+    for (const a of J.animais) if (!ANIMAIS[a.tipo].ajudante && !dentroPasto(a.x, a.y, 14)) Object.assign(a, pontoPasto(), { alvo: null });
+    for (const pr of J.produtos) if (!dentroPasto(pr.x, pr.y, 0)) Object.assign(pr, pontoPasto());
+}
 
 // --- som ---
 const midi = m => 440 * Math.pow(2, (m - 69) / 12);
@@ -166,7 +193,10 @@ let tempo = 0, mouse = { x: -1, y: -1 };
 function novoAnimal(tipo, x, y, cai = 0) {
     return { tipo, x, y, dir: -1, fase: rnd(0, 6), fome: 1, prod: rnd(0, .4), fraco: 0, alvo: null, comer: false, espera: rnd(0, 2), comendo: 0, cai, luta: 0 };
 }
-function pontoPasto(m = 16) { return { x: rnd(PASTO.x0 + m, PASTO.x1 - m), y: rnd(PASTO.y0 + m + 10, PASTO.y1 - m) }; }
+function pontoPasto(m = 16) {
+    for (let i = 0; i < 30; i++) { const p = { x: rnd(PASTO.x0 + m, PASTO.x1 - m), y: rnd(PASTO.y0 + m + 10, PASTO.y1 - m) }; if (dentroPasto(p.x, p.y, m + 6) && !atrasDoDeposito(p.x, p.y + 6)) return p; }
+    return { x: PASTO_C.x + rnd(-120, 120), y: PASTO_C.y + rnd(-80, 80) };
+}
 // ---------- salvar a fase no meio (um espaco so) ----------
 const CAMPOS_FASE = ['vendido', 'bencao', 'n', 'moedas', 'tempo', 'animais', 'produtos', 'ursos', 'agua', 'enchendo', 'lotes', 'armazem', 'coletados', 'cam', 'av', 'proxUrso', 'avisouUrso', 'piscaPoco'];
 function salvarFase() {
@@ -174,7 +204,7 @@ function salvarFase() {
     const d = {};
     for (const k of CAMPOS_FASE) d[k] = J[k];
     d.grama = Array.from(J.grama);
-    E.salvo = JSON.parse(JSON.stringify(d));
+    E.salvo = JSON.parse(JSON.stringify(d, (k, v) => k === 'presa' ? undefined : v));
     salvar();
     return true;
 }
@@ -183,15 +213,18 @@ function continuarFase() {
     if (!d || !FASES[d.n]) return;
     iniciarFase(d.n, true);
     fechar();
-    Object.assign(J, d, { F: FASES[d.n], grama: Uint8Array.from(d.grama), comecou: true, ganhou: false });
+    const grama = d.grama && d.grama.length === COLS * ROWS ? Uint8Array.from(d.grama) : new Uint8Array(COLS * ROWS);
+    Object.assign(J, d, { F: FASES[d.n], grama, comecou: true, ganhou: false });
+    // bicho salvo fora do pasto (save de versao antiga) volta pra dentro
+    for (const a of J.animais) if (!ANIMAIS[a.tipo].ajudante && !dentroPasto(a.x, a.y, 14)) Object.assign(a, pontoPasto(), { alvo: null });
     montarHud();
     aviso(`${nomeFase(d.n)} carregada! Continuando de ${fmtT(J.tempo)}.`);
 }
 function perguntarSalvo(n) {
     abrir({
         titulo: nomeFase(n), largura: 400, render: el => {
-            el.innerHTML = `<div class="msg">${ic('relogio')}<div>Você tem um jogo salvo nesta fase (tempo ${fmtT(E.salvo.tempo)}, ${fmtN(E.salvo.moedas)} moedas).<br>Quer continuar de onde parou?</div></div>
-                <div class="botoes"><button class="bt-azul verde" data-c>Continuar</button><button class="bt-azul amarelo" data-n>Começar de novo</button></div>`;
+            el.innerHTML = `<div class="painel msg">${ic('relogio')}<div>Você tem um jogo salvo nesta fase<br><b>${fmtT(E.salvo.tempo)}</b> de jogo e <b>${fmtN(E.salvo.moedas)} moedas</b>.<br>Quer continuar de onde parou?</div></div>
+                <div class="botoes"><button class="bt-azul verde grande" data-c>Continuar</button><button class="bt-azul" data-n>Começar de novo</button></div>`;
             ligar(el, '[data-c]', continuarFase);
             ligar(el, '[data-n]', () => { delete E.salvo; salvar(); fechar(); iniciarFase(n); });
         },
@@ -236,29 +269,30 @@ function iniciarFase(n, continuar = false) {
 
 // --- grama ---
 function plantarEm(x, y) {
-    const c0 = (x - PASTO.x0) / CEL, r0 = (y - PASTO.y0) / CEL;
+    const c0 = (x - GRADE_X0) / CEL, r0 = (y - PASTO.y0) / CEL;
     for (let r = Math.floor(r0 - 3); r <= r0 + 3; r++) for (let c = Math.floor(c0 - 3); c <= c0 + 3; c++) {
         if (r < 0 || c < 0 || r >= ROWS || c >= COLS) continue;
         const d = Math.hypot(c + .5 - c0, r + .5 - r0);
-        if (d < 2.6) J.grama[r * COLS + c] = 3;
-        else if (d < 3.2 && J.grama[r * COLS + c] < 2) J.grama[r * COLS + c] = 2;
+        // o tufo novo nasce todo alto (aguenta 3 mordidas)
+        const gx = GRADE_X0 + (c + .5) * CEL, gy = PASTO.y0 + (r + .5) * CEL;
+        if (d < 3.2 && dentroPasto(gx, gy, 10) && !atrasDoDeposito(gx, gy)) J.grama[r * COLS + c] = 3;
     }
 }
 const celula = (x, y) => {
-    const c = Math.floor((x - PASTO.x0) / CEL), r = Math.floor((y - PASTO.y0) / CEL);
+    const c = Math.floor((x - GRADE_X0) / CEL), r = Math.floor((y - PASTO.y0) / CEL);
     return c < 0 || r < 0 || c >= COLS || r >= ROWS ? -1 : r * COLS + c;
 };
 function gramaPerto(x, y) {
     let melhor = null, md = Infinity;
     for (let i = 0; i < J.grama.length; i++) {
         if (!J.grama[i]) continue;
-        const gx = PASTO.x0 + (i % COLS) * CEL + CEL / 2, gy = PASTO.y0 + Math.floor(i / COLS) * CEL + CEL / 2;
+        const gx = GRADE_X0 + (i % COLS) * CEL + CEL / 2, gy = PASTO.y0 + Math.floor(i / COLS) * CEL + CEL / 2;
         const d = (gx - x) ** 2 + (gy - y) ** 2;
         if (d < md) { md = d; melhor = { x: gx, y: gy }; }
     }
     return melhor;
 }
-// 1a mordida: o tufo inteiro fica baixinho (pela metade); 2a mordida: o tufo some
+// cada mordida baixa o tufo inteiro um degrau: alta -> media -> baixinha -> some (3 mordidas)
 function morderGrama(c, x, y) {
     const tufo = [], visto = new Set([c]), fila = [c];
     while (fila.length) {
@@ -272,11 +306,11 @@ function morderGrama(c, x, y) {
             fila.push(n);
         }
     }
-    const inteiro = tufo.some(v => J.grama[v] > 1);
-    tufo.forEach(v => { J.grama[v] = inteiro ? 1 : 0; });
-    if (!inteiro) poeira(x, y, 6);
+    const resto = Math.max(...tufo.map(v => J.grama[v])) - 1;
+    tufo.forEach(v => { J.grama[v] = Math.max(0, resto); });
+    if (resto <= 0) poeira(x, y, 6);
 }
-const noPasto = (x, y) => x > PASTO.x0 - 6 && x < PASTO.x1 + 6 && y > PASTO.y0 - 6 && y < PASTO.y1 + 6;
+const noPasto = (x, y) => dentroPasto(x, y, -6);
 
 // --- armazem e produtos ---
 const usoArmazem = () => Object.entries(J.armazem).reduce((s, [k, q]) => s + q * ITENS[k].tam, 0);
@@ -284,7 +318,7 @@ const livreArmazem = () => capArmazem() - usoArmazem();
 const tamDe = obj => Object.entries(obj).reduce((s, [k, q]) => s + q * ITENS[k].tam, 0);
 function tirar(obj, k, q) { obj[k] -= q; if (obj[k] <= 0) delete obj[k]; }
 function soltar(item, x, y, vida = 15) {
-    x = Math.max(20, Math.min(LARG - 20, x)); y = Math.max(80, Math.min(ALT - 20, y));
+    x = Math.max(20 - MARGEM, Math.min(LARG + MARGEM - 20, x)); y = Math.max(80, Math.min(ALT - 20, y)); // tela larga: o chao vai ate a beirada
     J.produtos.push({ item, x, y, vida, max: vida, alt: 26, vz: -80 });
 }
 function guardar(item, x, y) {
@@ -379,7 +413,7 @@ function plantarGrama(x, y) {
 // o que esta embaixo do ponto (na ordem de prioridade do clique)
 function alvoEm(x, y) {
     if (!J) return null;
-    for (let i = J.produtos.length - 1; i >= 0; i--) { const p = J.produtos[i]; if (dist(p.x, p.y - 12, x, y) < 20) return { t: 'produto', o: p }; }
+    for (let i = J.produtos.length - 1; i >= 0; i--) { const p = J.produtos[i]; if (dist(p.x, p.y - 15, x, y) < 25) return { t: 'produto', o: p }; }
     for (const u of J.ursos) if (u.estado !== 'caindo' && Math.abs(u.x - x) < 32 && y > u.y - 50 && y < u.y + 8) return { t: 'urso', o: u };
     for (let i = 0; i < 6; i++) {
         const L = J.lotes[i], p = LOTES[i];
@@ -442,9 +476,9 @@ function atualizarAnimal(a, dt) {
         if (a.comendo <= 0) {
             const c = celula(a.x, a.y);
             if (c >= 0 && J.grama[c] > 0 && a.fome < .98) {
-                // o tufo acaba em 2 mordidas (cada uma enche metade da barriga)
+                // o tufo acaba em 3 mordidas (cada uma enche um terco da barriga)
                 morderGrama(c, a.x, a.y);
-                a.fome = Math.min(1, a.fome + .5); a.comendo = .35;
+                a.fome = Math.min(1, a.fome + .34); a.comendo = .35;
             } else if (a.fome < .98) {
                 // ainda com fome: vai pra grama do lado ate encher a barriga
                 const g = gramaPerto(a.x, a.y);
@@ -471,8 +505,15 @@ function atualizarAnimal(a, dt) {
 }
 function atualizarAjudante(a, d, dt) {
     if (a.tipo === 'gato') {
+        // com mais de um gato cada um vai atras de um produto diferente
+        const ocupados = new Set(J.animais.filter(o => o !== a && o.tipo === 'gato' && o.presa).map(o => o.presa));
         let alvo = null, md = Infinity;
-        for (const p of J.produtos) { const dd = dist(p.x, p.y, a.x, a.y); if (dd < md && livreArmazem() >= ITENS[p.item].tam) { md = dd; alvo = p; } }
+        for (const p of J.produtos) {
+            if (ocupados.has(p)) continue;
+            const dd = dist(p.x, p.y, a.x, a.y) * (p === a.presa ? .8 : 1); // insiste no que ja escolheu
+            if (dd < md && livreArmazem() >= ITENS[p.item].tam) { md = dd; alvo = p; }
+        }
+        a.presa = alvo;
         if (alvo) { if (moverPara(a, alvo, nivelUpg('gato').vel, dt) || dist(alvo.x, alvo.y, a.x, a.y) < 8) pegarProduto(alvo); return; }
     } else {
         const u = J.ursos.filter(u => u.estado === 'andando').sort((p, q) => dist(p.x, p.y, a.x, a.y) - dist(q.x, q.y, a.x, a.y))[0];
@@ -523,6 +564,7 @@ function atualizarUrso(u, dt) {
         if (!(a.fugir > 0)) {
             const dx = a.x - u.x || 1, dy = a.y - u.y;
             a.alvo = { x: Math.max(PASTO.x0 + 14, Math.min(PASTO.x1 - 14, a.x + dx / d * 90)), y: Math.max(PASTO.y0 + 20, Math.min(PASTO.y1 - 14, a.y + dy / d * 90)) };
+            if (!dentroPasto(a.alvo.x, a.alvo.y, 16) || atrasDoDeposito(a.alvo.x, a.alvo.y + 6)) a.alvo = pontoPasto(); // fugindo, mas sem sair do pasto
             a.fugir = 1.4; a.comendo = 0; a.comer = false;
         }
         a.ataque = (a.ataque || 0) + dt;
@@ -567,10 +609,10 @@ function atualizarFase(dt) {
     const c = J.cam, tv = nivelUpg('caminhao').tempo;
     if (c.estado !== 'garagem') {
         c.t += dt;
-        if (c.estado === 'indo') { c.x = GARAGEM.x - c.t / 2.4 * (GARAGEM.x + 90); if (c.t >= 2.4) { c.estado = 'cidade'; c.t = 0; } }
+        if (c.estado === 'indo') { c.x = GARAGEM.x - c.t / 2.4 * (GARAGEM.x + 90 + MARGEM); if (c.t >= 2.4) { c.estado = 'cidade'; c.t = 0; } }
         else if (c.estado === 'cidade') { if (c.t >= tv - 4.8) { c.estado = 'voltando'; c.t = 0; } }
         else if (c.estado === 'voltando') {
-            c.x = -90 + c.t / 2.4 * (GARAGEM.x + 90);
+            c.x = -90 - MARGEM + c.t / 2.4 * (GARAGEM.x + 90 + MARGEM);
             if (c.t >= 2.4) {
                 c.x = GARAGEM.x; c.estado = 'garagem';
                 const v = valorCarga(c.carga); c.carga = {};
@@ -683,25 +725,194 @@ function spr(chave, ox, oy, w, h, fn, luzes = false) {
 }
 function pintar(s, x, y) { ctx.drawImage(s.c, x - s.ox, y - s.oy, s.w, s.h); }
 
+// nuvem fofa: sombra azulada embaixo, corpo branco e brilho em cima
 function nuvem(c, x, y, s) {
     c.save(); c.translate(x, y); c.scale(s, s);
-    c.beginPath(); for (const [dx, dy, r] of [[-20, 4, 13], [0, -4, 17], [22, 2, 14], [38, 7, 10], [-34, 8, 9]]) { c.moveTo(dx + r, dy); c.arc(dx, dy, r, 0, TAU); }
-    c.fillStyle = 'rgba(255,255,255,.95)'; c.fill();
+    const puf = [[-20, 4, 13], [0, -4, 17], [22, 2, 14], [38, 7, 10], [-34, 8, 9]];
+    const forma = (dy, k) => { c.beginPath(); for (const [dx, py, r] of puf) { c.moveTo(dx + r * k, py + dy); c.arc(dx, py + dy, r * k, 0, TAU); } };
+    forma(5, 1); c.fillStyle = 'rgba(150,182,214,.55)'; c.fill();
+    forma(0, 1); c.fillStyle = vg(c, -22, 20, '#ffffff', '#e2edf8'); c.fill();
+    forma(-4, .55); c.fillStyle = 'rgba(255,255,255,.75)'; c.fill();
     c.restore();
+}
+// morros la atras: tres camadas (longe = azulado), contorno claro no alto, arvores em grupinhos e retalhos de lavoura
+function morrosAoFundo(c, X0, X1, dy = 0) {
+    const camadas = [
+        { y: 72, amp: 9, f1: 120, f2: 47, fase: 1.3, cor: '#a9cfae', topo: '#c8e4c4', arv: '#86b492', e: .5 },
+        { y: 86, amp: 10, f1: 95, f2: 41, fase: .4, cor: '#92c674', topo: '#b0da90', arv: '#5f9e48', e: .72 },
+        { y: 99, amp: 6, f1: 80, f2: 33, fase: 2.1, cor: '#7cbc4c', topo: '#9ad066', arv: '#3f8a2c', e: .95 },
+    ];
+    camadas.forEach((L, i) => {
+        L.y += dy;
+        const h = x => L.y - Math.sin(x / L.f1 + L.fase) * L.amp - Math.sin(x / L.f2 + L.fase * 2) * L.amp * .35;
+        const contorno = () => { c.beginPath(); c.moveTo(X0, ALT); for (let x = X0; x <= X1 + 8; x += 8) c.lineTo(x, h(x)); c.lineTo(X1, ALT); c.closePath(); };
+        contorno(); c.fillStyle = vg(c, L.y - L.amp * 1.4, L.y + 24, L.topo, L.cor); c.fill();
+        if (i === 1) { // retalhos de lavoura no morro do meio
+            c.save(); contorno(); c.clip();
+            const r = semente(311), cores = ['rgba(220,200,90,.35)', 'rgba(70,130,40,.25)', 'rgba(170,210,90,.35)'];
+            for (let k = 0; k < 9; k++) {
+                const x = X0 + r() * (X1 - X0), w = 40 + r() * 50, y0 = h(x) + 3;
+                c.beginPath(); c.moveTo(x, y0); c.lineTo(x + w, y0 + 2); c.lineTo(x + w - 8, y0 + 14); c.lineTo(x - 10, y0 + 12); c.closePath();
+                c.fillStyle = cores[k % 3]; c.fill();
+            }
+            c.restore();
+        }
+        c.beginPath(); for (let x = X0; x <= X1 + 8; x += 8) (x === X0 ? c.moveTo(x, h(x)) : c.lineTo(x, h(x)));
+        c.lineWidth = 1.4; c.strokeStyle = L.topo; c.stroke();
+        // grupinhos de arvores em cima do morro
+        const r = semente(97 + i * 13), escura = mix(L.arv, -.18), clara = mix(L.arv, .22);
+        for (let g = 0; g < Math.round((X1 - X0) / 70); g++) {
+            const gx = X0 + r() * (X1 - X0), n = 2 + Math.floor(r() * 4);
+            for (let k = 0; k < n; k++) {
+                const x = gx + k * (7 + r() * 4) * L.e, y = h(x) + 1.5, e = L.e * (.8 + r() * .4);
+                if (r() < .35) { // pinheirinho
+                    c.beginPath(); c.moveTo(x, y - 15 * e); c.lineTo(x + 5 * e, y); c.lineTo(x - 5 * e, y); c.closePath(); c.fillStyle = escura; c.fill();
+                    c.beginPath(); c.moveTo(x, y - 15 * e); c.lineTo(x - 5 * e, y); c.lineTo(x - .5 * e, y); c.closePath(); c.fillStyle = L.arv; c.fill();
+                } else { // arvore redonda com tronco
+                    c.fillStyle = '#6a5038'; c.fillRect(x - .8 * e, y - 5 * e, 1.6 * e, 5 * e);
+                    circ(c, x, y - 8 * e, 5.2 * e); c.fillStyle = escura; c.fill();
+                    circ(c, x - 1.2 * e, y - 9.2 * e, 3.6 * e); c.fillStyle = L.arv; c.fill();
+                    circ(c, x - 2 * e, y - 10.2 * e, 1.6 * e); c.fillStyle = clara; c.fill();
+                }
+            }
+        }
+    });
+}
+// grama e arvores nas laterais quando a tela e larga (o meio do cenario fica igualzinho)
+function gramaMargens(c, seed, densidade, y0 = 106) {
+    if (MARGEM < 4) return;
+    const r = semente(seed);
+    for (let i = 0; i < densidade * MARGEM * 2; i++) {
+        const x = r() < .5 ? -MARGEM + r() * MARGEM : LARG + r() * MARGEM, y = y0 + r() * (ALT - y0), h = 3 + (y / ALT) * 5;
+        c.beginPath(); c.moveTo(x, y); c.lineTo(x + (r() - .5) * 3, y - h);
+        c.lineWidth = 1.2; c.strokeStyle = r() > .5 ? 'rgba(40,100,15,.5)' : 'rgba(190,240,120,.45)'; c.stroke();
+    }
+}
+function enfeitarMargens(c, seed, y0, y1, fixa = 0) {
+    if (MARGEM < 40) return;
+    const r = semente(seed), itens = [], n = Math.max(1, Math.round(MARGEM / 70));
+    for (const lado of [-1, 1]) for (let i = 0; i < n; i++) {
+        const x = lado < 0 ? -MARGEM + 18 + r() * (MARGEM - 46) : LARG + 28 + r() * (MARGEM - 46);
+        itens.push([x, y0 + (i + r()) / n * (y1 - y0), r()]);
+    }
+    itens.sort((p, q) => p[1] - q[1]);
+    for (const [x, y, k] of itens) {
+        c.save(); c.translate(x, y); const e = fixa || .55 + (y / ALT) * .55; c.scale(e, e);
+        if (k < .3) arvoreDes(c, 'macieira', true); else if (k < .7) pinheiroDes(c); else arbustoDes(c);
+        c.restore();
+    }
+}
+// fazendinha distante em 3d: casa branca de telhado vermelho, celeiro vermelho e silo
+function fazendaLonge(c, x, y, e) {
+    c.save(); c.translate(x, y); c.scale(e, e);
+    sombra(c, 0, 4, 120, 14, .12);
+    render3d(c, () => {
+        m3push(); m3mov(-60, 0, 0); m3caixa(40, 24, 30, '#ede4d2'); m3tel(46, 36, 16, '#c8402a', 24, '#e2d8c4');
+        m3decal(() => { for (const x of [-10, 10]) { m3push(); m3mov(x, 8, 15.2); m3caixa(7, 8, 1, '#6a8ab0'); m3pop(); } }, 4); m3pop();
+        m3push(); m3mov(10, 0, -4); m3caixa(46, 30, 34, '#b8382a'); m3tel(52, 40, 20, '#5a5a5a', 30, '#a8322a');
+        m3decal(() => { m3push(); m3mov(0, 0, 17.2); m3caixa(18, 20, 1, '#f0ece2'); m3caixa(14, 17, 1.6, '#8a2a20'); m3pop(); }, 4); m3pop();
+        m3push(); m3mov(52, 0, -8); m3cil(10, 10, 50, 10, '#d0d6dc'); m3mov(0, 50, 0); m3cil(10, 2, 9, 10, '#8a949c'); m3pop();
+    }, CAM_PADRAO);
+    c.restore();
+}
+// tufinhos de flores coloridas (no jogo e no menu)
+function floresSoltas(c, r, X0, X1, y0, y1, max, livre) {
+    const cores = ['#ffffff', '#ffe04a', '#ff8ab8', '#b88aff', '#ff6a4a'];
+    for (let i = 0, n = 0; i < max * 7 && n < max; i++) {
+        const x = X0 + r() * (X1 - X0), y = y0 + r() * (y1 - y0);
+        if (!livre(x, y)) continue;
+        n++;
+        const cor = cores[Math.floor(r() * cores.length)], k = 3 + Math.floor(r() * 3), esc = .7 + y / ALT * .6;
+        for (let j = 0; j < k; j++) {
+            const fx = x + (r() - .5) * 12 * esc, fy = y + (r() - .5) * 5 * esc;
+            c.beginPath(); c.moveTo(fx, fy + 3 * esc); c.lineTo(fx, fy); c.lineWidth = .9; c.strokeStyle = '#3f7a18'; c.stroke();
+            circ(c, fx, fy, 1.6 * esc); c.fillStyle = cor; c.fill();
+            circ(c, fx, fy, .6 * esc); c.fillStyle = cor === '#ffe04a' ? '#c87a10' : '#ffd23a'; c.fill();
+        }
+    }
+}
+// flores, pedras e fardos de feno espalhados no gramado (fora do pasto, da estrada e dos lotes)
+function enfeitesCampo(c, X0, X1) {
+    const r = semente(57);
+    const livre = (x, y) => !(x > PASTO.x0 - 26 && x < PASTO.x1 + 26 && y > PASTO.y0 - 30 && y < PASTO.y1 + 30)
+        && !(y > 540 && x < 300) && !(Math.abs(x - POCO.x) < 60 && y < 160)
+        && !LOTES.some(L => Math.abs(x - L.x) < 58 && Math.abs(y - L.y) < 36);
+    floresSoltas(c, r, X0, X1, 118, 588, 60, livre);
+    // pedras com musgo
+    for (let i = 0, n = 0; i < 200 && n < 9; i++) {
+        const x = X0 + 14 + r() * (X1 - X0 - 28), y = 130 + r() * 450;
+        if (!livre(x, y)) continue;
+        n++;
+        const t = 4 + r() * 4;
+        sombra(c, x + 2, y + 2, t * 1.3, t * .45, .3);
+        ovalG(c, x, y - t * .3, t, t * .62, '#a8a294', .7);
+        c.beginPath(); c.ellipse(x - t * .2, y - t * .7, t * .5, t * .22, 0, 0, TAU); c.fillStyle = 'rgba(90,140,40,.55)'; c.fill();
+    }
+    // fardos de feno
+    for (const [x, y, e] of [[722, 150, .42], [742, 172, .38], [26, 470, .45]]) {
+        if (x < X0 + 10 || x > X1 - 10 || !livre(x, y)) continue;
+        c.save(); c.translate(x, y); c.scale(e, e);
+        sombra(c, 0, 2, 22, 6, .3);
+        render3d(c, () => {
+            m3push(); m3mov(11, 12, 0); m3rz(Math.PI / 2); m3cil(12, 12, 22, 12, '#e2c060', '#d4a840');
+            m3decal(() => { for (const y of [6, 16]) { m3push(); m3mov(0, y, 0); m3cil(12.4, 12.4, 1.2, 12, '#b88a30'); m3pop(); } }, 2);
+            m3pop();
+        }, CAM_PADRAO);
+        c.restore();
+    }
+}
+// cerquinha de madeira em volta do pasto, com porteiras abertas no poco, nos caminhos dos lotes, do deposito e da garagem
+function cercaPasto(c) {
+    const cx = PASTO_C.x, cy = PASTO_C.y, cresce = 13;
+    const base = PASTO_FORMA.map(([x, y]) => { const dx = x - cx, dy = y - cy, d = Math.hypot(dx, dy); return [x + dx / d * cresce, y + dy / d * cresce]; });
+    // mourao a cada ~17px ao longo do contorno
+    const pts = [];
+    let sobra = 0;
+    for (let i = 0; i < base.length; i++) {
+        const [x0, y0] = base[i], [x1, y1] = base[(i + 1) % base.length], seg = Math.hypot(x1 - x0, y1 - y0);
+        let t = sobra;
+        while (t < seg) { pts.push([x0 + (x1 - x0) * t / seg, y0 + (y1 - y0) * t / seg]); t += 17; }
+        sobra = t - seg;
+    }
+    const porteira = (x, y) => (Math.abs(x - POCO.x) < 52 && y < cy)
+        || (Math.abs(x - ARMAZEM.x) < 26 && y > cy) || (Math.abs(x - 300) < 20 && y > cy)
+        || ((x < 200 || x > 560) && LOTES.some(L => Math.abs(y - (L.y - 4)) < 16));
+    const ok = pts.map(([x, y]) => !porteira(x, y));
+    const altura = y => 11 + (y - 120) / 380 * 4; // mais perto = maior
+    // reguas primeiro (de tras pra frente), depois os mouroes
+    const ordem = pts.map((p, i) => i).sort((a, b) => pts[a][1] - pts[b][1]);
+    for (const i of ordem) {
+        const j = (i + 1) % pts.length;
+        if (!ok[i] || !ok[j]) continue;
+        const [x0, y0] = pts[i], [x1, y1] = pts[j], h = altura((y0 + y1) / 2);
+        for (const k of [.75, .35]) {
+            c.beginPath(); c.moveTo(x0, y0 - h * k + 1.2); c.lineTo(x1, y1 - h * k + 1.2); c.lineWidth = 2.8; c.strokeStyle = '#5a3416'; c.stroke();
+            c.beginPath(); c.moveTo(x0, y0 - h * k); c.lineTo(x1, y1 - h * k); c.lineWidth = 2; c.strokeStyle = '#c8925a'; c.stroke();
+        }
+    }
+    for (const i of ordem) {
+        if (!ok[i]) continue;
+        const [x, y] = pts[i], h = altura(y);
+        sombra(c, x + 1.5, y + 1, 3.5, 1.3, .3);
+        c.fillStyle = '#5a3416'; c.fillRect(x - 2.2, y - h - 1.4, 4.4, h + 1.4);
+        c.fillStyle = vg(c, y - h, y, '#d8a468', '#9a6434'); c.fillRect(x - 1.5, y - h - .8, 3, h + .6);
+        c.fillStyle = '#e8bc80'; c.fillRect(x - 1.5, y - h - .8, 3, 1.2);
+    }
 }
 function semente(s) { return () => (s = (s * 16807) % 2147483647) / 2147483647; }
 // contorno organico do pasto (super-elipse com ondinhas), igual a mancha de terra do jogo antigo
-const PASTO_FORMA = (() => {
-    const pts = [], cx = 380, cy = 306, a = 250, b = 180, n = 6;
+function formaPasto() {
+    const pts = [], cx = PASTO_C.x, cy = PASTO_C.y, a = PASTO_C.a, b = PASTO_C.b, n = 6;
     for (let i = 0; i < 96; i++) {
         const t = i / 96 * TAU, ct = Math.cos(t), st = Math.sin(t);
         const k = 1 + .025 * Math.sin(t * 5 + .7) + .018 * Math.sin(t * 11 + 2) + .01 * Math.sin(t * 23);
         pts.push([cx + a * k * Math.sign(ct) * Math.pow(Math.abs(ct), 2 / n), cy + b * k * Math.sign(st) * Math.pow(Math.abs(st), 2 / n)]);
     }
     return pts;
-})();
+}
+let PASTO_FORMA = formaPasto();
 function caminhoPasto(c, cresce = 0) {
-    const cx = 380, cy = 306, p = PASTO_FORMA.map(([x, y]) => { const dx = x - cx, dy = y - cy, d = Math.hypot(dx, dy); return [x + dx / d * cresce, y + dy / d * cresce]; });
+    const cx = PASTO_C.x, cy = PASTO_C.y, p = PASTO_FORMA.map(([x, y]) => { const dx = x - cx, dy = y - cy, d = Math.hypot(dx, dy); return [x + dx / d * cresce, y + dy / d * cresce]; });
     c.beginPath();
     const m = (i, j) => [(p[i][0] + p[j][0]) / 2, (p[i][1] + p[j][1]) / 2];
     const ini = m(p.length - 1, 0);
@@ -717,38 +928,25 @@ function folhasGrama(c, x, y, h, r, escuro) {
     }
 }
 function fundoJogo(c) {
+    const X0 = -MARGEM, X1 = LARG + MARGEM, LW = X1 - X0;
     const r = semente(42);
-    // ceu
-    c.fillStyle = vg(c, 0, 96, '#58b0f0', '#dff4ff'); c.fillRect(0, 0, LARG, 100);
-    nuvem(c, 250, 22, .9); nuvem(c, 480, 44, .6); nuvem(c, 690, 30, .8);
-    // camadas de morro: quanto mais longe, mais azulado
-    const camadas = [[70, '#a6cf8a', 18], [84, '#8cc466', 22], [98, '#78bb48', 26]];
-    for (const [y, cor, amp] of camadas) {
-        c.beginPath(); c.moveTo(0, ALT);
-        for (let x = 0; x <= LARG; x += 20) c.lineTo(x, y - Math.sin(x / 90 + y) * amp * .5 - Math.sin(x / 37 + y * 2) * amp * .2);
-        c.lineTo(LARG, ALT); c.closePath();
-        c.fillStyle = cor; c.fill();
-        for (let i = 0; i < 26; i++) { // fileira de arvorezinhas
-            const x = r() * LARG, yy = y - Math.sin(x / 90 + y) * amp * .5 - Math.sin(x / 37 + y * 2) * amp * .2 + 3, s = y / 110;
-            circ(c, x, yy - 5 * s, 5 * s); c.fillStyle = mix(cor, -.2); c.fill();
-        }
-    }
-    // casinhas de fazenda la longe
-    for (const [x, y, s] of [[610, 82, .9], [662, 76, .7], [700, 88, 1]]) {
-        c.save(); c.translate(x, y); c.scale(s, s);
-        c.fillStyle = '#f0e6d0'; c.fillRect(-10, -10, 20, 12);
-        c.beginPath(); c.moveTo(-13, -9); c.lineTo(0, -19); c.lineTo(13, -9); c.closePath(); c.fillStyle = '#c8402a'; c.fill();
-        c.fillStyle = '#6a8ab0'; c.fillRect(-6, -6, 4, 4); c.fillRect(3, -6, 4, 6);
-        c.restore();
-    }
-    // cerquinha no horizonte
-    c.beginPath(); for (let x = 110; x < 560; x += 14) { c.moveTo(x, 108); c.lineTo(x, 100); } c.moveTo(110, 103); c.lineTo(560, 103);
-    traco(c, 1.4, 'rgba(120,80,40,.6)');
+    // ceu com o brilho do sol
+    c.fillStyle = vg(c, 0, 104, '#4aa6ee', '#e6f6ff'); c.fillRect(X0, 0, LW, 104);
+    const sol = c.createRadialGradient(560, 0, 4, 560, 0, 240);
+    sol.addColorStop(0, 'rgba(255,250,215,.6)'); sol.addColorStop(1, 'rgba(255,250,215,0)');
+    c.fillStyle = sol; c.fillRect(X0, 0, LW, 104);
+    nuvem(c, 250, 24, .9); nuvem(c, 480, 46, .6); nuvem(c, 690, 30, .8);
+    if (MARGEM > 60) { nuvem(c, -MARGEM * .55, 34, .7); nuvem(c, LARG + MARGEM * .5, 40, .65); }
+    for (let i = 0; i < 78; i++) r(); // mantem a mesma sequencia aleatoria do resto do cenario
+    morrosAoFundo(c, X0, X1);
+    // fazendinha la longe (pequena e meio azulada pela distancia)
+    fazendaLonge(c, 652, 90, .36);
+
     // campo principal com luz no meio
-    c.fillStyle = vg(c, 100, ALT, '#7fc63c', '#4f9a22'); c.fillRect(0, 104, LARG, ALT - 104);
+    c.fillStyle = vg(c, 100, ALT, '#7fc63c', '#4f9a22'); c.fillRect(X0, 104, LW, ALT - 104);
     const luzCampo = c.createRadialGradient(380, 300, 40, 380, 300, 520);
     luzCampo.addColorStop(0, 'rgba(255,255,190,.22)'); luzCampo.addColorStop(1, 'rgba(255,255,190,0)');
-    c.fillStyle = luzCampo; c.fillRect(0, 100, LARG, ALT);
+    c.fillStyle = luzCampo; c.fillRect(X0, 100, LW, ALT);
     for (let i = 0; i < 40; i++) { // manchas de grama mais escura/clara
         c.beginPath(); c.ellipse(r() * LARG, 110 + r() * 490, 30 + r() * 60, 10 + r() * 20, 0, 0, TAU);
         c.fillStyle = r() > .5 ? 'rgba(40,100,10,.08)' : 'rgba(220,255,150,.08)'; c.fill();
@@ -758,36 +956,46 @@ function fundoJogo(c) {
         c.beginPath(); c.moveTo(x, y); c.lineTo(x + (r() - .5) * 3, y - h);
         c.lineWidth = 1.2; c.strokeStyle = r() > .5 ? 'rgba(40,100,15,.5)' : 'rgba(190,240,120,.45)'; c.stroke();
     }
+    gramaMargens(c, 106, 1100 / LARG);
+    enfeitesCampo(c, X0, X1);
     // estradinha do caminhao
-    c.beginPath(); c.moveTo(-10, 556); c.quadraticCurveTo(80, 560, 140, 564); c.lineTo(272, 564); c.lineTo(272, 600); c.lineTo(-10, 600); c.closePath();
+    c.beginPath(); c.moveTo(X0 - 10, 556); c.quadraticCurveTo(80, 560, 140, 564); c.lineTo(272, 564); c.lineTo(272, 600); c.lineTo(X0 - 10, 600); c.closePath();
     c.fillStyle = vg(c, 556, 600, '#d4ac70', '#b08048'); c.fill(); traco(c, 2, 'rgba(110,70,30,.6)');
-    c.beginPath(); c.moveTo(0, 578); c.lineTo(270, 578); c.moveTo(0, 590); c.lineTo(270, 590); traco(c, 1.5, 'rgba(120,80,30,.25)');
+    c.beginPath(); c.moveTo(X0, 578); c.lineTo(270, 578); c.moveTo(X0, 590); c.lineTo(270, 590); traco(c, 1.5, 'rgba(120,80,30,.25)');
+    { // pedrinhas na beira da estrada
+        const r3 = semente(91);
+        for (let x = X0 + 6; x < 268; x += 11 + r3() * 8) {
+            const y = x < 140 ? 556 + (x - X0) / (140 - X0) * 7 : 563;
+            sombra(c, x + 1, y + 2, 4, 1.5, .25); ovalG(c, x, y, 3 + r3() * 1.4, 2 + r3() * .8, '#b8ae9a', .6);
+        }
+    }
     // caminhos de terra ate os lotes
     c.lineCap = 'round';
     for (const [w, cor] of [[20, 'rgba(150,110,60,.5)'], [15, 'rgba(214,174,112,.9)']]) {
         c.strokeStyle = cor; c.lineWidth = w;
-        for (const L of LOTES) { c.beginPath(); c.moveTo(L.x + L.lado * 46, L.y - 4); c.lineTo(L.lado > 0 ? 190 : 570, L.y - 4); c.stroke(); }
+        for (const L of LOTES) { c.beginPath(); c.moveTo(L.x + L.lado * 46, L.y - 4); c.lineTo(L.x + L.lado * 90, L.y - 4); c.stroke(); }
         c.beginPath(); c.moveTo(ARMAZEM.x, ARMAZEM.y - 20); c.lineTo(ARMAZEM.x, 470); c.stroke();
         c.beginPath(); c.moveTo(GARAGEM.x + 40, GARAGEM.y - 30); c.lineTo(300, 470); c.stroke();
     }
     // pasto de terra
     caminhoPasto(c, 6); c.fillStyle = 'rgba(40,70,10,.35)'; c.fill();
     caminhoPasto(c);
-    const terra = c.createRadialGradient(370, 280, 30, 380, 306, 300);
+    const terra = c.createRadialGradient(370, 280, 30, 380, 306, 300 + MARGEM);
     terra.addColorStop(0, '#dcb87c'); terra.addColorStop(.7, '#c49a5c'); terra.addColorStop(1, '#a87a40');
     c.fillStyle = terra; c.fill();
     c.save(); caminhoPasto(c); c.clip();
-    for (let i = 0; i < 900; i++) {
-        const x = 120 + r() * 520, y = 120 + r() * 380;
+    const largP = PASTO.x1 - PASTO.x0;
+    for (let i = 0; i < 900 * largP / 520; i++) {
+        const x = PASTO.x0 + r() * largP, y = 120 + r() * 380;
         c.fillStyle = r() > .5 ? 'rgba(110,70,25,.22)' : 'rgba(255,240,200,.22)';
         c.fillRect(x, y, 1 + r() * 2.5, 1 + r() * 1.5);
     }
-    for (let i = 0; i < 18; i++) { // pedrinhas com sombra
-        const x = 170 + r() * 420, y = 160 + r() * 290;
+    for (let i = 0; i < 18 * largP / 520; i++) { // pedrinhas com sombra
+        const x = PASTO.x0 + 50 + r() * (largP - 100), y = 160 + r() * 290;
         sombra(c, x + 1, y + 2, 4, 1.6, .3); ovalG(c, x, y, 3.2, 2.2, '#b8ac98', .6);
     }
-    for (let i = 0; i < 10; i++) { // marcas de pata
-        const x = 180 + r() * 400, y = 170 + r() * 270;
+    for (let i = 0; i < 10 * largP / 520; i++) { // marcas de pata
+        const x = PASTO.x0 + 60 + r() * (largP - 120), y = 170 + r() * 270;
         for (let k = 0; k < 4; k++) { c.beginPath(); c.ellipse(x + k * 7, y + (k % 2) * 4, 1.8, 1.2, 0, 0, TAU); c.fillStyle = 'rgba(100,60,20,.18)'; c.fill(); }
     }
     // sombra interna (a grama fica mais alta que a terra)
@@ -800,28 +1008,31 @@ function fundoJogo(c) {
         const x = x0 + (x1 - x0) * t, y = y0 + (y1 - y0) * t;
         folhasGrama(c, x + (r() - .5) * 4, y + 2, 7 + r() * 5, r, r() > .6);
     }
+    cercaPasto(c);
     // terrinha do poco
     c.beginPath(); c.ellipse(POCO.x, POCO.y - 4, 48, 12, 0, 0, TAU); c.fillStyle = vg(c, POCO.y - 16, POCO.y + 8, '#d4ac70', '#a87a40'); c.fill();
     // arvores e moitas de enfeite (menores la atras = perspectiva)
-    for (const [x, y, t] of [[118, 118, 'm'], [640, 116, 'm'], [258, 478, 'm'], [510, 478, 'm'], [40, 532, 'a'], [740, 486, 'p'], [22, 108, 'p'], [740, 112, 'm'], [92, 106, 'p']]) {
+    for (const [x, y, t] of [[118, 118, 'm'], [640, 116, 'm'], [312, 512, 'm'], [452, 512, 'm'], [40, 532, 'a'], [740, 486, 'p'], [22, 108, 'p'], [740, 112, 'm'], [92, 106, 'p']]) {
+        // com a tela larga o pasto cresce: arvore que cairia dentro dele ou em cima de um lote nao aparece
+        if (dentroPasto(x, y, -6) || LOTES.some(L => Math.abs(x - L.x) < 60 && Math.abs(y - L.y) < 50)) continue;
         c.save(); c.translate(x, y); const s = .55 + (y / ALT) * .55; c.scale(s, s);
         if (t === 'a') arvoreDes(c, 'macieira', true); else if (t === 'p') pinheiroDes(c); else arbustoDes(c);
         c.restore();
     }
     // vinheta nos cantos (profundidade)
-    const vin = c.createRadialGradient(380, 330, 260, 380, 330, 560);
+    const vin = c.createRadialGradient(380, 330, 260, 380, 330, 560 + MARGEM);
     vin.addColorStop(0, 'rgba(0,0,0,0)'); vin.addColorStop(1, 'rgba(10,30,0,.32)');
-    c.fillStyle = vin; c.fillRect(0, 0, LARG, ALT);
+    c.fillStyle = vin; c.fillRect(X0, 0, LW, ALT);
 }
 function rnd2(r, a, b) { return a + r() * (b - a); }
 
 function desenharJogo() {
-    pintar(spr('fundo', 0, 0, LARG, ALT, fundoJogo), 0, 0);
+    pintar(spr('fundo' + MARGEM, MARGEM, 0, LARG + 2 * MARGEM, ALT, fundoJogo), 0, 0);
     // grama plantada
     for (let i = 0; i < J.grama.length; i++) {
         const v = J.grama[i];
         if (!v) continue;
-        const x = PASTO.x0 + (i % COLS) * CEL + CEL / 2 + ((i * 7) % 5) - 2, y = PASTO.y0 + Math.floor(i / COLS) * CEL + CEL / 2 + ((i * 13) % 5) - 2;
+        const x = GRADE_X0 + (i % COLS) * CEL + CEL / 2 + ((i * 7) % 5) - 2, y = PASTO.y0 + Math.floor(i / COLS) * CEL + CEL / 2 + ((i * 13) % 5) - 2;
         pintar(spr('tufo' + v, 12, 14, 24, 20, g => tufoDes(g, v)), x, y);
     }
     desenharEstruturas();
@@ -893,7 +1104,7 @@ function desenharEstruturas() {
     const cheio = J.agua > 0 || J.enchendo > 0;
     const pisca = J.piscaPoco > 0 && Math.sin(tempo * 20) > 0;
     if (pisca) ctx.globalAlpha = .5;
-    pintar(spr('poco' + cheio, 50, 100, 100, 112, g => pocoDes(g, cheio), true), POCO.x, POCO.y);
+    pintar(spr('poco' + cheio, 66, 108, 132, 124, g => pocoDes(g, cheio), true), POCO.x, POCO.y);
     ctx.globalAlpha = 1;
     if (J.enchendo > 0) {
         const k = Math.abs(Math.sin(tempo * 4));
@@ -962,20 +1173,22 @@ function desenharEstoque() {
 }
 // perspectiva: o que esta mais pra baixo (perto) fica um pouco maior
 const escalaY = y => .84 + .26 * Math.max(0, Math.min(1, (y - PASTO.y0) / (PASTO.y1 - PASTO.y0)));
+// bichos e produtos um pouco maiores que o desenho original (o pasto ficou grande)
+const TAM_BICHO = 1.25, TAM_PRODUTO = 1.25;
 function quadroAnimal(tipo, fase, andando, bica) {
     const q = andando ? Math.floor(((fase % TAU) + TAU) % TAU / TAU * 8) : 0;
     if (tipo === 'cavalo') {
         const giro = Math.floor(tempo * 12) % 16;
-        return spr(`an|cavalo|${andando ? 1 : 0}|${q}|${giro}`, 50, 84, 100, 96, g => ANIMAL_DES.cavalo(g, q * TAU / 8, andando, giro), .35);
+        return spr(`an|cavalo|${andando ? 1 : 0}|${q}|${giro}`, 50 * TAM_BICHO, 84 * TAM_BICHO, 100 * TAM_BICHO, 96 * TAM_BICHO, g => { g.scale(TAM_BICHO, TAM_BICHO); ANIMAL_DES.cavalo(g, q * TAU / 8, andando, giro); }, .35);
     }
-    return spr(`an|${tipo}|${andando ? 1 : 0}|${q}|${bica ? 1 : 0}`, 46, 78, 92, 86,
-        g => ANIMAL_DES[tipo](g, q * TAU / 8, andando, tipo === 'galinha' ? bica : 0), .35);
+    return spr(`an|${tipo}|${andando ? 1 : 0}|${q}|${bica ? 1 : 0}`, 46 * TAM_BICHO, 78 * TAM_BICHO, 92 * TAM_BICHO, 86 * TAM_BICHO,
+        g => { g.scale(TAM_BICHO, TAM_BICHO); ANIMAL_DES[tipo](g, q * TAU / 8, andando, tipo === 'galinha' ? bica : 0); }, .35);
 }
 function desenharAnimal(a) {
     const d = ANIMAIS[a.tipo], s = escalaY(a.y);
     if (a.cai > 0) sombra(ctx, a.x, a.y, 16 * (1 - a.cai / 300), 5, .3);
     ctx.save(); ctx.translate(a.x + (a.luta > 0 ? rnd(-2, 2) : 0), a.y - a.cai); ctx.scale(s, s);
-    if (a.cai > 0) { ctx.save(); ctx.translate(0, 22 - ANIMAL_ALT[a.tipo]); paraquedas(ctx, Math.sin(tempo * 3) * .1); ctx.restore(); }
+    if (a.cai > 0) { ctx.save(); ctx.translate(0, (22 - ANIMAL_ALT[a.tipo]) * TAM_BICHO); paraquedas(ctx, Math.sin(tempo * 3) * .1); ctx.restore(); }
     if (a.dir > 0) ctx.scale(-1, 1);
     if (a.fome <= 0 && Math.sin(tempo * 12) > 0) ctx.globalAlpha = .55;
     const bica = a.tipo === 'galinha' && !a.andando && Math.sin(tempo * 2.3 + a.fase) > .7;
@@ -984,10 +1197,10 @@ function desenharAnimal(a) {
     ctx.globalAlpha = 1;
     if (d.ajudante || a.cai) return;
     // barrinha de fome embaixo dos pes (azul cheia, vermelha piscando quando vazia)
-    const w = 26 * s, f = Math.max(0, a.fome), pisca = f < .3 && Math.sin(tempo * 10) > 0;
+    const w = 30 * s, f = Math.max(0, a.fome), pisca = f < .3 && Math.sin(tempo * 10) > 0;
     caixaR(ctx, a.x - w / 2, a.y + 3, w, 5, 2.5, 'rgba(20,30,60,.75)', 0);
     if (f > 0) caixaR(ctx, a.x - w / 2 + 1, a.y + 4, (w - 2) * f, 3, 1.5, f < .3 ? (pisca ? '#ff8a6a' : '#e8402a') : vg(ctx, a.y + 4, a.y + 7, '#9fe0ff', '#2f88d8'), 0);
-    if (f <= 0) texto(ctx, '!', a.x, a.y - ANIMAL_ALT[a.tipo] * s - 8, 18, '#ff4a2a');
+    if (f <= 0) texto(ctx, '!', a.x, a.y - ANIMAL_ALT[a.tipo] * s * TAM_BICHO - 8, 18, '#ff4a2a');
 }
 function desenharUrso(u) {
     const s = escalaY(u.y);
@@ -1011,8 +1224,8 @@ function desenharUrso(u) {
 }
 function desenharProduto(p) {
     if (p.vida < 4 && Math.sin(tempo * 18) > 0) return;
-    const s = escalaY(p.y), t = 30 * s;
-    sombra(ctx, p.x, p.y, 12 * s, 4 * s, .35 * (1 - Math.min(1, p.alt / 40)));
+    const s = escalaY(p.y), t = 30 * s * TAM_PRODUTO;
+    sombra(ctx, p.x, p.y, 12 * s * TAM_PRODUTO, 4 * s * TAM_PRODUTO, .35 * (1 - Math.min(1, p.alt / 40)));
     ctx.drawImage(iconeCv(p.item), p.x - t / 2, p.y - t + 2 - p.alt, t, t);
 }
 function fumaca(x, y) {
@@ -1038,17 +1251,19 @@ function desenharDicaLote(i, ehPlaca) {
 }
 // ---------- telas de menu (fundo desenhado) ----------
 function fundoInicio(c) {
+    const X0 = -MARGEM, X1 = LARG + MARGEM, LW = X1 - X0;
     // cena do menu: tudo na mesma escala e apoiado no chao (casas com terreno e sombra, bichos pisando na grama)
     const r = semente(11), H = 200;
-    c.fillStyle = vg(c, 0, H, '#4aa4ec', '#d4f0ff'); c.fillRect(0, 0, LARG, ALT);
+    c.fillStyle = vg(c, 0, H, '#4aa6ee', '#e6f6ff'); c.fillRect(X0, 0, LW, ALT);
+    const sol = c.createRadialGradient(600, 10, 6, 600, 10, 300);
+    sol.addColorStop(0, 'rgba(255,250,215,.65)'); sol.addColorStop(1, 'rgba(255,250,215,0)');
+    c.fillStyle = sol; c.fillRect(X0, 0, LW, H);
     nuvem(c, 90, 50, 1.1); nuvem(c, 650, 40, .9); nuvem(c, 420, 80, .6);
-    for (const [y, cor, amp] of [[H - 18, '#a6cf8a', 12], [H - 4, '#8cc466', 10]]) {
-        c.beginPath(); c.moveTo(0, ALT);
-        for (let x = 0; x <= LARG; x += 20) c.lineTo(x, y - Math.sin(x / 80 + y) * amp);
-        c.lineTo(LARG, ALT); c.closePath(); c.fillStyle = cor; c.fill();
-    }
-    c.fillStyle = vg(c, H, ALT, '#86cc42', '#4f9a22'); c.fillRect(0, H + 6, LARG, ALT);
+    if (MARGEM > 60) { nuvem(c, -MARGEM * .5, 70, .9); nuvem(c, LARG + MARGEM * .55, 60, .8); }
+    morrosAoFundo(c, X0, X1, H - 100);
+    c.fillStyle = vg(c, H, ALT, '#86cc42', '#4f9a22'); c.fillRect(X0, H + 6, LW, ALT);
     for (let i = 0; i < 800; i++) { const x = r() * LARG, y = H + 8 + r() * (ALT - H), h = 2 + (y / ALT) * 5; c.beginPath(); c.moveTo(x, y); c.lineTo(x + (r() - .5) * 3, y - h); c.lineWidth = 1.2; c.strokeStyle = r() > .5 ? 'rgba(40,100,15,.5)' : 'rgba(190,240,120,.45)'; c.stroke(); }
+    gramaMargens(c, 208, 800 / LARG, H + 8);
     // fileira do fundo, rente ao horizonte (pequena = longe)
     for (const [x, t] of [[22, 'p'], [70, 'a'], [215, 'm'], [300, 'p'], [470, 'm'], [545, 'a'], [690, 'p'], [745, 'm']]) {
         c.save(); c.translate(x, H + 30); c.scale(.6, .6);
@@ -1056,12 +1271,18 @@ function fundoInicio(c) {
         c.restore();
     }
     c.beginPath();
-    for (let x = 0; x <= LARG; x += 18) { c.moveTo(x, H + 40); c.lineTo(x, H + 28); }
-    c.moveTo(0, H + 32); c.lineTo(LARG, H + 32); c.moveTo(0, H + 37); c.lineTo(LARG, H + 37);
+    for (let x = X0; x <= X1; x += 18) { c.moveTo(x, H + 40); c.lineTo(x, H + 28); }
+    c.moveTo(X0, H + 32); c.lineTo(X1, H + 32); c.moveTo(X0, H + 37); c.lineTo(X1, H + 37);
     c.lineWidth = 2.4; c.strokeStyle = '#8a5a2b'; c.stroke();
-    // pasto de terra embaixo
-    c.beginPath(); c.ellipse(380, 560, 340, 80, 0, 0, TAU);
-    const terra = c.createRadialGradient(380, 540, 30, 380, 560, 340); terra.addColorStop(0, '#dcb87c'); terra.addColorStop(1, '#a87a40');
+    const estradaA = 340 + MARGEM * .9, horta = { x: -MARGEM * .5, y: 360 }, lagoa = { x: LARG + MARGEM * .5, y: 365 };
+    const laterais = MARGEM > 110;
+    floresSoltas(c, semente(23), X0, X1, H + 50, 590, 40 + Math.round(MARGEM / 6), (x, y) => ((x - 380) / (estradaA + 10)) ** 2 + ((y - 560) / 90) ** 2 > 1
+        && ((x - 125) / 115) ** 2 + ((y - 410) / 46) ** 2 > 1 && ((x - 640) / 115) ** 2 + ((y - 410) / 46) ** 2 > 1
+        && !(laterais && (Math.abs(x - horta.x) < MARGEM * .45 && Math.abs(y - horta.y) < 70 || Math.abs(x - lagoa.x) < MARGEM * .45 && Math.abs(y - lagoa.y) < 60)));
+    if (laterais) menuLaterais(c, horta, lagoa);
+    // estradinha de terra embaixo (atravessa a tela toda)
+    c.beginPath(); c.ellipse(380, 560, estradaA, 80, 0, 0, TAU);
+    const terra = c.createRadialGradient(380, 540, 30, 380, 560, estradaA); terra.addColorStop(0, '#dcb87c'); terra.addColorStop(1, '#a87a40');
     c.fillStyle = terra; c.fill();
     c.lineWidth = 8; c.strokeStyle = 'rgba(70,40,10,.18)'; c.stroke();
     // terreno de terra com sombra embaixo de cada construcao (assim nada fica flutuando)
@@ -1080,31 +1301,244 @@ function fundoInicio(c) {
     // bichos no chao, na mesma escala das casas, do fundo pra frente
     const bichos = [['porco', 565, 478, 1.15, -1], ['vaca', 205, 488, 1.05, 1], ['galinha', 700, 500, 1.2, 1], ['galinha', 70, 505, 1.2, -1],
         ['gato', 655, 520, 1.1, 1], ['cachorro', 120, 528, 1.1, -1], ['galinha', 250, 535, 1.2, 1], ['galinha', 525, 538, 1.2, -1]];
+    if (MARGEM > 110) bichos.push(['galinha', -MARGEM * .62, 492, 1.15, 1], ['porco', -MARGEM * .3, 515, 1.1, -1], ['vaca', LARG + MARGEM * .38, 500, 1.05, -1], ['galinha', LARG + MARGEM * .7, 522, 1.15, 1]);
     for (const [t, x, y, sc, d] of bichos.sort((p, q) => p[2] - q[2])) { c.save(); c.translate(x, y); c.scale(sc * d, sc); ANIMAL_DES[t](c, 0, false, false); c.restore(); }
-    const vin = c.createRadialGradient(380, 300, 260, 380, 300, 560);
+    enfeitarMargens(c, 17, H + 52, H + 92);
+    const vin = c.createRadialGradient(380, 300, 260, 380, 300, 560 + MARGEM);
     vin.addColorStop(0, 'rgba(0,0,0,0)'); vin.addColorStop(1, 'rgba(10,30,0,.3)');
-    c.fillStyle = vin; c.fillRect(0, 0, LARG, ALT);
+    c.fillStyle = vin; c.fillRect(X0, 0, LW, ALT);
+}
+// laterais do menu em tela larga: horta de um lado, lagoa com feno do outro
+function menuLaterais(c, horta, lagoa) {
+    const w = Math.min(MARGEM * .78, 220);
+    // horta: canteiro de terra arada com fileiras de verdura e cercadinho
+    c.save(); c.translate(horta.x, horta.y);
+    sombra(c, 0, 34, w * .6, 10, .25);
+    c.beginPath(); c.moveTo(-w / 2 + 14, -26); c.lineTo(w / 2 - 14, -26); c.lineTo(w / 2, 30); c.lineTo(-w / 2, 30); c.closePath();
+    c.fillStyle = vg(c, -26, 30, '#9a6a3a', '#7a4e26'); c.fill();
+    for (let f = 0; f < 5; f++) {
+        const y = -18 + f * 11, k = (y + 26) / 56, mw = (w - 28) + 28 * k;
+        c.beginPath(); c.moveTo(-mw / 2 + 4, y + 3); c.lineTo(mw / 2 - 4, y + 3); c.lineWidth = 3; c.strokeStyle = 'rgba(60,35,15,.35)'; c.stroke();
+        for (let x = -mw / 2 + 10; x < mw / 2 - 6; x += 12) {
+            const cenoura = f % 2 === 1 && Math.round(x / 12) % 3 === 0;
+            if (cenoura) { c.beginPath(); c.moveTo(x - 2.5, y + 1); c.lineTo(x + 2.5, y + 1); c.lineTo(x, y + 7); c.closePath(); c.fillStyle = '#f08a20'; c.fill(); }
+            for (const [dx, dy, r] of [[-2.5, 0, 3.2], [2.5, 0, 3.2], [0, -2.5, 3.4]]) { circ(c, x + dx, y + dy, r * (.8 + k * .4)); c.fillStyle = (f + Math.round(x)) % 2 ? '#4fa32a' : '#5fb836'; c.fill(); }
+        }
+    }
+    c.beginPath();
+    for (const [x0, y0, x1, y1] of [[-w / 2 - 4, 34, w / 2 + 4, 34], [-w / 2 + 10, -30, w / 2 - 10, -30]]) {
+        for (let k = 0; k <= 8; k++) { const x = x0 + (x1 - x0) * k / 8, y = y0; c.moveTo(x, y); c.lineTo(x, y - (y0 > 0 ? 12 : 9)); }
+        c.moveTo(x0, y0 - (y0 > 0 ? 8 : 6)); c.lineTo(x1, y1 - (y0 > 0 ? 8 : 6));
+    }
+    c.lineWidth = 2.2; c.strokeStyle = '#8a5a2b'; c.stroke();
+    c.restore();
+    // lagoa com reflexo, vitorias-regias e taboas na beira
+    c.save(); c.translate(lagoa.x, lagoa.y);
+    const lw = w * .55, lh = 30;
+    c.beginPath(); c.ellipse(0, 4, lw + 8, lh + 6, 0, 0, TAU); c.fillStyle = '#8a7a50'; c.fill();
+    c.beginPath(); c.ellipse(0, 0, lw, lh, 0, 0, TAU); c.fillStyle = vg(c, -lh, lh, '#5ab8f0', '#2a78c0'); c.fill();
+    c.beginPath(); c.ellipse(-lw * .25, -lh * .35, lw * .45, lh * .22, 0, 0, TAU); c.fillStyle = 'rgba(255,255,255,.35)'; c.fill();
+    for (const [x, y] of [[lw * .35, 6], [-lw * .5, 10], [lw * .05, 14]]) { c.beginPath(); c.ellipse(x, y, 7, 3.5, 0, .3, TAU - .1); c.lineTo(x, y); c.fillStyle = '#4fa32a'; c.fill(); }
+    for (const [x, y] of [[-lw - 2, -6], [-lw + 6, -12], [lw - 2, -8], [lw + 4, -2]]) {
+        c.beginPath(); c.moveTo(x, y); c.lineTo(x + 1, y - 22); c.lineWidth = 1.4; c.strokeStyle = '#3f7a18'; c.stroke();
+        c.beginPath(); c.ellipse(x + 1, y - 20, 2, 5, 0, 0, TAU); c.fillStyle = '#7a4a24'; c.fill();
+    }
+    c.restore();
+    // fardos de feno do lado da lagoa
+    for (const [x, y, e] of [[lagoa.x - w * .45, lagoa.y + 70, .5], [lagoa.x - w * .2, lagoa.y + 84, .46]]) {
+        c.save(); c.translate(x, y); c.scale(e, e);
+        sombra(c, 0, 2, 22, 6, .3);
+        render3d(c, () => {
+            m3push(); m3mov(11, 12, 0); m3rz(Math.PI / 2); m3cil(12, 12, 22, 12, '#e2c060', '#d4a840');
+            m3decal(() => { for (const yy of [6, 16]) { m3push(); m3mov(0, yy, 0); m3cil(12.4, 12.4, 1.2, 12, '#b88a30'); m3pop(); } }, 2);
+            m3pop();
+        }, CAM_PADRAO);
+        c.restore();
+    }
+}
+// o que esta ocupado no mapa (estrada das fases, casinhas, lagoa, culto, placa, botoes): enfeite nao vai ali
+const COISAS_MAPA = [[40, 450], [215, 400], [470, 330], [90, 260], [330, 120], [720, 170], [520, 395], [560, 400], [600, 395], [612, 84], [600, 520]];
+function livreNoMapa(c, rio, X0, X1) {
+    const dSeg = (px, py, [ax, ay], [bx, by]) => { const vx = bx - ax, vy = by - ay, t = Math.max(0, Math.min(1, ((px - ax) * vx + (py - ay) * vy) / (vx * vx + vy * vy))); return Math.hypot(px - ax - vx * t, py - ay - vy * t); };
+    const teste = document.createElement('canvas').getContext('2d'); // sem escala: as contas ficam em pixels do jogo
+    return (x, y, m = 0) => {
+        if (x < X0 + 8 || x > X1 - 8 || y < 66 || y > 592) return false;
+        if (x > 230 && x < 530 && y < 70) return false; // placa "Escolha a Fase"
+        if (x > X1 - 160 && y < 60) return false; // estrelas
+        if (x < X0 + 330 && y > 528) return false; // botoes Menu/Loja/Sair
+        if (x > 520 && x < 690 && y > 440 && y < 590) return false; // culto
+        for (const rua of ruasMapa()) for (let i = 1; i < rua.length; i++) if (dSeg(x, y, rua[i - 1], rua[i]) < (rua === PONTOS_MAPA ? 32 : 22) + m) return false;
+        if (COISAS_MAPA.some(([cx, cy]) => Math.hypot(x - cx, y - cy) < 42 + m)) return false;
+        return !teste.isPointInPath(rio, x, y) && !teste.isPointInPath(rio, x - m, y) && !teste.isPointInPath(rio, x + m, y);
+    };
+}
+let camposMapa = [];
+function curvaSuave(c, pts) {
+    c.beginPath(); c.moveTo(pts[0][0], pts[0][1]);
+    for (let i = 0; i < pts.length - 1; i++) {
+        const p0 = pts[Math.max(0, i - 1)], p1 = pts[i], p2 = pts[i + 1], p3 = pts[Math.min(pts.length - 1, i + 2)];
+        c.bezierCurveTo(p1[0] + (p2[0] - p0[0]) / 6, p1[1] + (p2[1] - p0[1]) / 6, p2[0] - (p3[0] - p1[0]) / 6, p2[1] - (p3[1] - p1[1]) / 6, p2[0], p2[1]);
+    }
+}
+function ruasMapa() {
+    const ruas = [PONTOS_MAPA];
+    if (MARGEM > 130) {
+        const xe = -MARGEM / 2, xd = LARG + MARGEM / 2;
+        const [ix, iy] = PONTOS_MAPA[0], [fx, fy] = PONTOS_MAPA[PONTOS_MAPA.length - 1];
+        ruas.push([[ix, iy], [(ix + xe) / 2, iy + 14], [xe + 12, 470], [xe - 14, 380], [xe + 10, 280], [xe - 8, 180], [xe + 6, 104]]);
+        ruas.push([[fx, fy], [(fx + xd) / 2, fy - 18], [xd - 6, 140], [xd + 12, 210], [xd - 4, 286]]);
+    }
+    return ruas;
+}
+// ponto da estrada das fases mais perto de (x, y)
+function pertoDaEstrada(x, y) {
+    let melhor = null, md = Infinity;
+    for (let i = 1; i < PONTOS_MAPA.length; i++) {
+        const [ax, ay] = PONTOS_MAPA[i - 1], [bx, by] = PONTOS_MAPA[i], vx = bx - ax, vy = by - ay;
+        const t = Math.max(0, Math.min(1, ((x - ax) * vx + (y - ay) * vy) / (vx * vx + vy * vy))), px = ax + vx * t, py = ay + vy * t, d = Math.hypot(x - px, y - py);
+        if (d < md) { md = d; melhor = [px, py]; }
+    }
+    return melhor;
+}
+// a vila: casinhas enfileiradas dos dois lados da estrada, cada uma com sua entradinha reta ate ela
+function lotesDaVila(livre) {
+    const lotes = [], passo = 66;
+    let n = 0;
+    for (const rua of ruasMapa()) {
+    const afasta = rua === PONTOS_MAPA ? 50 : 40;
+    let sobra = 20;
+    for (let i = 1; i < rua.length; i++) {
+        const [ax, ay] = rua[i - 1], [bx, by] = rua[i], seg = Math.hypot(bx - ax, by - ay), nx = -(by - ay) / seg, ny = (bx - ax) / seg;
+        for (let t = sobra; t < seg; t += passo + ((Math.round(ax + t) % 5) - 2) * 4) {
+            const px = ax + (bx - ax) * t / seg, py = ay + (by - ay) * t / seg;
+            for (const lado of [1, -1]) {
+                const af = afasta + ((Math.round(px * 7 + py * 3 + lado * 11) % 9) - 4) * 1.6;
+                const x = px + nx * af * lado, y = py + ny * af * lado;
+                if (!livre(x, y, 8) || lotes.some(o => Math.hypot(o.x - x, o.y - y) < 56)) continue;
+                lotes.push({ x, y, px, py, jardim: n % 5 === 4, v: n * 3 + i }); n++;
+            }
+            sobra = t + passo - seg;
+        }
+    }
+    }
+    return lotes;
+}
+function enfeitesMapa(c, livre, X0, X1, fase) {
+    if (fase === 'campos') {
+        const lotes = lotesDaVila(livre);
+        camposMapa = lotes.map(k => [k.x, k.y, 56, 46]);
+        for (const rua of ruasMapa().slice(1)) {
+            curvaSuave(c, rua);
+            c.lineJoin = 'round'; c.lineCap = 'round';
+            c.lineWidth = 18; c.strokeStyle = '#8a6430'; c.stroke();
+            c.lineWidth = 13; c.strokeStyle = '#d4ac70'; c.stroke();
+            c.setLineDash([5, 9]); c.lineWidth = 1.6; c.strokeStyle = 'rgba(255,255,255,.45)'; c.stroke(); c.setLineDash([]);
+        }
+        // entradinhas retas (casas e fabricas ate a estrada), por baixo de tudo
+        c.lineCap = 'round';
+        const fabricas = [[40, 450], [215, 400], [470, 330], [90, 260], [330, 120], [720, 170], [560, 400]];
+        const ligacoes = [...lotes.filter(k => !k.jardim).map(k => [k.x, k.y + 6, k.px, k.py]), ...fabricas.map(([x, y]) => { const [px, py] = pertoDaEstrada(x, y + 8); return [x, y + 8, px, py]; })];
+        for (const [w, cor] of [[9, 'rgba(120,80,40,.4)'], [6, '#dcc08a']]) { c.lineWidth = w; c.strokeStyle = cor; for (const [x0, y0, x1, y1] of ligacoes) { const mx = (x0 + x1) / 2 + (y1 - y0) * .12, my = (y0 + y1) / 2 - (x1 - x0) * .12; c.beginPath(); c.moveTo(x0, y0); c.quadraticCurveTo(mx, my, x1, y1); c.stroke(); } }
+        // casinhas e jardins de tras pra frente
+        for (const k of [...lotes].sort((p, q) => p.y - q.y)) {
+            if (k.jardim) {
+                c.save(); c.translate(k.x, k.y + 4);
+                c.beginPath(); c.ellipse(0, 0, 20, 11, 0, 0, TAU); c.fillStyle = '#8fd060'; c.fill();
+                for (const [dx, dy, cor] of [[-9, -1, '#ff6a8a'], [0, 4, '#ffe04a'], [9, 0, '#b88aff'], [-3, -5, '#ffffff'], [5, -4, '#ff8a4a']]) { circ(c, dx, dy, 2.4); c.fillStyle = cor; c.fill(); }
+                c.restore();
+                c.save(); c.translate(k.x + 10, k.y - 2); c.scale(.55, .55); arvoreDes(c, 'macieira', true); c.restore();
+                continue;
+            }
+            c.save(); c.translate(k.x, k.y + 14); c.scale(.6, .6); casaVilaDes(c, k.v); c.restore();
+        }
+        return;
+    }
+    // arvores espalhadas como na natureza: grupinhos de tamanhos e tipos variados, mais mata perto das bordas
+    const foraDaVila = (x, y) => camposMapa.every(([px, py, pw, ph]) => Math.abs(x - px) > pw / 2 + 6 || Math.abs(y - py) > ph / 2 + 4);
+    const r = semente(808), arv = [];
+    const cabe = (x, y) => livre(x, y, 8) && foraDaVila(x, y) && arv.every(([ax, ay]) => Math.hypot(ax - x, ay - y) > 20);
+    const borda = (x, y) => 1 - Math.min(1, Math.min(x - X0, X1 - x, y - 60, 600 - y) / 110);
+    const tipo = () => { const k = r(); return k < .42 ? 'p' : k < .82 ? 'a' : k < .9 ? 'm' : 'b'; };
+    for (let t = 0; t < 2600; t++) {
+        const x = X0 + r() * (X1 - X0), y = 66 + r() * 530;
+        if (r() > .07 + borda(x, y) * .55 || !cabe(x, y)) continue;
+        arv.push([x, y, tipo(), .5 + r() * .25]);
+        for (let k = 0, n = Math.floor(r() * 3); k < n; k++) {
+            const ang = r() * TAU, d = 20 + r() * 14, ax = x + Math.cos(ang) * d, ay = y + Math.sin(ang) * d * .6;
+            if (cabe(ax, ay)) arv.push([ax, ay, tipo(), .48 + r() * .25]);
+        }
+    }
+    arv.sort((p, q) => p[1] - q[1]);
+    for (const [x, y, t, e] of arv) {
+        c.save(); c.translate(x, y); c.scale(e, e);
+        if (t === 'p') pinheiroDes(c); else if (t === 'a') arvoreDes(c, 'mato', false); else if (t === 'm') arvoreDes(c, 'macieira', true); else arbustoDes(c);
+        c.restore();
+    }
+}
+// lago da vila: margem de areia com pedrinhas, pier com barquinho, patos, vitorias-regias e taboas
+function lagoVila(c, rio, X1) {
+    c.lineJoin = 'round';
+    c.lineWidth = 16; c.strokeStyle = '#e2cf98'; c.stroke(rio);
+    c.lineWidth = 7; c.strokeStyle = '#cdb87c'; c.stroke(rio);
+    c.fillStyle = vg(c, 330, 600, '#6fc4f4', '#2a7cc8'); c.fill(rio);
+    c.save(); c.clip(rio);
+    c.lineWidth = 10; c.strokeStyle = 'rgba(255,255,255,.22)'; c.stroke(rio);
+    for (let i = 0; i < 7; i++) { c.beginPath(); c.ellipse(720 + i * 46 + (i % 2) * 24, 400 + i * 28, 20, 3, -.15, 0, TAU); c.fillStyle = 'rgba(255,255,255,.3)'; c.fill(); }
+    for (const [x, y] of [[700, 520], [745, 470], [790, 560], [725, 585]]) { c.beginPath(); c.ellipse(x, y, 8, 4, 0, .35, TAU - .05); c.lineTo(x, y); c.fillStyle = '#4fa32a'; c.fill(); circ(c, x + 3, y - 1, 1.6); c.fillStyle = '#ff8ab8'; c.fill(); }
+    // patos
+    for (const [x, y, d] of [[780, 420, 1], [800, 432, 1], [760, 520, -1]]) {
+        c.save(); c.translate(x, y); c.scale(d, 1);
+        c.beginPath(); c.ellipse(0, 0, 7, 4, 0, 0, TAU); c.fillStyle = '#ffffff'; c.fill(); traco(c, .8, '#9aa4ad');
+        circ(c, 5, -4, 3); c.fillStyle = '#ffffff'; c.fill(); traco(c, .8, '#9aa4ad');
+        c.beginPath(); c.moveTo(7.5, -4.5); c.lineTo(11, -3.5); c.lineTo(7.5, -2.5); c.fillStyle = '#f0a020'; c.fill();
+        c.beginPath(); c.ellipse(0, 3, 9, 1.6, 0, 0, TAU); c.fillStyle = 'rgba(255,255,255,.35)'; c.fill();
+        c.restore();
+    }
+    c.restore();
+    // pier de madeira saindo da margem com um barquinho amarrado
+    c.save(); c.translate(668, 452);
+    c.fillStyle = 'rgba(0,30,60,.25)'; c.fillRect(2, 6, 62, 14);
+    for (let i = 0; i < 9; i++) { c.fillStyle = i % 2 ? '#b8854a' : '#c8955a'; c.fillRect(i * 7, 0, 6.4, 14); }
+    c.strokeStyle = '#6e4220'; c.lineWidth = 1.2; c.strokeRect(0, 0, 63, 14);
+    for (const x of [2, 30, 60]) { c.fillStyle = '#6e4220'; c.fillRect(x, 13, 3, 7); }
+    c.translate(76, 26);
+    c.beginPath(); c.moveTo(-16, -4); c.quadraticCurveTo(0, 6, 16, -4); c.lineTo(13, -8); c.lineTo(-13, -8); c.closePath();
+    c.fillStyle = '#d8402a'; c.fill(); traco(c, 1.2, '#7a2010');
+    c.fillStyle = '#b8854a'; c.fillRect(-8, -8, 3, 3); c.fillRect(4, -8, 3, 3);
+    c.restore();
+    // taboas e pedrinhas na margem
+    for (const [x, y] of [[648, 418], [656, 410], [642, 500], [660, 560], [652, 572]]) {
+        c.beginPath(); c.moveTo(x, y); c.lineTo(x + 1, y - 18); c.lineWidth = 1.4; c.strokeStyle = '#3f7a18'; c.stroke();
+        c.beginPath(); c.ellipse(x + 1, y - 17, 2, 4.5, 0, 0, TAU); c.fillStyle = '#7a4a24'; c.fill();
+    }
+    for (const [x, y, t] of [[636, 440, 4], [640, 530, 3.5], [690, 594, 4], [664, 400, 3]]) { sombra(c, x + 1, y + 2, t * 1.3, t * .5, .3); ovalG(c, x, y, t, t * .65, '#b0a898', .6); }
 }
 const PONTOS_MAPA = [[90, 500], [180, 470], [270, 500], [360, 460], [440, 410], [380, 350], [280, 330], [190, 290], [140, 220], [230, 170], [340, 190], [450, 230], [550, 270], [620, 200], [670, 120]];
 function fundoMapa(c) {
-    c.fillStyle = vg(c, 0, ALT, '#8fd24c', '#5fa82c'); c.fillRect(0, 0, LARG, ALT);
+    const X0 = -MARGEM, X1 = LARG + MARGEM, LW = X1 - X0;
+    c.fillStyle = vg(c, 0, ALT, '#8fd24c', '#5fa82c'); c.fillRect(X0, 0, LW, ALT);
     const r = semente(7);
     c.beginPath(); for (let i = 0; i < 700; i++) { const x = r() * LARG, y = r() * ALT; c.moveTo(x - 2.5, y); c.lineTo(x - .5, y - 5); c.lineTo(x + 1, y); } traco(c, 1.2, 'rgba(50,110,20,.4)');
-    // rio
-    c.beginPath(); c.moveTo(760, 330); c.bezierCurveTo(640, 380, 620, 470, 700, 600); c.lineTo(760, 600); c.closePath();
-    c.fillStyle = vg(c, 330, 600, '#7fd0ff', '#2f88d8'); c.fill(); traco(c, 3, '#1f5a8a');
+    if (MARGEM) { // tufinhos de grama nas laterais
+        const r2 = semente(77); c.beginPath();
+        for (let i = 0; i < 700 * MARGEM * 2 / LARG; i++) { const x = r2() < .5 ? X0 + r2() * MARGEM : LARG + r2() * MARGEM, y = r2() * ALT; c.moveTo(x - 2.5, y); c.lineTo(x - .5, y - 5); c.lineTo(x + 1, y); }
+        traco(c, 1.2, 'rgba(50,110,20,.4)');
+    }
+    // rio (com a tela larga ele continua pra direita)
+    const rio = new Path2D();
+    rio.moveTo(760, 330); rio.bezierCurveTo(640, 380, 620, 470, 700, 600); rio.lineTo(X1, 600);
+    if (MARGEM) rio.bezierCurveTo(X1, 470, 900, 330, 760, 330);
+    rio.closePath();
+    const livre = livreNoMapa(c, rio, X0, X1);
+    enfeitesMapa(c, livre, X0, X1, 'campos');
+    lagoVila(c, rio, X1);
     // estrada
-    c.beginPath(); PONTOS_MAPA.forEach(([x, y], i) => (i ? c.lineTo(x, y) : c.moveTo(x, y)));
+    curvaSuave(c, PONTOS_MAPA);
     c.lineWidth = 26; c.strokeStyle = '#8a6430'; c.lineJoin = 'round'; c.lineCap = 'round'; c.stroke();
     c.lineWidth = 20; c.strokeStyle = '#d4ac70'; c.stroke();
     c.setLineDash([6, 10]); c.lineWidth = 2; c.strokeStyle = 'rgba(255,255,255,.5)'; c.stroke(); c.setLineDash([]);
-    for (const [x, y, t] of [[40, 380, 'a'], [520, 470, 'p'], [80, 120, 'p'], [460, 120, 'a'], [720, 260, 'p'], [330, 560, 'm'], [100, 580, 'm'], [600, 60, 'p'], [300, 90, 'm']]) {
-        c.save(); c.translate(x, y);
-        if (t === 'a') arvoreDes(c, 'macieira', true); else if (t === 'p') pinheiroDes(c); else arbustoDes(c);
-        c.restore();
-    }
     c.save(); c.translate(560, 400); c.scale(.5, .5); armazemDes(c); c.restore();
-    c.save(); c.translate(700, 70); c.scale(.5, .5); pocoDes(c, true); c.restore();
+    c.save(); c.translate(612, 84); c.scale(.5, .5); pocoDes(c, true); c.restore();
     // casinhas e cercas ao longo da estrada (a vila)
     c.save(); c.translate(600, 548);
     sombra(c, 0, 0, 44, 12, .25);
@@ -1115,17 +1549,13 @@ function fundoMapa(c) {
     c.restore();
     const casas = [[40, 450, 'padaria'], [215, 400, 'laticinio'], [470, 330, 'maionese'], [90, 260, 'salsicharia'], [330, 120, 'pizzaria'], [720, 170, 'atelie']];
     for (const [x, y, t] of casas) { c.save(); c.translate(x, y); c.scale(.42, .42); predioFF(c, PREDIOS[t], t); c.restore(); }
-    for (const [x0, y0, x1, y1] of [[20, 470, 120, 476], [380, 520, 520, 510], [600, 300, 700, 330], [180, 100, 260, 112]]) {
-        c.beginPath(); c.moveTo(x0, y0 - 6); c.lineTo(x1, y1 - 6); c.moveTo(x0, y0 - 2); c.lineTo(x1, y1 - 2);
-        for (let k = 0; k <= 6; k++) { const x = x0 + (x1 - x0) * k / 6, y = y0 + (y1 - y0) * k / 6; c.moveTo(x, y); c.lineTo(x, y - 10); }
-        traco(c, 2.4, '#8a5a2b');
-    }
-    const luzM = c.createLinearGradient(0, 0, LARG, ALT);
+    enfeitesMapa(c, livre, X0, X1, 'matas');
+    const luzM = c.createLinearGradient(X0, 0, X1, ALT);
     luzM.addColorStop(0, 'rgba(255,250,200,.18)'); luzM.addColorStop(1, 'rgba(0,30,0,.18)');
-    c.fillStyle = luzM; c.fillRect(0, 0, LARG, ALT);
-    const vin = c.createRadialGradient(380, 300, 250, 380, 300, 520);
+    c.fillStyle = luzM; c.fillRect(X0, 0, LW, ALT);
+    const vin = c.createRadialGradient(380, 300, 250, 380, 300, 520 + MARGEM);
     vin.addColorStop(0, 'rgba(0,0,0,0)'); vin.addColorStop(1, 'rgba(10,30,0,.35)');
-    c.fillStyle = vin; c.fillRect(0, 0, LARG, ALT);
+    c.fillStyle = vin; c.fillRect(X0, 0, LW, ALT);
 }
 
 function desenhar() {
@@ -1133,11 +1563,12 @@ function desenhar() {
     if (s !== escala) { escala = s; cacheSpr.clear(); }
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.scale(s, s);
+    ctx.translate(MARGEM, 0);
     ctx.imageSmoothingEnabled = E.qualidade !== 'baixa';
     const tela = palco.dataset.tela;
     if (tela === 'jogo' && J) desenharJogo();
-    else if (tela === 'mapa') pintar(spr('mapa', 0, 0, LARG, ALT, fundoMapa), 0, 0);
-    else pintar(spr('inicio', 0, 0, LARG, ALT, fundoInicio), 0, 0);
+    else if (tela === 'mapa') pintar(spr('mapa' + MARGEM, MARGEM, 0, LARG + 2 * MARGEM, ALT, fundoMapa), 0, 0);
+    else pintar(spr('inicio' + MARGEM, MARGEM, 0, LARG + 2 * MARGEM, ALT, fundoInicio), 0, 0);
 }
 
 // --- hud ---
@@ -1196,8 +1627,8 @@ function proximaDica() {
     else if (y - h - 24 > 70) { by = y - h - 22; lado = 'baixo'; }
     else { by = y + 22; lado = 'cima'; }
     let esq = false;
-    if (bx + w > LARG - 8) { bx = (x === null ? LARG / 2 : x) - w + 34; esq = true; }
-    bx = Math.max(8, bx);
+    if (bx + w > LARG + MARGEM - 8) { bx = (x === null ? LARG / 2 : x) - w + 34; esq = true; }
+    bx = Math.max(8 - MARGEM, bx);
     b.className = 'bolha ' + (y === null ? '' : lado) + (esq ? ' esq' : '');
     b.style.left = bx + 'px'; b.style.top = by + 'px';
     Som.tocar('abrir');
@@ -1270,28 +1701,33 @@ const plural = (nome, q) => q > 1 && !/Maionese|Leite|Jaula/.test(nome) ? nome +
 // pergaminho de metas: "Conseguir" / "Por completar"
 function pergaminhoMetas(F, n) {
     const e = ESTRELAS(n);
-    return `<div class="pergaminho"><div class="col"><h4>Conseguir</h4>${F.metas.map(m => `<div class="linha-meta">${ic(iconeMeta(m))}<b>${m.t === 'moedas' ? fmtN(m.q) : m.q}</b><span>${m.t === 'item' ? plural(ITENS[m.i].nome, m.q) : m.t === 'animal' ? ANIMAIS[m.a].nome + (m.q > 1 ? 's' : '') : 'moedas'}</span></div>`).join('')}</div>
-        <div class="col"><h4>Por completar</h4><div class="linha-meta premio">${ic('estrela')}<b>${e.completar}</b></div>
-        <div class="linha-meta premio">${ic('ouro')}<span class="tempo">${fmtT(F.ouro)}</span>${ic('estrela', 'class="mini"')}<b>+${e.ouro}</b></div>
-        <div class="linha-meta premio">${ic('prata')}<span class="tempo">${fmtT(F.prata)}</span>${ic('estrela', 'class="mini"')}<b>+${e.prata}</b></div></div></div>`;
+    return `<div class="pergaminho"><div class="col"><h4>Objetivos</h4>${F.metas.map(m => `<div class="linha-meta">${ic(iconeMeta(m))}<b>${m.t === 'moedas' ? fmtN(m.q) : m.q}</b><span>${m.t === 'item' ? plural(ITENS[m.i].nome, m.q) : m.t === 'animal' ? ANIMAIS[m.a].nome + (m.q > 1 ? 's' : '') : 'moedas'}</span></div>`).join('')}</div>
+        <div class="col"><h4>Recompensas</h4><div class="linha-meta premio">${ic('estrela')}<span>Completar</span>${ic('estrela', 'class="mini"')}<b>+${e.completar}</b></div>
+        <div class="linha-meta premio">${ic('ouro')}<span>até <i class="tempo">${fmtT(F.ouro)}</i></span>${ic('estrela', 'class="mini"')}<b>+${e.ouro}</b></div>
+        <div class="linha-meta premio">${ic('prata')}<span>até <i class="tempo">${fmtT(F.prata)}</i></span>${ic('estrela', 'class="mini"')}<b>+${e.prata}</b></div></div></div>`;
 }
 const estrelasInfinito = () => Math.min(INFINITO.maxEstrelas, Math.floor((J.vendido || 0) / INFINITO.moedasPorEstrela));
 function abrirBriefing() {
     const F = J.F;
     if (F.infinito) return abrir({
         titulo: 'Fazenda Infinita', largura: 480, semFechar: true, render: el => {
-            el.innerHTML = `<div class="msg">${ic('caminhao')}<div>Aqui não tem meta nem relógio: todas as fábricas e bichos liberados.<br>
+            el.innerHTML = `<p class="titulo-fase">Fazenda Infinita</p>
+                <div class="painel msg">${ic('caminhao')}<div>Aqui não tem meta nem relógio: todas as fábricas e bichos liberados.<br>
                 Venda o máximo que puder no caminhão. A cada <b>${fmtN(INFINITO.moedasPorEstrela)} moedas vendidas</b> você ganha <b>1 estrela</b> (até ${INFINITO.maxEstrelas} por partida).<br>
-                Quando cansar, abra o Menu e clique em <b>Encerrar e pegar estrelas</b>.<br><small>Seu recorde: ${fmtN(E.recordeInfinito || 0)} moedas vendidas</small></div></div>
-                <div class="botoes"><button class="bt-azul" data-ir>Começar!</button></div>`;
+                Quando cansar, abra o Menu e clique em <b>Encerrar e pegar estrelas</b>.</div></div>
+                <div class="comeco-fase"><span>Seu recorde</span>${ic('moeda')}<b>${fmtN(E.recordeInfinito || 0)}</b></div>
+                <div class="botoes"><button class="bt-azul verde grande" data-ir>Começar!</button></div>`;
             ligar(el, '[data-ir]', () => { fechar(); J.comecou = true; dicasDoComeco(); });
         },
     });
     abrir({
         titulo: 'Metas', largura: 500, semFechar: true, render: el => {
-            el.innerHTML = `<p class="centro" style="margin:-6px 0 8px;font:bold 15px 'Trebuchet MS'">${F.extra ? F.nome : nomeFase(J.n)}</p>${pergaminhoMetas(F, J.n)}
+            const comeco = [`${ic('moeda')}<b>${fmtN(F.inicio)}</b>`, ...Object.entries(F.ini || {}).map(([a, q]) => `${ic('obj:animal:' + a)}<b>${q}</b>`)].join('');
+            el.innerHTML = `<p class="titulo-fase">${F.extra ? F.nome : nomeFase(J.n)}</p>
+                <div class="comeco-fase"><span>Você começa com</span>${comeco}</div>
+                ${pergaminhoMetas(F, J.n)}
                 ${J.bencao ? `<p class="centro bencao-txt">${ic('obj:animal:cavalo')} O cavalo giratório abençoou esta fase! Bichos e fábricas mais rápidos e +${BENCAO.moedas} moedas.</p>` : ''}
-                <div class="botoes"><button class="bt-azul" data-ir>OK</button></div>`;
+                <div class="botoes"><button class="bt-azul verde grande" data-ir>Começar!</button></div>`;
             ligar(el, '[data-ir]', () => { fechar(); J.comecou = true; dicasDoComeco(); });
         },
     });
@@ -1311,12 +1747,7 @@ function abrirPausa() {
                     <button class="pausa-bt" data-sm>${ic('obj:predio:padaria')}<span>Salvar e ir pro mapa</span></button>
                     <button class="pausa-bt" data-aj>${ic('interrogacao')}<span>Como jogar</span></button>
                 </div>
-                <div class="pausa-ajustes">
-                    <button class="pausa-toggle ${E.som ? 'on' : ''}" data-tsom title="Efeitos sonoros">${ic(E.som ? 'som' : 'semSom')}</button>
-                    <button class="pausa-toggle ${E.musica ? 'on' : ''}" data-tmus title="Música">${ic(E.musica ? 'musica' : 'semMusica')}</button>
-                    <div class="pausa-qualidade" title="Qualidade dos gráficos">${['alta', 'media', 'baixa'].map(q => `<button class="${E.qualidade === q ? 'on' : ''}" data-tq="${q}">${{ alta: 'Alta', media: 'Média', baixa: 'Baixa' }[q]}</button>`).join('')}</div>
-                    <button class="pausa-toggle" data-tela title="Tela cheia">${ic('telaCheia')}</button>
-                </div>
+                <div class="pausa-ajustes">${ajustesHTML()}</div>
                 <div class="pausa-rodape">
                     <button class="bt-azul peq" data-sf>Salvar e fechar o jogo</button>
                     <button class="bt-azul vermelho peq" data-m>Sair sem salvar</button>
@@ -1335,33 +1766,30 @@ function abrirPausa() {
             ligar(el, '[data-sf]', () => { salvarFase(); fechar(); aviso('Jogo salvo!'); setTimeout(fecharJogo, 500); });
             ligar(el, '[data-aj]', abrirAjuda);
             ligar(el, '[data-metas]', () => abrir({ titulo: 'Metas', largura: 500, render: e2 => { e2.innerHTML = pergaminhoMetas(J.F, J.n) + '<div class="botoes"><button class="bt-azul verde" data-c>Voltar ao jogo</button></div>'; ligar(e2, '[data-c]', fechar); } }));
-            ligar(el, '[data-tsom]', () => { E.som = !E.som; Som.ajustar(); salvar(); hud(); render(el); });
-            ligar(el, '[data-tmus]', () => { E.musica = !E.musica; Som.ajustar(); salvar(); render(el); });
-            ligar(el, '[data-tq]', b => { E.qualidade = b.dataset.tq; salvar(); ajustar(); render(el); });
-            ligar(el, '[data-tela]', telaCheia);
+            ligarAjustes(el, () => render(el));
         },
     });
 }
-function opcoesHTML() {
-    return `<label><input type="checkbox" data-som ${E.som ? 'checked' : ''}> Efeitos sonoros</label>
-        <label><input type="checkbox" data-mus ${E.musica ? 'checked' : ''}> Música</label>
-        <label>Qualidade: <select data-q><option value="alta">Alta</option><option value="media">Média</option><option value="baixa">Baixa</option></select></label>
-        <label><button type="button" class="bt-azul peq" data-telacheia>Tela cheia</button> <small>no celular fica deitado</small></label>`;
+// som, musica, qualidade e tela cheia (mesmos botoes na pausa e nas opcoes)
+function ajustesHTML() {
+    return `<button class="pausa-toggle ${E.som ? 'on' : ''}" data-tsom title="Efeitos sonoros">${ic(E.som ? 'som' : 'semSom')}</button>
+        <button class="pausa-toggle ${E.musica ? 'on' : ''}" data-tmus title="Música">${ic(E.musica ? 'musica' : 'semMusica')}</button>
+        <div class="pausa-qualidade" title="Qualidade dos gráficos">${['alta', 'media', 'baixa'].map(q => `<button class="${E.qualidade === q ? 'on' : ''}" data-tq="${q}">${{ alta: 'Alta', media: 'Média', baixa: 'Baixa' }[q]}</button>`).join('')}</div>
+        <button class="pausa-toggle" data-tela title="Tela cheia (no celular fica deitado)">${ic('telaCheia')}</button>`;
+}
+function ligarAjustes(el, redesenhar) {
+    ligar(el, '[data-tsom]', () => { E.som = !E.som; Som.ajustar(); salvar(); if (J) hud(); redesenhar(); });
+    ligar(el, '[data-tmus]', () => { E.musica = !E.musica; Som.ajustar(); salvar(); redesenhar(); });
+    ligar(el, '[data-tq]', b => { E.qualidade = b.dataset.tq; salvar(); ajustar(); redesenhar(); });
+    ligar(el, '[data-tela]', telaCheia);
 }
 function telaCheia() {
     const doc = document.documentElement;
-    if (document.fullscreenElement) { document.exitFullscreen?.(); return; }
-    const p = doc.requestFullscreen ? doc.requestFullscreen() : null;
+    if (document.fullscreenElement || document.webkitFullscreenElement) { (document.exitFullscreen || document.webkitExitFullscreen)?.call(document); return; }
+    const pedir = doc.requestFullscreen || doc.webkitRequestFullscreen;
+    const p = pedir ? Promise.resolve(pedir.call(doc, { navigationUI: 'hide' })) : null;
     if (!p) { aviso('Seu navegador não deixa tela cheia aqui.', true); return; }
     p.then(() => screen.orientation?.lock?.('landscape').catch(() => {})).catch(() => aviso('Não deu pra abrir em tela cheia.', true));
-}
-function ligarOpcoes(el) {
-    el.querySelector('[data-q]').value = E.qualidade;
-    el.querySelector('[data-som]').onchange = e => { E.som = e.target.checked; Som.ajustar(); salvar(); hud(); };
-    el.querySelector('[data-mus]').onchange = e => { E.musica = e.target.checked; Som.ajustar(); salvar(); };
-    el.querySelector('[data-q]').onchange = e => { E.qualidade = e.target.value; salvar(); ajustar(); };
-    const tc = el.querySelector('[data-telacheia]');
-    if (tc) tc.onclick = telaCheia;
 }
 function popupVitoria(m, premio) {
     const prox = J.n + 1 < FASES.length && !FASES[J.n + 1].extra && !J.F.extra, recorde = m === 3;
@@ -1370,7 +1798,7 @@ function popupVitoria(m, premio) {
         titulo: 'Parabéns!', largura: 420, semFechar: true, render: el => {
             el.innerHTML = `<div class="trofeu">${ic('taca')}<div class="pedestal">${nomeFase(J.n).toUpperCase()}</div></div>
                 <p class="centro" style="font-size:16px;margin:8px 0 0"><b>Parabéns!</b> Você completou a fase${recorde ? ' em <b>tempo recorde</b>' : ''}!</p>
-                <div class="botoes"><button class="bt-azul" data-ok>OK</button></div>`;
+                <div class="botoes"><button class="bt-azul verde grande" data-ok>Continuar</button></div>`;
             ligar(el, '[data-ok]', () => abrir({
                 titulo: 'Pontos na Fase', largura: 500, semFechar: true, render: e2 => {
                     e2.innerHTML = `<div class="pontos"><div class="tabela">
@@ -1380,7 +1808,7 @@ function popupVitoria(m, premio) {
                         <div>${ic('loja')}<span>Banco:</span><b>${fmtN(E.estrelas)}</b></div></div>
                         <div class="taca-grande"><img class="medalha-grande" src="${iconeURL(NOME_MEDALHA[m])}" alt=""><b>${NOME_MEDALHA[m].toUpperCase()}</b></div></div>
                         ${J.F.extra ? '<p class="centro" style="margin:8px 0 0">O cavalo giratório agradece! Volte amanhã pra missão de novo.</p>' : premio ? '' : '<p class="centro" style="margin:8px 0 0">Faça mais rápido para ganhar mais estrelas!</p>'}
-                        <div class="botoes"><button class="bt-azul" data-m>Mapa</button><button class="bt-azul amarelo" data-l>${ic('loja')}Loja</button>${prox ? '<button class="bt-azul verde" data-p>Próxima fase</button>' : ''}</div>`;
+                        <div class="botoes"><button class="bt-azul" data-m>Mapa</button><button class="bt-azul" data-l>${ic('loja')}Loja</button>${prox ? '<button class="bt-azul verde" data-p>Próxima fase</button>' : ''}</div>`;
                     ligar(e2, '[data-m]', () => { fechar(); irMapa(); });
                     ligar(e2, '[data-l]', () => { fechar(); irMapa(); abrirLoja(); });
                     if (prox) ligar(e2, '[data-p]', () => { fechar(); iniciarFase(J.n + 1); });
@@ -1411,12 +1839,12 @@ function carregar(k, todos) {
 }
 function renderCaminhao(el) {
     const c = J.cam, cap = capCaminhao(), uso = tamDe(c.carga), valor = valorCarga(c.carga);
-    el.innerHTML = `<div class="carga-cols"><div><h3>No depósito</h3><div class="itens">${itensHTML(J.armazem, 'data-a', k => ITENS[k].venda)}</div></div>
-        <div><h3>No caminhão</h3><div class="itens">${itensHTML(c.carga, 'data-c', k => ITENS[k].venda)}</div>
+    el.innerHTML = `<p class="intro">Clique num produto pra carregar (Shift+clique leva todos). Clique no que está no caminhão pra devolver.</p>
+        <div class="carga-cols"><div class="painel"><h4>No depósito</h4><div class="itens">${itensHTML(J.armazem, 'data-a', k => ITENS[k].venda)}</div></div>
+        <div class="painel"><h4>No caminhão</h4><div class="itens">${itensHTML(c.carga, 'data-c', k => ITENS[k].venda)}</div>
         <div class="capbar ${uso >= cap ? 'cheio' : ''}"><i style="width:${uso / cap * 100}%"></i></div>
         <div class="resumo"><span>Espaço: ${uso}/${cap}</span><span>Vale: ${ic('moeda')} ${fmtN(valor)}</span></div></div></div>
-        <p class="centro" style="margin:8px 0 0;font-size:11px">Clique num produto para carregar (Shift+clique leva todos). Clique no que está no caminhão para devolver.</p>
-        <div class="botoes"><button class="bt-azul" data-tudo>Carregar tudo</button><button class="bt-azul verde" data-ir ${uso ? '' : 'disabled'}>${ic('caminhao')}Vender!</button><button class="bt-azul amarelo" data-ok>Fechar</button></div>`;
+        <div class="botoes"><button class="bt-azul" data-tudo>Carregar tudo</button><button class="bt-azul verde" data-ir ${uso ? '' : 'disabled'}>${ic('caminhao')}Vender!</button><button class="bt-azul" data-ok>Fechar</button></div>`;
     ligar(el, '[data-a]', (b, e) => { carregar(b.dataset.a, e.shiftKey); renderCaminhao(el); });
     ligar(el, '[data-c]', b => {
         const k = b.dataset.c;
@@ -1443,11 +1871,11 @@ function renderAviao(el) {
     const av = J.av, total = Object.entries(av.pedido).reduce((s, [k, q]) => s + q * precoImporta(k), 0), n = Object.values(av.pedido).reduce((a, b) => a + b, 0);
     const catalogo = {};
     for (const k of Object.keys(IMPORTA)) if (J.F.animais.some(a => ANIMAIS[a].item === k)) catalogo[k] = '∞';
-    el.innerHTML = `<div class="carga-cols"><div><h3>Comprar de fora</h3><div class="itens">${Object.keys(catalogo).map(k => `<button class="it" data-a="${k}">${ic(k)}${ITENS[k].nome}<small>${ic('moeda', 'style="width:10px;height:10px;display:inline"')} ${fmtN(precoImporta(k))}</small></button>`).join('')}</div></div>
-        <div><h3>Encomenda (${n}/10)</h3><div class="itens">${itensHTML(av.pedido, 'data-c', precoImporta)}</div>
+    el.innerHTML = `<p class="intro">Os produtos chegam em ${nivelUpg('aviao').tempo}s e caem no chão perto do hangar. O avião leva até 10.</p>
+        <div class="carga-cols"><div class="painel"><h4>Comprar de fora</h4><div class="itens">${Object.keys(catalogo).map(k => `<button class="it" data-a="${k}">${ic(k)}${ITENS[k].nome}<small>${ic('moeda', 'style="width:10px;height:10px;display:inline"')} ${fmtN(precoImporta(k))}</small></button>`).join('')}</div></div>
+        <div class="painel"><h4>Encomenda (${n}/10)</h4><div class="itens">${itensHTML(av.pedido, 'data-c', precoImporta)}</div>
         <div class="resumo" style="margin-top:8px"><span>Total:</span><span>${ic('moeda')} ${fmtN(total)}</span></div></div></div>
-        <p class="centro" style="margin:8px 0 0;font-size:11px">Os produtos chegam em ${nivelUpg('aviao').tempo}s e caem no chão perto do hangar.</p>
-        <div class="botoes"><button class="bt-azul verde" data-ir ${n ? '' : 'disabled'}>${ic('aviao')}Encomendar</button><button class="bt-azul amarelo" data-ok>Fechar</button></div>`;
+        <div class="botoes"><button class="bt-azul verde" data-ir ${n ? '' : 'disabled'}>${ic('aviao')}Encomendar</button><button class="bt-azul" data-ok>Fechar</button></div>`;
     ligar(el, '[data-a]', b => { if (n >= 10) return aviso('O avião só leva 10 produtos!', true); av.pedido[b.dataset.a] = (av.pedido[b.dataset.a] || 0) + 1; renderAviao(el); });
     ligar(el, '[data-c]', b => { tirar(av.pedido, b.dataset.c, 1); renderAviao(el); });
     ligar(el, '[data-ok]', () => { av.pedido = {}; fechar(); });
@@ -1464,7 +1892,7 @@ function abrirLoja() {
     abrir({ titulo: 'Loja', largura: 600, render: renderLoja });
 }
 function renderLoja(el) {
-    el.innerHTML = `<p class="centro" style="margin:-4px 0 10px">Melhore sua fazenda com as estrelas que você ganhou nas fases!</p>
+    el.innerHTML = `<p class="intro">Melhore sua fazenda com as estrelas que você ganhou nas fases!</p>
         <div class="loja-grade">${Object.entries(MELHORIAS).map(([k, M]) => {
         const nv = E.upg[k], prox = M.niveis[nv + 1];
         return `<div class="item-loja" title="${M.txt(M.niveis[nv])}${prox ? ' → ' + M.txt(prox) : ''}"><div class="nome">${M.nome}</div>
@@ -1472,7 +1900,7 @@ function renderLoja(el) {
             <small>${prox ? M.txt(prox) : 'Nível máximo!'}</small>
             ${prox ? `<button class="preco-estrela" data-u="${k}" ${E.estrelas >= prox.custo ? '' : 'disabled'}>${fmtN(prox.custo)} ${ic('estrela')}</button>` : '<span class="preco-estrela max">MAX</span>'}</div>`;
     }).join('')}<div class="banco-estrelas">${ic('estrela')}<b>${fmtN(E.estrelas)}</b></div></div>
-        <div class="botoes"><button class="bt-azul" data-ok>OK</button></div>`;
+        <div class="botoes"><button class="bt-azul" data-ok>Fechar</button></div>`;
     ligar(el, '[data-u]', b => {
         const k = b.dataset.u, prox = MELHORIAS[k].niveis[E.upg[k] + 1];
         if (!prox || E.estrelas < prox.custo) return;
@@ -1484,15 +1912,17 @@ function renderLoja(el) {
 function abrirAjuda() {
     abrir({
         titulo: 'Como Jogar', largura: 580, render: el => {
+            const cartao = (i, t, txt) => `<div class="painel ajuda-item"><h4>${ic(i)}${t}</h4><p>${txt}</p></div>`;
             el.innerHTML = `<div class="ajuda">
-                <h3>${ic('grama')} Grama e poço</h3><p>Clique no pasto para plantar grama. Cada clique gasta 1 balde de água. Quando o poço secar, clique nele para encher (custa ${CUSTO_AGUA} moedas).</p>
-                <h3>${ic('obj:animal:galinha')} Bichos</h3><p>Compre bichos nos botões lá em cima. Eles comem a grama e produzem coisas. Bicho sem comer não produz e, se ficar muito tempo com fome, morre!</p>
-                <h3>${ic('ovo')} Produtos</h3><p>Clique nos produtos que caem no chão para guardar no depósito. Se demorar, eles somem!</p>
-                <h3>${ic('obj:predio:padaria')} Fábricas</h3><p>Construa nos lotes vazios. Clique na fábrica para ela usar produtos do depósito e fazer coisas mais caras. A plaquinha embaixo melhora a fábrica.</p>
-                <h3>${ic('caminhao')} Caminhão e avião</h3><p>Clique no depósito ou no caminhão para carregar e mandar vender na cidade. O avião compra produtos de fora.</p>
-                <h3>${ic('urso')} Ursos</h3><p>Clique várias vezes no urso até fechar a jaula. Urso preso vale dinheiro no caminhão! O cachorro prende ursos e o gato pega produtos sozinho.</p>
-                <h3>${ic('ouro')} Medalhas</h3><p>Cumpra as metas para passar de fase. Quanto mais rápido, melhor a medalha e mais estrelas para a Loja.</p>
-                </div><div class="botoes"><button class="bt-azul amarelo" data-ok>Entendi!</button></div>`;
+                ${cartao('grama', 'Grama e poço', `Clique no pasto pra plantar grama. Cada clique gasta 1 balde de água. Quando o poço secar, clique nele pra encher (${CUSTO_AGUA} moedas).`)}
+                ${cartao('obj:animal:galinha', 'Bichos', 'Compre bichos nos botões lá em cima. Eles comem a grama e produzem. Bicho com fome não produz e, se demorar, morre!')}
+                ${cartao('ovo', 'Produtos', 'Clique nos produtos que caem no chão pra guardar no depósito. Se demorar, eles somem!')}
+                ${cartao('obj:predio:padaria', 'Fábricas', 'Construa nos lotes vazios. Clique na fábrica pra usar os produtos do depósito. A plaquinha embaixo melhora a fábrica.')}
+                ${cartao('caminhao', 'Caminhão e avião', 'Clique no depósito ou no caminhão pra mandar vender na cidade. O avião compra produtos de fora.')}
+                ${cartao('urso', 'Ursos', 'Clique várias vezes no urso até fechar a jaula. Urso preso vale dinheiro! O cachorro prende ursos e o gato pega produtos.')}
+                ${cartao('ouro', 'Medalhas', 'Cumpra as metas pra passar de fase. Quanto mais rápido, melhor a medalha e mais estrelas pra Loja.')}
+                ${cartao('obj:animal:cavalo', 'Cavalo giratório', 'No mapa, o culto dá presentes nos fins de semana e uma missão extra por dia.')}
+                </div><div class="botoes"><button class="bt-azul verde" data-ok>Entendi!</button></div>`;
             ligar(el, '[data-ok]', fechar);
         },
     });
@@ -1511,7 +1941,7 @@ function encerrarInfinito() {
             el.innerHTML = `<div class="trofeu">${ic('taca')}<div class="pedestal">${recorde ? 'NOVO RECORDE!' : 'FIM DO DIA'}</div></div>
                 <p class="centro" style="font-size:15px;margin:8px 0 0">Você vendeu <b>${fmtN(vendido)} moedas</b> em ${fmtT(J.tempo)}.<br>Ganhou <b>${ganhou} estrelas</b> pra Loja!</p>
                 <p class="centro" style="margin:4px 0 0"><small>Recorde: ${fmtN(E.recordeInfinito || 0)} moedas</small></p>
-                <div class="botoes"><button class="bt-azul" data-m>Mapa</button><button class="bt-azul amarelo" data-l>${ic('loja')}Loja</button></div>`;
+                <div class="botoes"><button class="bt-azul" data-m>Mapa</button><button class="bt-azul verde" data-l>${ic('loja')}Loja</button></div>`;
             ligar(el, '[data-m]', () => { fechar(); irMapa(); });
             ligar(el, '[data-l]', () => { fechar(); irMapa(); abrirLoja(); });
         },
@@ -1615,7 +2045,7 @@ function abrirPremios() {
         titulo: 'Prêmios', largura: 560, render: el => {
             el.innerHTML = `<div class="premios-topo">${['ouro', 'prata', 'bronze'].map((n, i) => `<div>${ic(n)}<b>${cont(3 - i)}</b></div>`).join('')}<div>${ic('estrela')}<b>${fmtN(E.estrelas)}</b></div><div title="Recorde da Fazenda Infinita">${ic('caminhao')}<b>${fmtN(E.recordeInfinito || 0)}</b></div></div>
                 <div class="grade-premios">${FASES.filter(faseNormal).map((_, i) => { const m = E.medalhas[i]; return `<div class="${m ? '' : 'sem'}"><span>Fase ${i + 1}</span>${m ? ic(NOME_MEDALHA[m]) : ic(faseLiberada(i) ? 'taca' : 'cadeado')}</div>`; }).join('')}</div>
-                <div class="botoes"><button class="bt-azul" data-ok>OK</button></div>`;
+                <div class="botoes"><button class="bt-azul" data-ok>Fechar</button></div>`;
             ligar(el, '[data-ok]', fechar);
         },
     });
@@ -1623,19 +2053,28 @@ function abrirPremios() {
 function abrirCreditos() {
     Som.tocar('abrir');
     abrir({
-        titulo: 'Créditos', largura: 420, render: el => {
-            el.innerHTML = `<div class="msg">${ic('mascote')}<div><b>Fazenda do Lucas</b><br>Ideia e galinhas: Lucas<br>Feito em: <b>HTML</b>, <b>CSS</b> e <b>JavaScript</b><br><small>gráficos 3D num motorzinho próprio em canvas e música pela Web Audio API</small><br>Culto do Cavalo Giratório: criado por <b>Nicolas Jorel</b> e <b>Louie @kaiiisaru</b><br><small>Inspirado nos jogos de fazenda que a gente jogava no computador da lan house.</small></div></div>
-                <div class="botoes"><button class="bt-azul" data-ok>Voltar</button></div>`;
+        titulo: 'Créditos', largura: 520, render: el => {
+            el.innerHTML = `<p class="titulo-fase">Fazenda do Lucas</p>
+                <div class="painel creditos">${ic('mascote')}<dl>
+                    <dt>Ideia e galinhas</dt><dd>Lucas</dd>
+                    <dt>Feito em</dt><dd>HTML, CSS e JavaScript</dd>
+                    <dt>Gráficos e música</dt><dd>motorzinho 3D próprio em canvas e Web Audio API</dd>
+                    <dt>Culto do Cavalo Giratório</dt><dd>Nicolas Jorel e Louie @kaiiisaru</dd>
+                </dl></div>
+                <p class="intro" style="margin:10px 0 0">Inspirado nos jogos de fazenda que a gente jogava no computador da lan house.</p>
+                <div class="botoes"><button class="bt-azul" data-ok>Fechar</button></div>`;
             ligar(el, '[data-ok]', fechar);
         },
     });
 }
 function abrirOpcoes() {
     abrir({
-        titulo: 'Opções', largura: 360, render: el => {
-            el.innerHTML = `<div class="opcoes">${opcoesHTML()}</div>
-                <div class="botoes"><button class="bt-azul vermelho peq" data-reset>Apagar progresso</button><button class="bt-azul amarelo" data-ok>Pronto</button></div>`;
-            ligarOpcoes(el);
+        titulo: 'Opções', largura: 400, render: function render(el) {
+            el.innerHTML = `<div class="painel"><h4>Som, gráficos e tela</h4><div class="pausa-ajustes opcoes-ajustes">${ajustesHTML()}</div>
+                <p class="legenda-ajustes">efeitos · música · qualidade · tela cheia</p></div>
+                <div class="botoes"><button class="bt-azul verde" data-ok>Pronto</button></div>
+                <div class="botoes" style="margin-top:8px"><button class="bt-azul vermelho peq" data-reset>Apagar progresso</button></div>`;
+            ligarAjustes(el, () => render(el));
             ligar(el, '[data-ok]', fechar);
             ligar(el, '[data-reset]', b => {
                 if (b.dataset.certeza) {
@@ -1661,9 +2100,40 @@ function atualizarMapa() {
     }).join('');
 }
 
+// --- letreiro "Fazenda do Lucas" ---
+// desenhado num canvas na resolucao da tela: fica nitido mesmo com o jogo girado/ampliado no celular
+const FONTE_LOGO = '"Arial Black", "Roboto Black", Roboto, "Segoe UI Black", "Helvetica Neue", Impact, sans-serif';
+function pintarLogos() {
+    const res = Math.min(3, Math.max(1, escalaPalco * (devicePixelRatio || 1)));
+    $$('.logo-cv').forEach(cvL => {
+        const W = 560, H = 150;
+        cvL.width = Math.round(W * res); cvL.height = Math.round(H * res);
+        const g = cvL.getContext('2d');
+        g.scale(res, res);
+        const linha = (texto, x, y, tam, ang, cores, borda) => {
+            g.save(); g.translate(x, y); g.rotate(ang);
+            g.font = `900 ${tam}px ${FONTE_LOGO}`; g.textAlign = 'center';
+            // aperta se a fonte do aparelho for mais larga
+            const larg = g.measureText(texto).width, max = W - 40;
+            if (larg > max) g.scale(max / larg, 1);
+            g.lineJoin = 'round';
+            // sombra + degrau 3d embaixo + contorno grosso + recheio em degrade
+            g.fillStyle = 'rgba(0,0,0,.35)'; g.fillText(texto, 0, tam * .16 + 4);
+            g.strokeStyle = borda; g.lineWidth = tam * .13;
+            for (let k = tam * .1; k >= 0; k -= 1.5) g.strokeText(texto, 0, k);
+            const gr = g.createLinearGradient(0, -tam * .78, 0, tam * .05);
+            cores.forEach(([o, c]) => gr.addColorStop(o, c));
+            g.fillStyle = gr; g.fillText(texto, 0, 0);
+            g.restore();
+        };
+        linha('Fazenda', W / 2, 72, 70, -.06, [[0, '#fffbe0'], [.38, '#ffd23a'], [.62, '#f08a10'], [1, '#c85a00']], '#5a2400');
+        linha('do Lucas', W / 2 + 8, 132, 46, -.03, [[0, '#ffffff'], [.4, '#ffe8d8'], [.62, '#ff7a5a'], [1, '#c8301a']], '#5a1408');
+    });
+}
+
 // --- carregando ---
 function telaCarregando() {
-    $('#carga-dica').textContent = DICAS[ri(0, DICAS.length - 1)];
+    $('#carga-dica').textContent = DICAS[ri(0, DICAS.length - 1)].replace(/^Dica:\s*/, '');
     let p = 0;
     const passo = () => {
         p = Math.min(100, p + rnd(4, 13));
@@ -1671,7 +2141,7 @@ function telaCarregando() {
         $('#carga-encher').style.width = p + '%';
         $('#carga-txt').textContent = `Carregando... ${Math.floor(p)}%`;
         if (p < 100) setTimeout(passo, rnd(60, 160));
-        else { $('#carga-txt').textContent = 'Pronto!'; $('#b-jogar').hidden = false; }
+        else { $('#carga-txt').textContent = 'Pronto!'; setTimeout(() => { $('#carregando')?.classList.add('pronto'); $('#b-jogar').hidden = false; }, 250); }
     };
     passo();
     $('#b-jogar').onclick = () => {
@@ -1684,36 +2154,48 @@ function telaCarregando() {
 
 // --- eventos ---
 // em celular ou tablet na vertical o palco gira 90 graus pra ocupar a tela deitado (como jogo de celular)
-let deitado = false, origemPalco = { x: 0, y: 0 };
+let deitado = false, cheia = false, escX = 1, escY = 1, origemPalco = { x: 0, y: 0 };
 function ajustar() {
     const w = innerWidth, h = innerHeight;
+    if (!w || !h) return; // janela escondida/minimizada (tamanho zero): espera ela voltar
     const toque = matchMedia('(pointer: coarse)').matches || 'ontouchstart' in window;
     // so em aparelho de toque: no computador uma janela estreita nao deve girar o jogo
     deitado = toque && h > w * 1.1;
+    cheia = !!(document.fullscreenElement || document.webkitFullscreenElement);
+    // largura da tela (em pixels do jogo) que sobra pros lados vira cenario
+    const [lw, lh] = deitado ? [h, w] : [w, h];
+    MARGEM = Math.max(0, Math.min(340, Math.ceil((lw / (lh / ALT) - LARG) / 2)));
+    if (MARGEM < 6) MARGEM = 0;
+    palco.style.setProperty('--m', MARGEM + 'px');
+    recalcularLayout();
+    palco.classList.toggle('larga', MARGEM > 0);
+    const LV = LARG + 2 * MARGEM;
     if (deitado) {
-        escalaPalco = Math.min(w / ALT, h / LARG);
+        escalaPalco = escX = escY = Math.min(w / ALT, h / LV);
         origemPalco = { x: Math.round((w + ALT * escalaPalco) / 2), y: Math.round((h - LARG * escalaPalco) / 2) };
         palco.style.transform = `rotate(90deg) scale(${escalaPalco})`;
     } else {
-        escalaPalco = Math.min(w / LARG, h / ALT);
+        escalaPalco = escX = escY = Math.min(w / LV, h / ALT);
         origemPalco = { x: Math.round((w - LARG * escalaPalco) / 2), y: Math.round((h - ALT * escalaPalco) / 2) };
         palco.style.transform = `scale(${escalaPalco})`;
     }
+    document.body.classList.toggle('cheia', cheia);
     palco.style.left = origemPalco.x + 'px';
     palco.style.top = origemPalco.y + 'px';
     document.body.classList.toggle('deitado', deitado);
     const q = E.qualidade;
     dpr = q === 'alta' ? Math.min(2, devicePixelRatio || 1) : q === 'media' ? 1 : .5;
-    dpr = Math.min(dpr, 2200 / (LARG * escalaPalco));
-    cv.width = Math.round(LARG * escalaPalco * dpr);
+    dpr = Math.min(dpr, 2600 / (LV * escalaPalco));
+    cv.width = Math.round(LV * escalaPalco * dpr);
     cv.height = Math.round(ALT * escalaPalco * dpr);
     palco.classList.toggle('baixa', q === 'baixa');
+    pintarLogos();
 }
 function ptPalco(e) {
     const dx = e.clientX - origemPalco.x, dy = e.clientY - origemPalco.y;
     // girado 90 graus: o x do jogo corre pra baixo da tela e o y corre pra esquerda
-    if (deitado) return { x: dy / escalaPalco, y: -dx / escalaPalco };
-    return { x: dx / escalaPalco, y: dy / escalaPalco };
+    if (deitado) return { x: dy / escX, y: -dx / escY };
+    return { x: dx / escX, y: dy / escY };
 }
 cv.addEventListener('pointerdown', e => {
     Som.iniciar();
@@ -1766,6 +2248,8 @@ addEventListener('keydown', e => {
 });
 addEventListener('resize', ajustar);
 addEventListener('orientationchange', () => setTimeout(ajustar, 150));
+document.addEventListener('fullscreenchange', () => setTimeout(ajustar, 50));
+document.addEventListener('webkitfullscreenchange', () => setTimeout(ajustar, 50));
 // pausa sozinho quando a aba some
 addEventListener('pagehide', () => { salvarFase(); });
 document.addEventListener('visibilitychange', () => { if (document.hidden && J && J.comecou && !J.ganhou && !janelaAtual) abrirPausa(); });
@@ -1787,5 +2271,6 @@ function laco(agora) {
 // --- comeco ---
 $$('img[data-i]').forEach(img => { img.src = iconeURL(img.dataset.i); });
 ajustar();
+document.fonts?.ready.then(pintarLogos);
 telaCarregando();
 requestAnimationFrame(laco);

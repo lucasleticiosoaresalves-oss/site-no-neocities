@@ -583,6 +583,8 @@ function diarioAberto() {
 const LANCAMENTOS = {
     tv: [2026, 10, 23], minado: [2026, 10, 23],
     fazenda: [2026, 11, 20],
+    // fazenda nova (pasto grande, vila no mapa, tela larga...): ate essa data quem visita ainda joga a versao antiga
+    fazendaNova: [2026, 11, 30],
     celular: [2026, 12, 2], jujuba: [2026, 12, 2], calculadora: [2026, 12, 2],
 };
 const PREVIA = new URLSearchParams(location.search).has('previa');
@@ -3489,7 +3491,13 @@ function abrirJanela(id) {
     if (id === 'fazenda') {
         // so carrega o jogo quando abre, pra musica nao tocar escondida
         const frame = $('#fazenda-frame');
-        if (!frame.dataset.carregado) { frame.src = frame.dataset.src; frame.dataset.carregado = '1'; }
+        if (!frame.dataset.carregado) {
+            const nova = liberado('fazendaNova');
+            janela.classList.toggle('nova', nova);
+            frame.src = nova ? frame.dataset.src : frame.dataset.srcAntiga; frame.dataset.carregado = '1';
+            // a janela e grande: abre centralizada
+            if (innerWidth > 720) { janela.style.left = Math.max(4, Math.round((innerWidth - janela.offsetWidth) / 2)) + 'px'; janela.style.top = '8px'; }
+        }
         if (celularEmPe()) janela.classList.add('maximizada');
     }
     if (id === 'navegador') janela.scrollIntoView({ block: 'nearest' });

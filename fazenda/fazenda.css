@@ -51,19 +51,10 @@ img { -webkit-user-drag: none; }
 .bt-redondo img { width: 24px; height: 24px; display: block; }
 
 /* logo */
-.logo { margin: 0; text-align: center; line-height: .9; transform: rotate(-4deg); }
-.logo span { display: block; font-family: "Arial Black", Impact, sans-serif; font-weight: 900; }
-.logo .l1 {
-    font-size: 70px; color: #ffe02a; letter-spacing: 2px;
-    text-shadow: -4px -4px 0 #7a2a00, 4px -4px 0 #7a2a00, -4px 4px 0 #7a2a00, 4px 4px 0 #7a2a00, 0 9px 0 #7a2a00, 0 13px 14px rgba(0, 0, 0, .5);
-}
-.logo .l2 {
-    font-size: 44px; color: #fff; margin-top: 6px; transform: rotate(3deg);
-    text-shadow: -3px -3px 0 #c0261a, 3px -3px 0 #c0261a, -3px 3px 0 #c0261a, 3px 3px 0 #c0261a, 0 6px 0 #7a1408, 0 9px 10px rgba(0, 0, 0, .4);
-}
+.logo { margin: 0; line-height: 0; }
+.logo-cv { display: block; width: 560px; height: 150px; margin: 0 auto; }
 
 /* ---------- inicio ---------- */
-#tela-inicio .logo { position: absolute; left: 0; right: 0; top: 46px; }
 .menu-inicio { position: absolute; left: 0; right: 0; top: 330px; display: flex; flex-direction: column; align-items: center; gap: 12px; }
 .menu-inicio .bt-azul { width: 220px; }
 .rodape { position: absolute; left: 0; right: 0; bottom: 8px; text-align: center; font: 11px Verdana; color: #fff; text-shadow: 0 1px 2px #000; }
@@ -245,15 +236,9 @@ img { -webkit-user-drag: none; }
     position: absolute; inset: 0; z-index: 100; overflow: hidden;
     background: linear-gradient(rgba(0, 40, 90, .15), rgba(0, 20, 0, .45));
 }
-#carregando .logo { position: absolute; left: 0; right: 0; top: 120px; }
 #carregando.sumir { animation: sumir .5s forwards; }
 @keyframes sumir { to { opacity: 0; visibility: hidden; } }
-.carga { position: absolute; left: 0; right: 0; bottom: 60px; display: flex; flex-direction: column; align-items: center; gap: 8px; }
-.carga .barra { width: 380px; height: 28px; border-radius: 14px; background: #2a1806; border: 3px solid #fff; box-shadow: 0 3px 0 rgba(0, 0, 0, .3); overflow: hidden; }
-#carga-encher { width: 0; height: 100%; background: repeating-linear-gradient(-45deg, #ffe02a 0 12px, #f0a800 12px 24px); background-size: 34px 34px; animation: listras .6s linear infinite; }
 @keyframes listras { to { background-position: 34px 0; } }
-#carga-txt { font: bold 15px "Trebuchet MS"; color: #fff; text-shadow: 0 2px 0 #1f4a05, 0 0 4px #1f4a05; }
-#carga-dica { font: bold 12px "Trebuchet MS"; color: #2f4a10; background: rgba(255, 255, 255, .75); padding: 3px 10px; border-radius: 8px; }
 #b-jogar[hidden] { display: none; }
 #b-jogar { animation: pulsar 1.2s infinite; }
 
@@ -329,15 +314,8 @@ img { -webkit-user-drag: none; }
 .banco-estrelas b { font: 900 24px "Arial Black", sans-serif; color: #ffe46a; text-shadow: 0 2px 0 #000; }
 
 /* ---------- menu principal estilo jogo de 2008 ---------- */
-.logo .l1, .logo .l2 {
-    background: linear-gradient(#fffbe0 0%, #ffd23a 38%, #f08a10 62%, #c85a00 100%);
-    -webkit-background-clip: text; background-clip: text; color: transparent;
-    -webkit-text-stroke: 3px #5a2400; paint-order: stroke fill; text-shadow: none;
-    filter: drop-shadow(0 5px 0 #5a2400) drop-shadow(0 8px 6px rgba(0, 0, 0, .45));
-}
-.logo .l2 { background: linear-gradient(#ffffff 0%, #ffe8d8 40%, #ff7a5a 62%, #c8301a 100%); -webkit-background-clip: text; background-clip: text; font-size: 46px; }
 .logo-ff { position: absolute; left: 0; right: 0; top: 8px; display: flex; flex-direction: column; align-items: center; }
-#tela-inicio .logo { position: static; margin-top: -26px; }
+#tela-inicio .logo, #carregando .logo { position: static; margin-top: -22px; }
 .medalhao {
     width: 104px; height: 104px; border-radius: 50%; display: flex; align-items: center; justify-content: center; z-index: 1;
     background: radial-gradient(circle at 40% 35%, #ffffff, #bfe6ff 55%, #5aa8e0);
@@ -363,7 +341,6 @@ img { -webkit-user-drag: none; }
 .barra-madeira .bt-azul { min-width: 120px; }
 .versao { font: bold 11px Verdana; color: #ffe8c0; text-shadow: 0 1px 0 #000; }
 #tela-inicio .rodape, .menu-inicio { display: none; }
-#carregando .logo { top: 150px; }
 .premios-topo { display: flex; gap: 14px; justify-content: center; margin-bottom: 10px; }
 .premios-topo div { display: flex; align-items: center; gap: 4px; padding: 4px 12px; border-radius: 10px; background: linear-gradient(#8a5a2b, #5a3410); border: 2px solid #3a2008; }
 .premios-topo img { width: 34px; height: 34px; }
@@ -471,3 +448,98 @@ img { -webkit-user-drag: none; }
 .pausa-qualidade button.on { background: linear-gradient(#a8e0ff, #2f8ae8); color: #fff; text-shadow: 0 1px 0 #0c2a50; }
 .pausa-rodape { display: flex; gap: 8px; justify-content: center; }
 .pausa-rodape .bt-azul { min-width: 0; }
+
+/* tela cheia: sem moldura de madeira em volta, o jogo cobre tudo */
+
+/* tela larga: o cenario continua pros lados (--m = quanto sobra de cada lado) e os botoes vao pra beirada */
+#tela { overflow: hidden; }
+#palco { --m: 0px; }
+#palco.larga { overflow: visible; box-shadow: none; }
+#palco.larga #cv { left: calc(-1 * var(--m)); width: calc(760px + 2 * var(--m)); }
+#palco.larga #animais { left: calc(6px - var(--m)); }
+#palco.larga #b-menu { left: calc(8px - var(--m)); }
+#palco.larga #b-som { right: calc(10px - var(--m)); }
+#palco.larga #metas { right: calc(6px - var(--m)); }
+#palco.larga .cofre { right: calc(14px - var(--m)); }
+#palco.larga .barra-mapa { left: calc(12px - var(--m)); }
+#palco.larga .barra-madeira, #palco.larga #camada, #palco.larga #carregando { left: calc(-1 * var(--m)); right: calc(-1 * var(--m)); }
+#palco.larga #dica-tut { box-shadow: 0 0 0 var(--m) rgba(0, 10, 30, .18); }
+
+/* ---------- tela de entrada (carregando) no mesmo estilo do menu ---------- */
+#carregando { background: linear-gradient(rgba(0, 40, 90, .08), rgba(0, 20, 0, .3)); }
+.quadro-carga { top: 262px; width: 430px; gap: 12px; padding: 26px 28px 20px; }
+.carga-barra {
+    position: relative; width: 100%; height: 34px; border-radius: 17px; overflow: hidden;
+    background: linear-gradient(#3a2008, #5a3410); border: 3px solid #4a2a0a;
+    box-shadow: inset 0 4px 8px rgba(0, 0, 0, .55), 0 1px 0 #f0c890;
+}
+#carga-encher {
+    width: 0; height: 100%; border-radius: 14px; transition: width .15s;
+    background: repeating-linear-gradient(-45deg, #ffe02a 0 12px, #f5b400 12px 24px); background-size: 34px 34px;
+    box-shadow: inset 0 3px 0 rgba(255, 255, 255, .55), inset 0 -4px 0 rgba(170, 90, 0, .35);
+    animation: listras .6s linear infinite;
+}
+#carga-txt {
+    position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+    font: bold 15px "Trebuchet MS", sans-serif; color: #fff;
+    text-shadow: -1px -1px 0 #4a2a0a, 1px -1px 0 #4a2a0a, -1px 1px 0 #4a2a0a, 1px 1px 0 #4a2a0a, 0 2px 0 #4a2a0a;
+}
+.quadro-carga #b-jogar { width: 240px; font-size: 24px; padding: 10px 0; animation: pulsar 1.4s ease-in-out infinite; }
+#carregando.pronto .carga-barra { display: none; }
+.carga-dica {
+    width: 100%; padding: 7px 12px; border-radius: 8px; text-align: center;
+    font: 12px/1.35 "Trebuchet MS", sans-serif; color: #5a3410;
+    background: linear-gradient(#fff8e2, #f2dfae); border: 2px solid #b8884a; box-shadow: inset 0 1px 0 #fff, 0 2px 0 rgba(90, 52, 16, .35);
+}
+.carga-dica b { color: #8a3a00; }
+.carga-rodape { justify-content: center; }
+
+/* ---------- janela de inicio da fase ---------- */
+.titulo-fase { margin: -6px 0 6px; text-align: center; font: bold 17px "Trebuchet MS", sans-serif; color: #6e4220; }
+.comeco-fase {
+    display: flex; align-items: center; justify-content: center; gap: 6px; margin: 0 auto 10px; padding: 4px 12px; width: max-content;
+    border-radius: 14px; background: linear-gradient(#fff8e2, #f2dfae); border: 2px solid #b8884a; font: 12px "Trebuchet MS", sans-serif; color: #6e4220;
+}
+.comeco-fase span { margin-right: 4px; }
+.comeco-fase img { width: 24px; height: 24px; }
+.comeco-fase b { font-size: 14px; color: #5a3410; margin-right: 6px; }
+.linha-meta.premio span { font-size: 12px; }
+.linha-meta i.tempo { font-style: normal; }
+/* menu e entrada: letreiro e medalhao um pouco menores pra nao encostar no quadro */
+.medalhao { width: 92px; height: 92px; }
+.medalhao img { width: 76px; height: 76px; }
+.logo-cv { width: 512px; height: 137px; }
+#tela-inicio .logo, #carregando .logo { margin-top: -20px; }
+
+/* ---------- padrao das janelas: cartao marrom com titulo dourado, frase de introducao e botoes ---------- */
+.painel {
+    padding: 8px 10px; border-radius: 10px; color: #fff4d0;
+    background: linear-gradient(#a8743a, #8a5a2b); border: 2px solid #5a3410; box-shadow: inset 0 2px 6px rgba(0, 0, 0, .35);
+}
+.painel h4 { display: flex; align-items: center; justify-content: center; gap: 6px; margin: 0 0 6px; font: bold 14px "Trebuchet MS", sans-serif; color: #ffe46a; text-shadow: 0 1px 0 #3a1a00; }
+.painel h4 img { width: 24px; height: 24px; }
+.painel b { color: #ffe46a; }
+.intro { margin: -4px 0 10px; text-align: center; font: 13px/1.35 "Trebuchet MS", sans-serif; color: #6e4220; }
+.painel.msg { font-size: 13px; text-shadow: 0 1px 0 rgba(58, 26, 0, .6); }
+.painel.msg > img { width: 64px; height: 64px; }
+/* caminhao e aviao */
+.carga-cols .painel .itens { background: rgba(255, 244, 208, .16); border-color: #5a3410; }
+.carga-cols .painel .resumo { color: #fff; text-shadow: 0 1px 0 #3a1a00; }
+.carga-cols .painel .capbar { border-color: #3a2008; background: #6e4220; }
+/* como jogar */
+.ajuda { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; font-size: 12px; line-height: 1.4; }
+.ajuda-item h4 { justify-content: flex-start; margin-bottom: 3px; }
+.ajuda-item p { margin: 0; color: #fff4d0; text-shadow: 0 1px 0 rgba(58, 26, 0, .5); }
+/* creditos */
+.creditos { display: flex; align-items: center; gap: 12px; }
+.creditos > img { width: 72px; height: 72px; flex: none; filter: drop-shadow(0 3px 0 rgba(0, 0, 0, .25)); }
+.creditos dl { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 4px 10px; font-size: 12.5px; }
+.creditos dt { color: #ffe46a; font-weight: bold; text-shadow: 0 1px 0 #3a1a00; }
+.creditos dd { margin: 0; color: #fff4d0; }
+/* opcoes */
+.painel.opcoes label { color: #fff4d0; text-shadow: 0 1px 0 #3a1a00; }
+.painel.opcoes small { color: #ffe8c0; }
+/* culto e loja no mesmo tom dos outros cartoes */
+.culto-caixa, .item-loja, .grade-premios div, .premios-topo div { box-shadow: inset 0 2px 6px rgba(0, 0, 0, .35); }
+.opcoes-ajustes { background: rgba(255, 244, 208, .9); }
+.legenda-ajustes { margin: 6px 0 0; text-align: center; font-size: 11px; color: #ffe8c0; }

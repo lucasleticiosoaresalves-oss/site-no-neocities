@@ -6,7 +6,7 @@
     <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; object-src 'none'; base-uri 'self'">
     <title>Fazenda do Lucas</title>
     <meta name="description" content="Fazenda do Lucas: joguinho de fazenda com fases, metas e medalhas, no estilo dos jogos de fazenda antigos.">
-    <link rel="stylesheet" href="fazenda.css?v=29">
+    <link rel="stylesheet" href="fazenda.css?v=36">
 </head>
 <body>
 <div id="tela">
@@ -17,7 +17,7 @@
         <div id="tela-inicio" class="tela">
             <div class="logo-ff">
                 <div class="medalhao"><img data-i="mascote" alt=""></div>
-                <h1 class="logo"><span class="l1">Fazenda</span><span class="l2">do Lucas</span></h1>
+                <h1 class="logo" aria-label="Fazenda do Lucas"><canvas class="logo-cv"></canvas></h1>
             </div>
             <div class="quadro-menu">
                 <div class="prego p1"></div><div class="prego p2"></div><div class="prego p3"></div><div class="prego p4"></div>
@@ -67,19 +67,23 @@
         <div id="camada"></div>
 
         <div id="carregando">
-            <h1 class="logo"><span class="l1">Fazenda</span><span class="l2">do Lucas</span></h1>
-            <div class="carga">
-                <div class="barra"><div id="carga-encher"></div></div>
-                <div id="carga-txt">Carregando... 0%</div>
-                <button id="b-jogar" class="bt-azul grande" hidden>Clique para Jogar</button>
-                <div id="carga-dica"></div>
+            <div class="logo-ff">
+                <div class="medalhao"><img data-i="mascote" alt=""></div>
+                <h1 class="logo" aria-label="Fazenda do Lucas"><canvas class="logo-cv"></canvas></h1>
             </div>
+            <div class="quadro-menu quadro-carga">
+                <div class="prego p1"></div><div class="prego p2"></div><div class="prego p3"></div><div class="prego p4"></div>
+                <div class="carga-barra"><div id="carga-encher"></div><span id="carga-txt">Carregando... 0%</span></div>
+                <button id="b-jogar" class="bt-azul verde grande" hidden>Jogar!</button>
+                <div class="carga-dica"><b>Dica:</b> <span id="carga-dica"></span></div>
+            </div>
+            <div class="barra-madeira carga-rodape"><span class="versao">v1.0 &middot; Lucas Games &copy; 2009</span></div>
         </div>
     </div>
 </div>
 <script src="dados.js?v=23"></script>
 <script src="sprites.js?v=29"></script>
-<script src="modelos3d.js?v=25"></script>
-<script src="jogo.js?v=37"></script>
+<script src="modelos3d.js?v=40"></script>
+<script src="jogo.js?v=70"></script>
 </body>
 </html>
