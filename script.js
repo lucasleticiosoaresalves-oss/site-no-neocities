@@ -9655,10 +9655,10 @@ const APPS_CEL = [
     { id: 'minado', nome: 'Tekisminado', ico: 'mina', cor: '#7a8088', janela: 'minado' },
     { id: 'jujuba', nome: 'Jujuba', img: 'imagens/assistente/agua-viva.png?v=2', cor: '#6a4fd8', jujuba: true },
 ];
-const DOCK_CEL = ['contatos', 'zap', 'internet', 'paint'];
+const DOCK_CEL = ['contatos', 'zap', 'internet', 'telefone'];
 const PAGINAS_CEL = [
     ['recados', 'galeria', 'camera', 'musica', 'tv', 'diario', 'perfil', 'depoimentos', 'memo', 'calculadora', 'fazenda', 'config'],
-    ['telefone', 'sobre', 'comunidades', 'avaliacoes', 'projetos', 'redes', 'pesquisar', 'arquivos', 'minado', 'jujuba'],
+    ['paint', 'sobre', 'comunidades', 'avaliacoes', 'projetos', 'redes', 'pesquisar', 'arquivos', 'minado', 'jujuba'],
 ];
 
 // icones dos apps desenhados no estilo dos galaxy antigos (cores com brilho por cima)
