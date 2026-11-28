@@ -10280,7 +10280,11 @@ function montarTelefoneCel() {
                 <span id="estado-ligacao-cel">Chamando...</span>
             </div>
             <div class="foto-ligacao-cel"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="38" r="20" fill="#7a8a99"/><path d="M14 100c0-24 16-36 36-36s36 12 36 36z" fill="#7a8a99"/></svg></div>
-            <p class="musica-ligacao-cel">♪ música de espera: Smile.dk - Butterfly</p>
+            <div class="botoes-ligacao-cel">
+                <button type="button" data-tel-alterna><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><rect x="5" y="4" width="14" height="16" rx="1" fill="none" stroke="currentColor" stroke-width="1.6"/>${[8, 12, 16].map(y => [9, 12, 15].map(x => `<circle cx="${x}" cy="${y}" r="1.1" fill="currentColor"/>`).join('')).join('')}</svg><span>Teclado</span></button>
+                <button type="button" data-tel-alterna><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3z" fill="currentColor"/><path d="M6 11a6 6 0 0 0 12 0M12 17v4M8 21h8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M4 4l16 16" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><span>Mudo</span></button>
+                <button type="button" data-tel-alterna><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 8a5 5 0 0 1 0 8M18.5 5.5a8.5 8.5 0 0 1 0 13" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><span>Viva-voz</span></button>
+            </div>
             <button type="button" class="desligar-telefone-cel" data-tel="desligar" aria-label="Desligar"><svg viewBox="0 0 24 24" width="34" height="34"><path d="M12 9c-1.6 0-3.1.3-4.6.7v3.1c0 .4-.2.7-.6.9-1 .5-1.9 1.1-2.7 1.8-.2.2-.4.3-.7.3-.3 0-.5-.1-.7-.3L.3 13.1c-.2-.2-.3-.4-.3-.7s.1-.5.3-.7C3.3 8.8 7.4 7 12 7s8.7 1.8 11.7 4.7c.2.2.3.4.3.7s-.1.5-.3.7l-2.4 2.4c-.2.2-.4.3-.7.3-.3 0-.5-.1-.7-.3-.8-.7-1.7-1.3-2.7-1.8-.3-.2-.6-.5-.6-.9V9.7C15.1 9.3 13.6 9 12 9z" fill="#fff"/></svg></button>
             <div class="toque-ligacao-cel" id="toque-ligacao-cel"></div>
         </div>`;
@@ -10326,7 +10330,7 @@ function ligarTelefoneCel() {
     tel.timer = setInterval(() => {
         tel.segundos++;
         const pontos = '.'.repeat(tel.segundos % 3 + 1);
-        $('#estado-ligacao-cel').textContent = tel.segundos < 40 ? `Chamando${pontos}` : `Ninguém atende${pontos} mas a música continua`;
+        $('#estado-ligacao-cel').textContent = `Chamando${pontos}`;
     }, 1000);
 }
 
@@ -10354,6 +10358,8 @@ document.addEventListener('click', e => {
     if (acao === 'apagar') { tel.numero = tel.numero.slice(0, -1); mostrarNumeroTel(); }
     if (acao === 'ligar') ligarTelefoneCel();
     if (acao === 'contatos') abrirAppCel('contatos');
+    // mudo, teclado e viva-voz so acendem (igual a tela de chamada do android)
+    e.target.closest('[data-tel-alterna]')?.classList.toggle('ligado');
     if (acao === 'desligar') desligarLigacaoCel();
 });
 // segurar o apagar limpa tudo

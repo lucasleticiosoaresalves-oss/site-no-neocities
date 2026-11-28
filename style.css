@@ -3659,9 +3659,11 @@ body.cel-app-janela #minado .placar-minado { max-width: 360px; margin: 0 auto 6p
 .topo-ligacao-cel span { color: #33b5e5; font-size: 14px; text-transform: uppercase; letter-spacing: 1px; text-align: center; }
 .foto-ligacao-cel { width: 62%; max-width: 230px; aspect-ratio: 1; margin: 28px 0 14px; overflow: hidden; background: #3a4652; border: 3px solid #556; }
 .foto-ligacao-cel svg { width: 100%; height: 100%; display: block; }
-.musica-ligacao-cel { margin: 0 12px; color: #9ab; font-size: 13px; text-align: center; animation: pisca-espera 1.4s ease-in-out infinite; }
-@keyframes pisca-espera { 50% { opacity: .45; } }
-.desligar-telefone-cel { margin: auto 0 18px; width: 80%; background: linear-gradient(#ef5350, #b71c1c); }
+.botoes-ligacao-cel { display: grid; grid-template-columns: repeat(3, 1fr); width: 100%; margin-top: auto; border-top: 1px solid #2a2a2a; background: #111; }
+.botoes-ligacao-cel button { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 12px 4px; background: none; border: none; border-right: 1px solid #2a2a2a; color: #ccc; font-size: 12px; }
+.botoes-ligacao-cel button:last-child { border-right: none; }
+.botoes-ligacao-cel button.ligado { color: #33b5e5; background: #0d2633; }
+.desligar-telefone-cel { flex: none; margin: 12px 0 14px; width: 80%; background: linear-gradient(#ef5350, #b71c1c); }
 .desligar-telefone-cel:active { background: #b71c1c; }
 /* o video da musica fica escondido (so o som) */
 .toque-ligacao-cel { position: absolute; left: -9999px; width: 240px; height: 135px; overflow: hidden; }
