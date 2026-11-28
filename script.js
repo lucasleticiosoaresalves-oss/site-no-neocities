@@ -9629,6 +9629,7 @@ function iniciarAssistente(chamada = false) {
 // cada app: abre uma pagina do site (rota) ou um programa (janela)
 const APPS_CEL = [
     { id: 'internet', nome: 'Internet', ico: 'world', cor: '#2a7fd4', rota: 'inicio', completo: true },
+    { id: 'telefone', nome: 'Telefone', ico: 'telephone', cor: '#2b8f22', telefone: true },
     { id: 'zap', nome: 'Zap', ico: 'msn_messenger', cor: '#3aa547', janela: 'msn' },
     { id: 'contatos', nome: 'Contatos', ico: 'group', cor: '#e8892c', rota: 'amigos' },
     { id: 'paint', nome: 'S Paint', ico: 'palette', cor: '#b98a4e', janela: 'paint' },
@@ -9657,7 +9658,7 @@ const APPS_CEL = [
 const DOCK_CEL = ['contatos', 'zap', 'internet', 'paint'];
 const PAGINAS_CEL = [
     ['recados', 'galeria', 'camera', 'musica', 'tv', 'diario', 'perfil', 'depoimentos', 'memo', 'calculadora', 'fazenda', 'config'],
-    ['sobre', 'comunidades', 'avaliacoes', 'projetos', 'redes', 'pesquisar', 'arquivos', 'minado', 'jujuba'],
+    ['telefone', 'sobre', 'comunidades', 'avaliacoes', 'projetos', 'redes', 'pesquisar', 'arquivos', 'minado', 'jujuba'],
 ];
 
 // icones dos apps desenhados no estilo dos galaxy antigos (cores com brilho por cima)
@@ -9714,6 +9715,8 @@ const ICONES_CEL = {
         <circle cx="30" cy="30" r="25" fill="none" stroke="#0b4386" stroke-width="1.5"/>`,
     zap: () => ladrilhoCel('verde', `<path d="M14 15h32a6 6 0 0 1 6 6v14a6 6 0 0 1-6 6H28l-9 8v-8h-5a6 6 0 0 1-6-6V21a6 6 0 0 1 6-6z" fill="#fff"/>
         <circle cx="21" cy="28" r="3.2" fill="#3a9a2a"/><circle cx="30" cy="28" r="3.2" fill="#3a9a2a"/><circle cx="39" cy="28" r="3.2" fill="#3a9a2a"/>`),
+    telefone: () => ladrilhoCel('verde', `<path d="M21 13c2-1 4 0 5 2l3 6c1 2 0 4-1.5 5l-2.5 2c1.5 4 5 7.5 9 9l2-2.5c1-1.5 3-2.5 5-1.5l6 3c2 1 3 3 2 5l-1.5 3.5c-1 2-3.5 3-6 2.5C26 44 16 34 13.5 21.5 13 19 14 16.5 16 15.5z" fill="#fff"/>
+        <path d="M33 13a14 14 0 0 1 14 14M33 19a8 8 0 0 1 8 8" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" opacity=".85"/>`),
     contatos: () => ladrilhoCel('laranja', `<circle cx="30" cy="23" r="8.5" fill="#fff"/><path d="M14 47q0-14 16-14t16 14z" fill="#fff"/>
         <path d="M49 14v8M49 26v8M49 38v8" stroke="#fff" stroke-opacity=".7" stroke-width="3" stroke-linecap="round"/>`),
     paint: () => ladrilhoCel('papel', `<path d="M30 12c-11 0-20 8-20 18 0 9 8 17 18 17 3 0 4-2 3-4-1-3 1-6 4-6h5c6 0 10-4 10-10 0-9-9-15-20-15z" fill="url(#gc-marrom)"/>
@@ -9927,6 +9930,7 @@ function montarCelular() {
             <button class="mais-app-cel" type="button" data-cel="menu" aria-label="Mais opções"><i></i><i></i><i></i></button>
         </div>
         <div class="config-cel" id="config-cel" hidden></div>
+        <div class="telefone-cel" id="telefone-cel" hidden></div>
         <div class="camera-cel" id="camera-cel" hidden></div>
         <div class="energia-cel" id="energia-cel" hidden></div>
         <div class="cortina-cel" id="cortina-cel" hidden></div>
@@ -10148,7 +10152,7 @@ function sairModoCelular() {
     guardar.salvar('modo', 'pc');
     $('#celular').hidden = true;
     document.body.classList.remove('cel-tablet');
-    document.body.classList.remove('modo-celular', 'cel-bloqueado', 'cel-inicio', 'cel-app', 'cel-app-site', 'cel-app-completo', 'cel-app-janela', 'cel-app-config', 'cel-app-camera', 'cel-gaveta', 'cel-desligado');
+    document.body.classList.remove('modo-celular', 'cel-bloqueado', 'cel-inicio', 'cel-app', 'cel-app-site', 'cel-app-completo', 'cel-app-janela', 'cel-app-config', 'cel-app-camera', 'cel-app-telefone', 'cel-gaveta', 'cel-desligado');
     const nav = $('#navegador');
     nav.hidden = false;
     nav.classList.remove('minimizada');
@@ -10160,7 +10164,7 @@ function sairModoCelular() {
 
 function bloquearCel() {
     fecharAppAtualCel();
-    document.body.classList.remove('cel-inicio', 'cel-app', 'cel-app-site', 'cel-app-completo', 'cel-app-janela', 'cel-app-config', 'cel-app-camera', 'cel-gaveta', 'cel-nativo');
+    document.body.classList.remove('cel-inicio', 'cel-app', 'cel-app-site', 'cel-app-completo', 'cel-app-janela', 'cel-app-config', 'cel-app-camera', 'cel-app-telefone', 'cel-gaveta', 'cel-nativo');
     document.body.classList.add('cel-bloqueado');
     $('#camera-cel').hidden = true;
     const bloqueio = $('#bloqueio-cel');
@@ -10169,6 +10173,7 @@ function bloquearCel() {
     $('#inicio-cel').hidden = true;
     $('#gaveta-cel').hidden = true;
     $('#config-cel').hidden = true;
+    $('#telefone-cel').hidden = true;
     atualizarCel();
 }
 
@@ -10200,6 +10205,7 @@ function fecharAppAtualCel() {
     const app = cel.app;
     cel.app = null;
     if (app?.camera) desligarCameraCel();
+    if (app?.telefone) desligarLigacaoCel();
     // a tv para de tocar quando sai do app
     if (app?.rota === 'tv') desligarTV();
     if (!app?.janela) return;
@@ -10234,16 +10240,129 @@ function trocarLayoutCel(tablet) {
 function mostrarInicioCel() {
     if (!cel.ativo) return;
     fecharAppAtualCel();
-    document.body.classList.remove('cel-app', 'cel-app-site', 'cel-app-completo', 'cel-app-janela', 'cel-app-config', 'cel-app-camera', 'cel-gaveta', 'cel-nativo');
+    document.body.classList.remove('cel-app', 'cel-app-site', 'cel-app-completo', 'cel-app-janela', 'cel-app-config', 'cel-app-camera', 'cel-app-telefone', 'cel-gaveta', 'cel-nativo');
     document.body.classList.add('cel-inicio');
     $('#camera-cel').hidden = true;
     $('#inicio-cel').hidden = false;
     $('#gaveta-cel').hidden = true;
     $('#config-cel').hidden = true;
+    $('#telefone-cel').hidden = true;
     $('#cortina-cel').hidden = true;
     $('#opcoes-cel').hidden = true;
     window.scrollTo(0, 0);
 }
+
+// --- app telefone: discador do android antigo; ligar pra qualquer numero toca butterfly (smile.dk) de espera ---
+// smile.dk - butterfly (versao de 2:56, a mesma do cd): so o pedacinho do refrao em loop, igual celular de brinquedo
+const MUSICA_ESPERA = { video: 'vjzch7b5Z4s', inicio: 37.6, fim: 48.6 };
+const TECLAS_TELEFONE = [['1', ''], ['2', 'ABC'], ['3', 'DEF'], ['4', 'GHI'], ['5', 'JKL'], ['6', 'MNO'], ['7', 'PQRS'], ['8', 'TUV'], ['9', 'WXYZ'], ['*', ''], ['0', '+'], ['#', '']];
+const tel = { numero: '', ligando: false, timer: null, segundos: 0 };
+
+function montarTelefoneCel() {
+    tel.ligando = false;
+    $('#telefone-cel').innerHTML = `
+        <div class="discador-cel">
+            <div class="visor-telefone-cel">
+                <span id="numero-telefone-cel"></span>
+                <button type="button" class="apagar-telefone-cel" data-tel="apagar" aria-label="Apagar"><svg viewBox="0 0 24 24" width="26" height="26"><path d="M8 5h12v14H8l-6-7z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="m11 9 6 6m0-6-6 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+            </div>
+            <div class="teclado-telefone-cel">
+                ${TECLAS_TELEFONE.map(([n, l]) => `<button type="button" data-tecla-tel="${n}"><b>${n}</b><small>${l}</small></button>`).join('')}
+            </div>
+            <div class="acoes-telefone-cel">
+                <button type="button" class="contatos-telefone-cel" data-tel="contatos"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><circle cx="12" cy="8" r="4" fill="currentColor"/><path d="M4 21c0-5 3.6-7.5 8-7.5s8 2.5 8 7.5z" fill="currentColor"/></svg><span>Contatos</span></button>
+                <button type="button" class="ligar-telefone-cel" data-tel="ligar" aria-label="Ligar"><svg viewBox="0 0 24 24" width="30" height="30"><path d="M6.6 10.8a15 15 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1z" fill="#fff"/></svg></button>
+            </div>
+        </div>
+        <div class="ligacao-cel" hidden>
+            <div class="topo-ligacao-cel">
+                <b id="nome-ligacao-cel"></b>
+                <span id="estado-ligacao-cel">Chamando...</span>
+            </div>
+            <div class="foto-ligacao-cel"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="38" r="20" fill="#7a8a99"/><path d="M14 100c0-24 16-36 36-36s36 12 36 36z" fill="#7a8a99"/></svg></div>
+            <p class="musica-ligacao-cel">♪ música de espera: Smile.dk - Butterfly</p>
+            <button type="button" class="desligar-telefone-cel" data-tel="desligar" aria-label="Desligar"><svg viewBox="0 0 24 24" width="34" height="34"><path d="M12 9c-1.6 0-3.1.3-4.6.7v3.1c0 .4-.2.7-.6.9-1 .5-1.9 1.1-2.7 1.8-.2.2-.4.3-.7.3-.3 0-.5-.1-.7-.3L.3 13.1c-.2-.2-.3-.4-.3-.7s.1-.5.3-.7C3.3 8.8 7.4 7 12 7s8.7 1.8 11.7 4.7c.2.2.3.4.3.7s-.1.5-.3.7l-2.4 2.4c-.2.2-.4.3-.7.3-.3 0-.5-.1-.7-.3-.8-.7-1.7-1.3-2.7-1.8-.3-.2-.6-.5-.6-.9V9.7C15.1 9.3 13.6 9 12 9z" fill="#fff"/></svg></button>
+            <div class="toque-ligacao-cel" id="toque-ligacao-cel"></div>
+        </div>`;
+    mostrarNumeroTel();
+}
+
+function mostrarNumeroTel() {
+    const n = $('#numero-telefone-cel');
+    if (n) n.textContent = tel.numero;
+}
+
+function ligarTelefoneCel() {
+    const numero = tel.numero || '(11) 98765-4321';
+    $('#telefone-cel .discador-cel').hidden = true;
+    $('#telefone-cel .ligacao-cel').hidden = false;
+    $('#nome-ligacao-cel').textContent = tel.numero ? numero : 'Lucas';
+    $('#estado-ligacao-cel').textContent = 'Chamando...';
+    tel.ligando = true;
+    tel.segundos = 0;
+    // a musica toca escondida, em loop, enquanto chama
+    const frame = document.createElement('iframe');
+    frame.title = 'Música de espera';
+    frame.allow = 'autoplay; encrypted-media';
+    const { video, inicio, fim } = MUSICA_ESPERA;
+    frame.src = `https://www.youtube-nocookie.com/embed/${video}?autoplay=1&start=${Math.floor(inicio)}&controls=0&playsinline=1&rel=0&modestbranding=1&enablejsapi=1`;
+    $('#toque-ligacao-cel').replaceChildren(frame);
+    // o player conta em que segundo esta; quando passa do fim do refrao, volta pro "ay ay ay, i'm your little butterfly"
+    const mandar = (func, args = []) => frame.contentWindow?.postMessage(JSON.stringify({ event: 'command', func, args }), '*');
+    frame.addEventListener('load', () => {
+        frame.contentWindow?.postMessage(JSON.stringify({ event: 'listening', id: 'musica-espera' }), '*');
+        setTimeout(() => mandar('seekTo', [inicio, true]), 500);
+    });
+    removeEventListener('message', tel.ouvir);
+    tel.ouvir = e => {
+        if (e.source !== frame.contentWindow) return;
+        let dados;
+        try { dados = JSON.parse(e.data); } catch { return; }
+        const agora = dados?.info?.currentTime;
+        if (typeof agora === 'number' && (agora >= fim || agora < inicio - 1)) mandar('seekTo', [inicio, true]);
+    };
+    addEventListener('message', tel.ouvir);
+    clearInterval(tel.timer);
+    tel.timer = setInterval(() => {
+        tel.segundos++;
+        const pontos = '.'.repeat(tel.segundos % 3 + 1);
+        $('#estado-ligacao-cel').textContent = tel.segundos < 40 ? `Chamando${pontos}` : `Ninguém atende${pontos} mas a música continua`;
+    }, 1000);
+}
+
+function desligarLigacaoCel() {
+    clearInterval(tel.timer);
+    removeEventListener('message', tel.ouvir);
+    tel.ligando = false;
+    $('#toque-ligacao-cel')?.replaceChildren();
+    const discador = $('#telefone-cel .discador-cel');
+    if (discador) {
+        discador.hidden = false;
+        $('#telefone-cel .ligacao-cel').hidden = true;
+    }
+}
+
+document.addEventListener('click', e => {
+    if (!e.target.closest?.('#telefone-cel')) return;
+    const tecla = e.target.closest('[data-tecla-tel]');
+    if (tecla) {
+        if (tel.numero.length < 15) tel.numero += tecla.dataset.teclaTel;
+        tocarSom('clique');
+        return mostrarNumeroTel();
+    }
+    const acao = e.target.closest('[data-tel]')?.dataset.tel;
+    if (acao === 'apagar') { tel.numero = tel.numero.slice(0, -1); mostrarNumeroTel(); }
+    if (acao === 'ligar') ligarTelefoneCel();
+    if (acao === 'contatos') abrirAppCel('contatos');
+    if (acao === 'desligar') desligarLigacaoCel();
+});
+// segurar o apagar limpa tudo
+document.addEventListener('contextmenu', e => {
+    if (!e.target.closest?.('.apagar-telefone-cel')) return;
+    e.preventDefault();
+    tel.numero = '';
+    mostrarNumeroTel();
+});
 
 function abrirAppCel(id) {
     const app = appCel(id);
@@ -10259,13 +10378,14 @@ function abrirAppCel(id) {
     // guarda os ultimos apps abertos (pro botao de recentes do tablet)
     cel.recentes = [app.id, ...(cel.recentes || []).filter(id => id !== app.id)].slice(0, 8);
     const corpo = document.body;
-    corpo.classList.remove('cel-inicio', 'cel-gaveta', 'cel-app-site', 'cel-app-completo', 'cel-app-janela', 'cel-app-config', 'cel-app-camera');
+    corpo.classList.remove('cel-inicio', 'cel-gaveta', 'cel-app-site', 'cel-app-completo', 'cel-app-janela', 'cel-app-config', 'cel-app-camera', 'cel-app-telefone');
     $('#camera-cel').hidden = true;
     corpo.classList.add('cel-app');
     $('#inicio-cel').hidden = true;
     $('#gaveta-cel').hidden = true;
     $('#cortina-cel').hidden = true;
     $('#config-cel').hidden = true;
+    $('#telefone-cel').hidden = true;
     $('#ico-app-cel').outerHTML = `<span id="ico-app-cel">${desenhoAppCel(app)}</span>`;
     $('#nome-app-cel').textContent = app.nome;
     $('#barra-app-cel').style.setProperty('--cor-app', app.cor);
@@ -10278,6 +10398,12 @@ function abrirAppCel(id) {
     if (app.camera) {
         corpo.classList.add('cel-app-camera');
         abrirCameraCel();
+        return;
+    }
+    if (app.telefone) {
+        corpo.classList.add('cel-app-telefone');
+        montarTelefoneCel();
+        $('#telefone-cel').hidden = false;
         return;
     }
     if (app.config) {
