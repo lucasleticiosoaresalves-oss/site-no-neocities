@@ -16,10 +16,9 @@ const DADOS = {
         chave: 'sb_publishable_iEmRii3N2Pyzq4WAbXE9Kw_xDgb11bz', // essa pode ficar publica
     },
 
-    // last.fm (mostra o que to ouvindo no spotify)
-    lastfm: {
-        usuario: 'quartodolucas',
-        chave: 'a0b73b3e71e4ed317924c49136a8ee1a',
+    // listenbrainz (gratis; o spotify fica ligado nele e ele mostra o que to ouvindo)
+    listenbrainz: {
+        usuario: 'cesarr',
     },
 
     // meu github (da pra mudar no admin)
@@ -534,15 +533,17 @@ const amigos = lista('amigos', [], 'amigos', true);
 // ranking do quizuu (quem e mais parecido com o lucas)
 const parecidos = lista('parecidos', [], 'parecidos', true);
 const zap = lista('zap', [], 'zap', true);
+// arvore de natal (cada recado vira um enfeite)
+const natal = lista('natal', [], 'natal', true);
 
 // amigos novos ou carregados: os comentarios assinados trocam de nome
 function reaplicarAmigos() {
-    [recados, depoimentos, zap, parecidos].forEach(l => l.reaplicar());
+    [recados, depoimentos, zap, parecidos, natal].forEach(l => l.reaplicar());
     montarRanking();
     caixaArcade();
 }
 
-const LISTAS = { recados, depoimentos, diario, registros, desenhos, noticias, projetos, avaliacoes, amigos, zap };
+const LISTAS = { recados, depoimentos, diario, registros, desenhos, noticias, projetos, avaliacoes, amigos, zap, natal };
 
 // o que to editando no admin
 let edicao = null;
@@ -1007,6 +1008,311 @@ function paginaAlbum(id) {
             </div>
         </div>`;
 }
+
+// --- arvore de natal: cada visitante pendura um enfeite com um recado (tipo decor my tree, so que com a cara do quarto) ---
+
+// enfeites em pixel (redesenhados no estilo das bolinhas de natal do AntumDeluge e dos itens de natal do General Devs, opengameart.org)
+// K e o contorno; cada bola tem cor, sombra e estampa
+const bolaNatal = (nome, c, s, estampa = '', e = '#ffffff') => {
+    const meio = { '': 'KCCCCCCCCccK', listra: 'KEEEEEEEEEcK', bolinha: 'KCECCECCECcK', estrela: 'KCCCEEECCccK' }[estampa];
+    const meio2 = { '': 'KCCCCCCCCccK', listra: 'KCCCCCCCCccK', bolinha: 'KCCCCCCCCccK', estrela: 'KCCCCECCCccK' }[estampa];
+    const meio3 = { '': 'KCCCCCCCCccK', listra: 'KEEEEEEEEEcK', bolinha: 'KCCECCECCEcK', estrela: 'KCCCCECCCccK' }[estampa];
+    return { nome, cores: { K: '#1b1430', Y: '#ffd23f', y: '#b8860b', C: c, c: s, W: '#ffffff', E: e }, linhas: [
+        '....yYYy....', '....yYYy....', '...KKKKKK...', '..KCCCCCCK..', '.KCWWCCCCcK.', '.KCWCCCCCcK.', meio2, meio, meio3,
+        '.KCCCCCCccK.', '.KcCCCCcccK.', '..KccccccK..', '...KKKKKK...'] };
+};
+const ENFEITES_NATAL = {
+    'bola-roxa': bolaNatal('Bola roxa', '#8a4fff', '#4e22b8'),
+    'bola-vermelha': bolaNatal('Bola vermelha', '#ff3d3d', '#a81616'),
+    'bola-amarela': bolaNatal('Bola amarela', '#ffd800', '#c79a00'),
+    'bola-verde': bolaNatal('Bola verde', '#5ee03a', '#2f8f1a'),
+    'bola-azul': bolaNatal('Bola azul', '#3d6bff', '#1d3aa8'),
+    'bola-listrada': bolaNatal('Bola listrada', '#ff3d3d', '#a81616', 'listra'),
+    'bola-bolinha': bolaNatal('Bola de bolinhas', '#3d6bff', '#1d3aa8', 'bolinha', '#ffd800'),
+    'bola-estrela': bolaNatal('Bola de estrela', '#8a4fff', '#4e22b8', 'estrela', '#ffe066'),
+    bala: { nome: 'Bala', cores: { K: '#1b1430', R: '#c060d0', W: '#ffffff' }, linhas: [
+        'K.K.KKKKK.K.K', 'KRKKRWRWRKKRK', 'KRRKWRWRWKRRK', 'KRKKRWRWRKKRK', 'K.K.KKKKK.K.K'] },
+    laco: { nome: 'Laço', cores: { K: '#1b1430', R: '#e8202a', W: '#ff9a9a' }, linhas: [
+        '.KKK.....KKK.', 'KRRRK...KRRRK', 'KRWRRK.KRRWRK', 'KRRRRRKRRRRRK', 'KRRRRKKKRRRRK', '.KRRKRRRKRRK.', '..KKKRRRKKK..',
+        '....KRKRK....', '...KRK.KRK...', '...KRK.KRK...', '....K...K....'] },
+    sino: { nome: 'Sino', cores: { K: '#1b1430', Y: '#ffd23f', y: '#c99400', W: '#fff7cc' }, linhas: [
+        '.....KK.....', '....KYYK....', '....KYYK....', '...KYWYYK...', '..KYWYYYyK..', '..KYWYYYyK..', '..KYYYYYyK..',
+        '.KYYYYYYyyK.', 'KYYYYYYYYyyK', 'KKKKKKKKKKKK', '.....KyK....'] },
+    azevinho: { nome: 'Azevinho', cores: { K: '#1b1430', G: '#2e9b3e', g: '#1e6b2a', R: '#e8202a', W: '#ffb3b3' }, linhas: [
+        '..KK.....KK..', '.KGGK...KGGK.', 'KGgGGK.KGGgGK', 'KGGgGGKGGgGGK', '.KGGgRRRgGGK.', '..KGKRWRRKGK.', '...KKRRRRKK..', '.....KKKK....'] },
+    estrela: { nome: 'Estrela', cores: { K: '#1b1430', Y: '#ffd23f', y: '#d49b00', W: '#ffffff' }, linhas: [
+        '......K......', '.....KYK.....', '.....KYK.....', '....KYWYK....', 'KKKKKYWYKKKKK', 'KYYYYYYYYYYyK', '.KYYYYYYYYyK.',
+        '..KYYYYYYyK..', '...KYYYYyK...', '..KYYyKyYYK..', '..KYyK.KyYK..', '.KYyK...KyYK.', '.KKK.....KKK.'] },
+    gorro: { nome: 'Gorro', cores: { K: '#1b1430', R: '#e8202a', W: '#ffffff', w: '#d9e2ea' }, linhas: [
+        '........KKK.', '.......KWWWK', '....KKKKWWWK', '...KRRRRKKK.', '..KRWRRRRK..', '..KRWRRRRK..', '.KRRRRRRRRK.',
+        'KWWWWWWWWWwK', 'KWWWWWWWWwwK', '.KKKKKKKKKK.'] },
+    bengala: { nome: 'Bengala doce', cores: { K: '#1b1430', R: '#e8202a', W: '#ffffff' }, linhas: [
+        '..KKKKK..', '.KRWRWRK.', 'KWK...KWK', 'KRK...KRK', '.K....KWK', '......KRK', '......KWK', '......KRK', '......KWK', '......KRK', '.......K.'] },
+    guirlanda: { nome: 'Guirlanda', cores: { K: '#1b1430', G: '#2e9b3e', g: '#1e6b2a', R: '#e8202a', W: '#ffb3b3' }, linhas: [
+        '....KKKKK....', '..KKGGgGGKK..', '.KGgGRGGgGGK.', '.KGGKKKKKGgK.', 'KGgK.....KGGK', 'KGRK.....KGRK', 'KGGK.....KgGK',
+        '.KgGKKKKKGGK.', '.KGGgGRGGgGK.', '..KKGRWRGKK..', '....KRKRK....', '...KRK.KRK...', '....K...K....'] },
+    meia: { nome: 'Meia', cores: { K: '#1b1430', R: '#e8202a', W: '#ffffff', G: '#2e9b3e', g: '#1e6b2a' }, linhas: [
+        '.KKKKKK...', '.KRRRRK...', '.KRWRRK...', '.KKKKKK...', '.KGGGgK...', '.KGWGgK...', '.KGGGgK...', '.KGGGgKKK.',
+        '.KGGGGGGgK', '.KGGGGGGgK', '..KGGGGgK.', '...KKKKK..'] },
+    gato: { nome: 'Gatinho', cores: { K: '#222222', W: '#ffffff', P: '#ff8fb1', R: '#e53935', Y: '#ffd23f' }, linhas: [
+        '.K.....K.', '.KK...KK.', '.KKKKKKK.', 'KKWKKKWKK', 'KKKKPKKKK', '.KKKKKKK.', '..RRYRR..', '.KKKKKKK.', 'KKKKKKKKK', 'KK.KKK.KK'] },
+};
+// presentes pro pe da arvore (decoracao fixa): caixa, tampa, fita e laco
+const presenteNatal = (caixa, sombra, fita, fitaSombra) => ({ cores: { K: '#1b1430', C: caixa, c: sombra, Y: fita, y: fitaSombra }, linhas: [
+    '..KK....KK..', '.KYYK..KYYK.', '..KYYKKYYK..', 'KKKKKYYKKKKK', 'KCCCCYYCCCcK', 'KYYYYYYYYYyK', 'KKKKKYYKKKKK',
+    '.KCCCYYCCcK.', '.KCCCYYCCcK.', '.KCCCYYCCcK.', '.KcccYycccK.', '.KKKKKKKKKK.'] });
+const PRESENTES_NATAL = [presenteNatal('#e8202a', '#a31515', '#ffd23f', '#c99400'), presenteNatal('#3d6bff', '#1d3aa8', '#ffffff', '#c9d6e3'), presenteNatal('#2e9b3e', '#1e6b2a', '#ff5a5a', '#b81d1d'), presenteNatal('#8a4fff', '#4e22b8', '#ffd23f', '#c99400'), presenteNatal('#ffd23f', '#c99400', '#e8202a', '#a31515')];
+// presentes espalhados em volta do vaso: [cor, posicao em % da arvore, altura, se fica na frente]
+const PRESENTES_PE = [[3, 16, 36, false], [0, 24, 50, false], [1, 32, 26, true], [1, 63, 40, false], [2, 72, 54, false], [4, 81, 34, true], [3, 58, 28, true]];
+
+// o dino de oculos do jogo "sem internet", com gorro de papai noel por cima da cabeca
+const GORRO_DINO = ['................', '.WW.............', 'WWWW............', '.WWRRR..........', '...RRRRRR.......',
+    '....RRRRRRRR....', '....RRRRRRRRRR..', '...RRRRRRRRRRRR.', '..WWWWWWWWWWWWWW', '..WWWWWWWWWWWWWW'];
+function dinoNatalSVG(largura) {
+    const cores = { ...CORES_JOGO, R: '#e53935', W: '#ffffff' };
+    const pontos = [...SPRITES.correndo[0]];
+    GORRO_DINO.forEach((linha, y) => [...linha].forEach((ch, x) => { if (ch !== '.') pontos.push([22 + x, y - 8, 1, ch]); }));
+    let rects = '';
+    pontos.forEach(([x, y, , ch]) => { rects += `<rect x="${x}" y="${y + 8}" width="1.02" height="1.02" fill="${cores[ch]}"/>`; });
+    const w = 44, h = 56;
+    return `<svg class="pixel dino-pixel" width="${largura}" height="${Math.round(largura * h / w)}" viewBox="0 0 ${w} ${h}" shape-rendering="crispEdges" aria-hidden="true">${rects}</svg>`;
+}
+
+function enfeiteSVG(nome, px) {
+    const e = typeof nome === 'object' ? nome : (ENFEITES_NATAL[nome] || ENFEITES_NATAL['bola-vermelha']);
+    if (e.dino) return dinoNatalSVG(px * 16);
+    let rects = '';
+    e.linhas.forEach((linha, y) => [...linha].forEach((ch, x) => {
+        if (e.cores[ch]) rects += `<rect x="${x}" y="${y}" width="1.02" height="1.02" fill="${e.cores[ch]}"/>`;
+    }));
+    const w = e.linhas[0].length, h = e.linhas.length;
+    return `<svg class="pixel" width="${w * px}" height="${h * px}" viewBox="0 0 ${w} ${h}" shape-rendering="crispEdges" aria-hidden="true">${rects}</svg>`;
+}
+
+// andares da arvore em pixel (84x100): topo, base, meia largura em cima e embaixo — os mesmos do desenho
+const ANDARES_ARVORE = [[1, 17, 1, 10], [9, 29, 4, 17], [19, 42, 8, 24], [30, 56, 12, 31], [42, 70, 16, 38]];
+const meiaLarguraArvore = ([topo, base, m1, m2], y) => m1 + (m2 - m1) * Math.max(0, (y - topo) / (base - topo - 1)) ** 0.9;
+
+// pisca-pisca pendurado na pontinha de baixo de cada andar: o fio vai de ponta em ponta dos galhos
+// e cai em barriguinhas; cada enfeite fica pendurado no ponto mais baixo de uma barriguinha
+const larguraArvoreEm = y => Math.max(0, ...ANDARES_ARVORE.filter(([topo, base]) => y >= topo && y <= base).map(a => meiaLarguraArvore(a, Math.min(y, a[1] - 1))));
+// numero "aleatorio" que sai sempre igual (a arvore fica igual pra todo mundo e em toda visita)
+const sorteadorArvore = semente => () => (semente = (semente * 1103515245 + 12345) % 2147483648) / 2147483648;
+
+// pisca-pisca em zigue-zague: um fio so que desce de um lado pro outro da arvore, do topo ate embaixo,
+// com uma curvinha pra baixo em cada ida (e passa um pouco do verde nas pontas)
+const GUIRLANDAS = (() => {
+    const alturas = [9, 18, 28, 39, 51, 62, 69];
+    const pontos = alturas.map((y, i) => [42 + (i % 2 ? 1 : -1) * (larguraArvoreEm(y) + 0.4), y]);
+    return [pontos.slice(0, -1).map((p0, i) => {
+        const p1 = pontos[i + 1];
+        return { p0, p1, ctrl: [(p0[0] + p1[0]) / 2, (p0[1] + p1[1]) / 2 + 2.5] };
+    })];
+})();
+
+// lugares dos enfeites (em % da imagem): espalhados por toda a parte verde, chegando um pouco no contorno escuro.
+// grade intercalada com um tremidinho em cada ponto; a ordem e embaralhada, entao cada enfeite novo cai num canto diferente
+const LUGARES_NATAL = (() => {
+    const r = sorteadorArvore(20261225);
+    const lugares = [];
+    const dx = 5.1, dy = 4.9;
+    for (let linha = 0, y = 4.5; y <= 68.5; y += dy, linha++) {
+        for (let x = 2 + (linha % 2 ? dx / 2 : 0); x <= 82; x += dx) {
+            const jx = x + (r() - 0.5) * 1.6, jy = y + (r() - 0.5) * 1.4;
+            // o enfeite pendura pra baixo: confere a largura onde ele fica, nao so no ganchinho
+            const largura = Math.min(larguraArvoreEm(jy + 1), larguraArvoreEm(Math.min(jy + 3, 69)));
+            if (Math.abs(jx - 42) <= largura + 1.6) lugares.push([jx / 84 * 100, jy]);
+        }
+    }
+    for (let i = lugares.length - 1; i > 0; i--) {
+        const j = Math.floor(r() * (i + 1));
+        [lugares[i], lugares[j]] = [lugares[j], lugares[i]];
+    }
+    return lugares;
+})();
+
+// pisca-pisca (sempre aceso, mesmo com a arvore vazia) e a estrela la em cima
+function luzesArvoreSVG() {
+    const cores = ['#ff3b3b', '#ffd23f', '#3d8bff', '#45d14a'];
+    let fios = '', lampadas = '', n = 0;
+    const ponto = (b, t) => [(1 - t) ** 2 * b.p0[0] + 2 * (1 - t) * t * b.ctrl[0] + t * t * b.p1[0], (1 - t) ** 2 * b.p0[1] + 2 * (1 - t) * t * b.ctrl[1] + t * t * b.p1[1]];
+    GUIRLANDAS.forEach(barrigas => barrigas.forEach(b => {
+        fios += `<path d="M${b.p0[0].toFixed(2)} ${b.p0[1].toFixed(2)}Q${b.ctrl[0].toFixed(2)} ${b.ctrl[1].toFixed(2)} ${b.p1[0].toFixed(2)} ${b.p1[1].toFixed(2)}" fill="none" stroke="#0b2a14" stroke-width=".5" stroke-linecap="round"/>`;
+        // lampadas espacadas por igual ao longo do fio (pelo comprimento, nao pelo t)
+        const amostras = Array.from({ length: 101 }, (_, k) => ponto(b, k / 100));
+        let total = 0;
+        const acumulado = amostras.map((p, k) => (total += k ? Math.hypot(p[0] - amostras[k - 1][0], p[1] - amostras[k - 1][1]) : 0));
+        const passo = 4.2;
+        for (let d = passo / 2; d < total; d += passo) {
+            const k = acumulado.findIndex(v => v >= d);
+            const [x, y] = amostras[Math.max(0, k)];
+            const cor = cores[n % cores.length];
+            lampadas += `<g class="lampada-natal ${n % 2 ? 'par' : 'impar'}" style="color:${cor}"><rect x="${(x - .35).toFixed(2)}" y="${(y - .15).toFixed(2)}" width=".7" height=".6" fill="#1b1b1b"/><rect x="${(x - .75).toFixed(2)}" y="${(y + .4).toFixed(2)}" width="1.5" height="1.9" rx=".7" fill="${cor}"/><rect x="${(x - .4).toFixed(2)}" y="${(y + .65).toFixed(2)}" width=".45" height=".55" fill="#fff" opacity=".75"/></g>`;
+            n++;
+        }
+    }));
+    const estrela = ['.....Y.....', '....YYY....', '....YWY....', 'YYYYYWYYYYY', '.YYYYYYYYy.', '..YYYYYYy..', '..YYYyYYy..', '.YYy...yYy.', '.Yy.....yY.'];
+    let pontas = '';
+    estrela.forEach((linha, y) => [...linha].forEach((ch, x) => {
+        if (ch !== '.') pontas += `<rect x="${36.5 + x}" y="${y - 7}" width="1.02" height="1.02" fill="${{ Y: '#ffd23f', y: '#d49b00', W: '#fffbe0' }[ch]}"/>`;
+    }));
+    return `<svg class="luzes-arvore" viewBox="0 0 84 100" shape-rendering="crispEdges" aria-hidden="true">${fios}${lampadas}<g class="estrela-arvore">${pontas}</g></svg>`;
+}
+
+const arvore = { pagina: 0, escolhido: 'bola-vermelha', carregou: false };
+
+function diasProNatal() {
+    const agora = new Date();
+    const natalDia = new Date(agora.getFullYear(), 11, 25);
+    if (agora > new Date(agora.getFullYear(), 11, 26)) natalDia.setFullYear(agora.getFullYear() + 1);
+    return Math.max(0, Math.ceil((natalDia - agora) / 86400000));
+}
+
+// as cartinhas abrem no natal (igual decor my tree); eu leio quando quiser
+function cartinhasAbertas() {
+    const agora = new Date();
+    return souDono || (agora.getMonth() === 11 && agora.getDate() >= 24) || agora.getMonth() === 0;
+}
+
+// a arvorezinha da lateral: mesma arvore, com os enfeites da primeira arvore (sem os nomes)
+function arvoreMiniHTML() {
+    const enfeites = [...natal.todos()].reverse().slice(0, LUGARES_NATAL.length);
+    return `<img src="imagens/natal/arvore.png" alt="Árvore de Natal" width="84" height="100" draggable="false">${luzesArvoreSVG()}`
+        + enfeites.map((r, i) => `<span class="enfeite-mini" style="left:${LUGARES_NATAL[i][0]}%;top:${LUGARES_NATAL[i][1]}%">${enfeiteSVG(r.enfeite, 1)}</span>`).join('');
+}
+
+function atualizarArvoreMini() {
+    const caixa = $('.arvore-mini-desenho');
+    if (caixa) caixa.innerHTML = arvoreMiniHTML();
+}
+
+// no tema de natal ja carrega os enfeites pra mostrar na arvorezinha da pagina inicial
+function carregarArvoreMini() {
+    if (arvore.carregou) return atualizarArvoreMini();
+    arvore.carregou = true;
+    natal.carregar().then(() => {
+        atualizarArvoreMini();
+        if (rotaAtual().nome === 'natal') mostrarPagina();
+    }).catch(e => console.warn('arvore de natal:', e.message));
+}
+
+function paginaNatal() {
+    if (!arvore.carregou) carregarArvoreMini();
+    const todos = [...natal.todos()].reverse(); // o primeiro enfeite fica la em cima
+    const porArvore = LUGARES_NATAL.length;
+    const paginas = Math.max(1, Math.ceil(todos.length / porArvore));
+    arvore.pagina = Math.min(arvore.pagina, paginas - 1);
+    const daqui = todos.slice(arvore.pagina * porArvore, (arvore.pagina + 1) * porArvore);
+    const dias = diasProNatal();
+    const nomeSalvo = esc(meuNome() || '');
+    return `
+        <div class="caixa caixa-natal">
+            <div class="ceu-natal">
+                <span class="neve-natal" aria-hidden="true"></span>
+                <h2 class="wordart titulo-natal">${letrasWordart(`Decore a árvore do ${DADOS.nome}`)}</h2>
+                <p class="contagem-natal">${dias === 0 ? 'HOJE É NATAL!!! as cartinhas abriram' : dias === 1 ? 'falta 1 dia pro Natal' : `faltam ${dias} dias pro Natal`} · ${todos.length} enfeite${todos.length === 1 ? '' : 's'} pendurado${todos.length === 1 ? '' : 's'}</p>
+                <div class="cena-natal">
+                    <div class="arvore-natal">
+                        <img class="arvore-natal-img" src="imagens/natal/arvore.png" alt="Árvore de Natal" width="84" height="100" draggable="false">
+                        ${luzesArvoreSVG()}
+                        <div class="dino-natal" aria-hidden="true">${dinoNatalSVG(76)}</div>
+                        <div class="presentes-natal" aria-hidden="true">${PRESENTES_PE.map(([cor, x, alto, frente]) => enfeiteSVG(PRESENTES_NATAL[cor], 4).replace('<svg', `<svg style="left:${x}%;height:${alto}px;z-index:${frente ? 3 : 1}"`)).join('')}</div>
+                        ${daqui.map((r, i) => `<button type="button" class="enfeite-natal" data-enfeite-natal="${r.id}" style="left:${LUGARES_NATAL[i][0]}%;top:${LUGARES_NATAL[i][1]}%;--atraso:${(i % 7) * -0.4}s" title="${esc(r.autor)}">${enfeiteSVG(r.enfeite, 2.5)}<span>${esc(r.autor)}</span></button>`).join('')}
+                    </div>
+
+                </div>
+                ${paginas > 1 ? `<div class="paginas-natal">
+                    <button type="button" class="btn pequeno" data-arvore-pagina="-1" ${arvore.pagina === 0 ? 'disabled' : ''}>« árvore anterior</button>
+                    <span>árvore ${arvore.pagina + 1} de ${paginas}</span>
+                    <button type="button" class="btn pequeno" data-arvore-pagina="1" ${arvore.pagina >= paginas - 1 ? 'disabled' : ''}>próxima árvore »</button>
+                </div>` : ''}
+                <p class="credito-natal">árvore e enfeites em pixel redesenhados com base nos de StendhalGame, AntumDeluge e General Devs (<a href="https://opengameart.org" target="_blank" rel="noopener">opengameart.org</a>)</p>
+            </div>
+        </div>
+
+        <div class="caixa">
+            <h2>${icone('gift_add')} Pendure um enfeite</h2>
+            <p class="dica" style="margin-top:0">Escolha um enfeite e escreva um recado de Natal pro ${esc(DADOS.nome)}. Ele vira um enfeite na árvore. ${cartinhasAbertas() ? '' : 'As cartinhas só abrem no Natal!'}</p>
+            <form class="form-natal" id="form-natal">
+                <div class="escolher-enfeite" role="radiogroup" aria-label="Escolha o enfeite">
+                    ${Object.entries(ENFEITES_NATAL).map(([id, e]) => `<button type="button" role="radio" aria-checked="${id === arvore.escolhido}" class="${id === arvore.escolhido ? 'escolhido' : ''}" data-escolher-enfeite="${id}" title="${e.nome}">${enfeiteSVG(id, 3)}</button>`).join('')}
+                </div>
+                <input name="autor" maxlength="20" placeholder="seu nome" value="${nomeSalvo}" required aria-label="Seu nome">
+                <textarea name="texto" maxlength="300" rows="4" placeholder="seu recado de Natal..." required aria-label="Seu recado de Natal"></textarea>
+                <button class="btn" type="submit">${icone('award_star_gold_1')} Pendurar na árvore</button>
+            </form>
+        </div>`;
+}
+
+// cartinha que abre quando clica no enfeite
+function abrirCartinhaNatal(id) {
+    const r = natal.todos().find(x => String(x.id) === String(id));
+    if (!r) return;
+    $('.cartinha-natal-fundo')?.remove();
+    const fundo = document.createElement('div');
+    fundo.className = 'cartinha-natal-fundo';
+    const aberta = cartinhasAbertas();
+    fundo.innerHTML = `
+        <div class="janela ativa cartinha-natal" role="dialog" aria-label="Cartinha de Natal">
+            <div class="barra-titulo"><span>${icone('email')} Cartinha de Natal</span><button type="button" class="fechar-cartinha" data-fechar-cartinha aria-label="Fechar">✕</button></div>
+            <div class="corpo-cartinha">
+                <div class="enfeite-cartinha">${enfeiteSVG(r.enfeite, 6)}</div>
+                <p class="de-cartinha">de: <b>${esc(r.autor)}</b> <small>${esc(r.data || '')}</small></p>
+                ${aberta ? `<div class="texto-cartinha">${textoRico(r.texto)}</div>`
+                    : `<div class="texto-cartinha trancada">${icone('lock')} Essa cartinha é pro ${esc(DADOS.nome)} e só abre no Natal!<br><small>faltam ${diasProNatal()} dias</small></div>`}
+                ${souDono ? `<button class="btn-x" data-apagar="${r.id}" data-lista="natal">apagar enfeite</button>` : ''}
+            </div>
+        </div>`;
+    document.body.append(fundo);
+    tocarSom('ding');
+}
+
+document.addEventListener('click', e => {
+    const enfeite = e.target.closest?.('[data-enfeite-natal]');
+    if (enfeite) return abrirCartinhaNatal(enfeite.dataset.enfeiteNatal);
+    if (e.target.closest?.('[data-fechar-cartinha]') || e.target.classList?.contains('cartinha-natal-fundo') || e.target.closest?.('.cartinha-natal-fundo [data-apagar]')) {
+        $('.cartinha-natal-fundo')?.remove();
+    }
+    const escolha = e.target.closest?.('[data-escolher-enfeite]');
+    if (escolha) {
+        arvore.escolhido = escolha.dataset.escolherEnfeite;
+        $$('[data-escolher-enfeite]').forEach(b => {
+            const sim = b === escolha;
+            b.classList.toggle('escolhido', sim);
+            b.setAttribute('aria-checked', sim);
+        });
+        tocarSom('clique');
+    }
+    const pagina = e.target.closest?.('[data-arvore-pagina]');
+    if (pagina) {
+        arvore.pagina += Number(pagina.dataset.arvorePagina);
+        mostrarPagina();
+    }
+});
+
+document.addEventListener('submit', async e => {
+    if (e.target.id !== 'form-natal') return;
+    e.preventDefault();
+    const form = e.target;
+    const autor = form.autor.value.trim().slice(0, 20);
+    const texto = form.texto.value.trim().slice(0, 300);
+    if (!autor || !texto) return;
+    const botao = form.querySelector('button[type="submit"]');
+    botao.disabled = true;
+    try {
+        await natal.adicionar({ autor, texto, enfeite: arvore.escolhido });
+        guardar.salvar('nome', autor);
+        // vai pra ultima arvore, onde o enfeite novo ficou
+        arvore.pagina = Math.ceil(natal.todos().length / LUGARES_NATAL.length) - 1;
+        tocarSom('tcharam');
+        mostrarPagina();
+        atualizarArvoreMini();
+        dialogo({ titulo: 'Árvore de Natal', icone: 'award_star_gold_1', texto: `Enfeite pendurado! (Y)\nSeu recado vira ${ENFEITES_NATAL[arvore.escolhido].nome.toLowerCase()} na árvore${cartinhasAbertas() ? '.' : ' e o ' + DADOS.nome + ' lê no Natal.'}` });
+    } catch (erro) {
+        botao.disabled = false;
+        dialogo({ titulo: 'Árvore de Natal', icone: 'error', texto: erro.message.includes('calma') ? 'Calma! Você já pendurou bastante enfeite. Tenta de novo mais tarde.' : 'Não deu pra pendurar o enfeite agora. Tenta de novo daqui a pouco.' });
+    }
+});
 
 // --- sessao da tv: uma tv antiga passando desenho e filme do youtube, arrasta pro lado pra mudar de canal ---
 
@@ -1592,7 +1898,7 @@ function paginaProjetos() {
 
 function paginaPlaylist() {
     return `
-        ${DADOS.lastfm.usuario ? `
+        ${DADOS.listenbrainz.usuario ? `
         <div class="caixa">
             <h2>Ouvidas recentemente <small>no Spotify</small></h2>
             <div id="ouvindo-pagina">${blocoMaisOuvida()}${listaOuvindo(7)}</div>
@@ -2228,6 +2534,7 @@ const PAGINAS = {
     amigos: { titulo: 'Amigos', render: paginaAmigos },
     comunidades: { titulo: 'Comunidades', render: paginaComunidades },
     tv: { titulo: 'Sessão da TV', render: paginaTV },
+    natal: { titulo: 'Árvore de Natal', render: paginaNatal, escondida: true },
     busca: { titulo: 'Pesquisa', render: paginaBusca, escondida: true },
     admin: { titulo: 'Admin', render: paginaAdmin, escondida: true },
     secreto: { titulo: 'Área secreta', render: paginaSecreta, escondida: true },
@@ -3170,43 +3477,63 @@ function duracao(ms, sempre = false) {
 }
 
 
-// --- ouvindo agora (last.fm) ---
+// --- ouvindo agora (listenbrainz, que recebe tudo que toca no meu spotify) ---
 
-// guarda as ultimas pra aparecer na hora mesmo se o last.fm demorar
+// guarda as ultimas pra aparecer na hora mesmo se o listenbrainz demorar
 const ouvidasSalvas = guardar.ler('ouvindo', []);
 const ouvindo = { faixas: ouvidasSalvas, carregado: ouvidasSalvas.length > 0, erro: false, semana: guardar.ler('mais-ouvida', null) };
 
-// capa padrao do last.fm (estrelinha) nao serve
-const CAPA_VAZIA = '2a96cbd8b46e442fc41c2b86b821562f';
+const API_LISTENBRAINZ = 'https://api.listenbrainz.org/1';
 
-function urlLastfm(metodo, extra = '') {
-    const { usuario, chave } = DADOS.lastfm;
-    return `https://ws.audioscrobbler.com/2.0/?method=${metodo}&format=json&user=${encodeURIComponent(usuario)}&api_key=${encodeURIComponent(chave)}${extra}`;
+async function lerListenbrainz(caminho) {
+    const resposta = await fetch(API_LISTENBRAINZ + caminho);
+    // 204 = ainda nao tem dados (as estatisticas demoram pra ficar prontas)
+    if (resposta.status === 204) return null;
+    if (!resposta.ok) throw new Error('listenbrainz respondeu ' + resposta.status);
+    return resposta.json();
 }
 
-function capaLastfm(imagens, tamanho = 'medium') {
-    const capa = imagens?.find(i => i.size === tamanho)?.['#text'] || '';
-    return capa.includes(CAPA_VAZIA) ? '' : capa;
+// capa do disco vem do cover art archive (o listenbrainz diz qual e o disco)
+function capaDisco(mbid, caa, tamanho = 250) {
+    return mbid && caa ? `https://coverartarchive.org/release/${mbid}/${caa}-${tamanho}.jpg` : '';
 }
 
-async function carregarLastfm() {
-    const { usuario, chave } = DADOS.lastfm;
-    if (!usuario || !chave) return;
+function faixaListenbrainz(l, agora = false) {
+    const m = l.track_metadata || {};
+    const mapa = m.mbid_mapping || {};
+    return {
+        titulo: m.track_name || '',
+        artista: m.artist_name || '',
+        capa: capaDisco(mapa.caa_release_mbid, mapa.caa_id),
+        agora,
+        quando: l.listened_at ? l.listened_at * 1000 : Date.now(),
+    };
+}
+
+async function carregarOuvindo() {
+    const { usuario } = DADOS.listenbrainz;
+    if (!usuario) return;
+    const quem = encodeURIComponent(usuario);
     try {
-        const json = await (await fetch(urlLastfm('user.getrecenttracks', '&limit=8'))).json();
-        if (json.error) throw new Error(json.message);
+        const [tocando, ultimas] = await Promise.all([
+            lerListenbrainz(`/user/${quem}/playing-now`),
+            lerListenbrainz(`/user/${quem}/listens?count=8`),
+        ]);
+        const faixas = (ultimas?.payload?.listens || []).map(l => faixaListenbrainz(l));
+        const agora = tocando?.payload?.listens?.[0];
+        if (agora) {
+            const f = faixaListenbrainz(agora, true);
+            // a que ta tocando entra em cima (aproveita a capa se ela ja apareceu nas ultimas)
+            f.capa ||= faixas.find(x => x.titulo === f.titulo && x.capa)?.capa || '';
+            if (faixas[0]?.titulo === f.titulo && faixas[0]?.artista === f.artista) faixas.shift();
+            faixas.unshift(f);
+        }
         // a lista gira: a mais nova entra em cima e a mais velha sai
-        ouvindo.faixas = (json.recenttracks?.track || []).map(t => ({
-            titulo: t.name,
-            artista: t.artist?.['#text'] || '',
-            capa: capaLastfm(t.image),
-            agora: t['@attr']?.nowplaying === 'true',
-            quando: t.date ? Number(t.date.uts) * 1000 : Date.now(),
-        })).slice(0, 7);
+        ouvindo.faixas = faixas.slice(0, 7);
         guardar.salvar('ouvindo', ouvindo.faixas);
         ouvindo.erro = false;
     } catch (erro) {
-        console.warn('last.fm fora do ar:', erro.message);
+        console.warn('listenbrainz fora do ar:', erro.message);
         ouvindo.erro = !ouvindo.faixas.length;
     }
     ouvindo.carregado = true;
@@ -3215,24 +3542,19 @@ async function carregarLastfm() {
 
 // musica que eu mais ouvi nos ultimos 7 dias
 async function carregarMaisOuvida() {
-    const { usuario, chave } = DADOS.lastfm;
-    if (!usuario || !chave) return;
+    const { usuario } = DADOS.listenbrainz;
+    if (!usuario) return;
     try {
-        const json = await (await fetch(urlLastfm('user.gettoptracks', '&period=7day&limit=1'))).json();
-        const t = json.toptracks?.track?.[0];
+        const json = await lerListenbrainz(`/stats/user/${encodeURIComponent(usuario)}/recordings?range=week&count=1`);
+        const t = json?.payload?.recordings?.[0];
         if (!t) return;
-        const faixa = { titulo: t.name, artista: t.artist?.name || '', vezes: Number(t.playcount) || 0, capa: '' };
-        // a capa vem das ouvidas recentes ou do track.getInfo
-        faixa.capa = ouvindo.faixas.find(f => f.titulo === faixa.titulo && f.capa)?.capa || '';
-        if (!faixa.capa) {
-            const info = await (await fetch(urlLastfm('track.getInfo', `&artist=${encodeURIComponent(faixa.artista)}&track=${encodeURIComponent(faixa.titulo)}`))).json();
-            faixa.capa = capaLastfm(info.track?.album?.image, 'large');
-        }
+        const faixa = { titulo: t.track_name, artista: t.artist_name || '', vezes: Number(t.listen_count) || 0, capa: capaDisco(t.caa_release_mbid, t.caa_id) };
+        faixa.capa ||= ouvindo.faixas.find(f => f.titulo === faixa.titulo && f.capa)?.capa || '';
         ouvindo.semana = faixa;
         guardar.salvar('mais-ouvida', faixa);
         preencherOuvindo();
     } catch (erro) {
-        console.error(erro);
+        console.warn('listenbrainz (mais ouvida):', erro.message);
     }
 }
 
@@ -3263,7 +3585,7 @@ function linkSpotify(faixa) {
 
 function listaOuvindo(quantidade) {
     if (!ouvindo.carregado) return `<p class="vazio">${icone('hourglass')} carregando...</p>`;
-    if (ouvindo.erro) return '<p class="vazio">não consegui falar com o Last.fm :(</p>';
+    if (ouvindo.erro) return '<p class="vazio">não consegui ver o que to ouvindo agora :(</p>';
     if (!ouvindo.faixas.length) return '<p class="vazio">nada tocando por enquanto</p>';
     return ouvindo.faixas.slice(0, quantidade).map(f => `
         <a class="faixa" href="${linkSpotify(f)}" target="_blank" rel="noopener">
@@ -3275,7 +3597,7 @@ function listaOuvindo(quantidade) {
 
 function preencherOuvindo() {
     const caixa = $('#caixa-ouvindo');
-    caixa.hidden = !DADOS.lastfm.usuario;
+    caixa.hidden = !DADOS.listenbrainz.usuario;
     if (caixa.hidden) return;
     // na lateral fica so uma previa, o resto abre no clique
     const aberto = ouvindo.aberto;
@@ -8333,7 +8655,8 @@ const DATAS_TEMA = [
     { tema: 'halloween', quando: (h) => h.getMonth() === 9 && h.getDate() >= 23 },
     { tema: 'muertos', quando: (h) => h.getMonth() === 10 && h.getDate() === 2 },
     { tema: 'consciencia', quando: (h) => h.getMonth() === 10 && h.getDate() === 20 },
-    { tema: 'natal', quando: (h) => h.getMonth() === 11 && h.getDate() === 25 },
+    // o natal entra no dia 3 de dezembro e fica ate o dia 25
+    { tema: 'natal', quando: (h) => h.getMonth() === 11 && h.getDate() >= 3 && h.getDate() <= 25 },
 ];
 
 // bandeiras lgbtqia+ (listras de cima pra baixo) pro varal do orgulho
@@ -8753,9 +9076,21 @@ function gifsDoTema(nome) {
 
 // caixinha cheia de gifs da data, embaixo do menu (igual site antigo)
 function caixaGifsData(nome) {
+    // no natal o lugar dos enfeites do dia vira a arvore (clicando abre a pagina dela)
+    if (nome === 'natal') return `<div class="caixa gifs-data caixa-arvore-mini"><h3>árvore de natal</h3>
+        <a class="arvore-mini" href="#natal" title="Decore a árvore do ${esc(DADOS.nome)}">
+            <span class="arvore-mini-cena"><span class="arvore-mini-desenho">${arvoreMiniHTML()}</span></span>
+            <small>clique e pendure um enfeite!</small>
+        </a></div>`;
     const gifs = gifsDoTema(nome);
     if (!gifs.length) return '';
     return `<div class="caixa gifs-data" aria-hidden="true"><h3>enfeites do dia</h3><div class="lista-gifs-data">${gifs.map(g => `<img src="${g}" alt="" loading="lazy">`).join('')}</div></div>`;
+}
+
+// cada palavra fica inteira (so quebra linha entre palavras) e cada letra ondula
+function letrasWordart(texto) {
+    let k = 0;
+    return texto.split(' ').map(palavra => `<span class="palavra">${[...palavra].map(l => `<span style="animation-delay:${(k++ % 10) * 0.1}s">${esc(l)}</span>`).join('')}</span>`).join(' ');
 }
 
 function faixaComemorativa(nome) {
@@ -8894,6 +9229,7 @@ function botarEnfeites(nome, hoje) {
     datasAgora.largura = window.innerWidth;
     $('.letreiro')?.insertAdjacentHTML('afterend', faixaComemorativa(nome));
     $('.menuperfil')?.insertAdjacentHTML('afterend', caixaGifsData(nome));
+    if (nome === 'natal') carregarArvoreMini();
     if (tema.particulas.length && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
         const canvas = document.createElement('canvas');
         canvas.className = 'chuva-data';
@@ -8927,6 +9263,7 @@ function decorarDatas() {
 
     const mudouTema = nome !== datasAgora.tema;
     datasAgora.tema = nome;
+    if (typeof mostrarBotaoNatal === 'function') mostrarBotaoNatal();
     datasAgora.estacao = estacao;
     if (mudouTema) {
         tirarEnfeites();
@@ -10732,14 +11069,14 @@ const TELAS_CEL = {
         const lista = musicas();
         const atual = lista[player.indice];
         return `<div class="app-nativo musica-cel">
-            <div class="abas-cel"><span class="ativa">Faixas</span>${DADOS.lastfm.usuario ? '<a href="#ouvidas-cel" data-rolar-cel>Tocadas</a>' : ''}</div>
+            <div class="abas-cel"><span class="ativa">Faixas</span>${DADOS.listenbrainz.usuario ? '<a href="#ouvidas-cel" data-rolar-cel>Tocadas</a>' : ''}</div>
             <div class="lista-cel">${lista.map((m, i) => `
                 <button class="item-cel faixa-cel ${i === player.indice && player.comecou ? 'tocando-cel' : ''}" type="button" data-tocar="${i}">
                     <span class="capa-faixa-cel">${i === player.indice && player.tocando ? '<i></i><i></i><i></i>' : '<svg viewBox="0 0 24 24" width="24" height="24"><path d="M9 18V6l10-2v12" fill="none" stroke="#fff" stroke-width="2"/><circle cx="7" cy="18" r="2.6" fill="#fff"/><circle cx="17" cy="16" r="2.6" fill="#fff"/></svg>'}</span>
                     <span class="cresce-cel"><b>${esc(m.titulo)}</b><small>${esc(m.artista)}</small></span>
                     <span class="tempo-cel">${duracao(m.duracao)}</span>
                 </button>`).join('') || vazioCel(null, 'nenhuma música ainda')}</div>
-            ${DADOS.lastfm.usuario ? `${secaoCel('Tocadas recentemente', '<small>Spotify</small>')}<div class="cartao-cel" id="ouvidas-cel"><div id="ouvindo-pagina">${blocoMaisOuvida()}${listaOuvindo(7)}</div></div>` : ''}
+            ${DADOS.listenbrainz.usuario ? `${secaoCel('Tocadas recentemente', '<small>Spotify</small>')}<div class="cartao-cel" id="ouvidas-cel"><div id="ouvindo-pagina">${blocoMaisOuvida()}${listaOuvindo(7)}</div></div>` : ''}
             ${spotify.playlist?.link ? `<a class="cartao-cel item-cel" href="${esc(linkSeguro(spotify.playlist.link))}" target="_blank" rel="noopener">${icone('headphone', 32)}<span class="cresce-cel"><b>Ouvir no Spotify</b><small>${esc(spotify.playlist?.nome || 'minha playlist')}</small></span>${SETA_CEL}</a>` : ''}
             ${atual ? `<div class="mini-player-cel">
                 <span class="cresce-cel"><b>${player.comecou ? esc(atual.titulo) : 'Toque numa música'}</b><small>${player.comecou ? esc(atual.artista) : esc(DADOS.nome)}</small></span>
@@ -11181,6 +11518,77 @@ $('#volume-bandeja')?.addEventListener('click', () => {
 });
 mostrarVolume();
 
+// --- musica de fundo de natal: jingle bells (melodia de dominio publico) em 8 bits, tocada pelo proprio navegador ---
+const NOTAS_HZ = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
+const hz = n => 440 * 2 ** ((NOTAS_HZ[n[0]] + (Number(n.slice(-1)) + 1) * 12 - 69) / 12);
+// cada compasso: [baixo, [nota, tempos]...] (4 tempos por compasso)
+const JINGLE_BELLS = [
+    // dashing through the snow...
+    ['C3', ['G4', 1], ['E5', 1], ['D5', 1], ['C5', 1]], ['C3', ['G4', 3], ['G4', .5], ['G4', .5]],
+    ['C3', ['G4', 1], ['E5', 1], ['D5', 1], ['C5', 1]], ['F3', ['A4', 4]],
+    ['F3', ['A4', 1], ['F5', 1], ['E5', 1], ['D5', 1]], ['G3', ['B4', 4]],
+    ['G3', ['G5', 1], ['G5', 1], ['F5', 1], ['D5', 1]], ['C3', ['E5', 4]],
+    ['C3', ['G4', 1], ['E5', 1], ['D5', 1], ['C5', 1]], ['C3', ['G4', 4]],
+    ['C3', ['G4', 1], ['E5', 1], ['D5', 1], ['C5', 1]], ['F3', ['A4', 3], ['A4', 1]],
+    ['F3', ['A4', 1], ['F5', 1], ['E5', 1], ['D5', 1]], ['G3', ['G5', 1], ['G5', 1], ['G5', 1], ['G5', 1]],
+    ['G3', ['A5', 1], ['G5', 1], ['F5', 1], ['D5', 1]], ['C3', ['C5', 2], ['G5', 2]],
+    // jingle bells, jingle bells...
+    ['C3', ['E5', 1], ['E5', 1], ['E5', 2]], ['C3', ['E5', 1], ['E5', 1], ['E5', 2]],
+    ['C3', ['E5', 1], ['G5', 1], ['C5', 1.5], ['D5', .5]], ['C3', ['E5', 4]],
+    ['F3', ['F5', 1], ['F5', 1], ['F5', 1.5], ['F5', .5]], ['C3', ['F5', 1], ['E5', 1], ['E5', 1], ['E5', .5], ['E5', .5]],
+    ['G3', ['E5', 1], ['D5', 1], ['D5', 1], ['E5', 1]], ['G3', ['D5', 2], ['G5', 2]],
+    ['C3', ['E5', 1], ['E5', 1], ['E5', 2]], ['C3', ['E5', 1], ['E5', 1], ['E5', 2]],
+    ['C3', ['E5', 1], ['G5', 1], ['C5', 1.5], ['D5', .5]], ['C3', ['E5', 4]],
+    ['F3', ['F5', 1], ['F5', 1], ['F5', 1.5], ['F5', .5]], ['C3', ['F5', 1], ['E5', 1], ['E5', 1], ['E5', .5], ['E5', .5]],
+    ['G3', ['G5', 1], ['G5', 1], ['F5', 1], ['D5', 1]], ['C3', ['C5', 4]],
+];
+const TEMPO_NATAL = 0.42; // segundos por tempo
+const musicaNatal = { compasso: 0, proximo: 0, tocando: false, desligada: guardar.ler('musica-natal-desligada', false) };
+
+// so toca no tema de natal, com o som ligado e sem outra coisa tocando (winamp, tv com som, ligacao, fazenda)
+function podeTocarNatal() {
+    return datasAgora.tema === 'natal' && !musicaNatal.desligada && !sons.mudo && !document.hidden
+        && !player.tocando && !(tv.som && rotaAtual().nome === 'tv') && !tel.ligando && ($('#fazenda')?.hidden ?? true);
+}
+
+function agendarNatal() {
+    const ctx = podeTocarNatal() ? audioSons() : null;
+    if (!ctx) { musicaNatal.tocando = false; return; }
+    if (!musicaNatal.tocando || musicaNatal.proximo < ctx.currentTime) musicaNatal.proximo = ctx.currentTime + 0.1;
+    musicaNatal.tocando = true;
+    // agenda os compassos que comecam no proximo segundo
+    while (musicaNatal.proximo < ctx.currentTime + 1) {
+        const [baixo, ...notas] = JINGLE_BELLS[musicaNatal.compasso];
+        const t0 = musicaNatal.proximo;
+        let t = t0;
+        notas.forEach(([n, tempos]) => {
+            nota(ctx, hz(n), t, tempos * TEMPO_NATAL * 0.85, 'square', 0.018);
+            t += tempos * TEMPO_NATAL;
+        });
+        [0, 2].forEach(b => nota(ctx, hz(baixo), t0 + b * TEMPO_NATAL, TEMPO_NATAL * 1.6, 'triangle', 0.045));
+        // guizo do treno em todo tempo
+        for (let b = 0; b < 4; b++) chiado(ctx, t0 + b * TEMPO_NATAL, 0.07, 0.012, 9000);
+        musicaNatal.proximo = t0 + 4 * TEMPO_NATAL;
+        musicaNatal.compasso = (musicaNatal.compasso + 1) % JINGLE_BELLS.length;
+    }
+}
+setInterval(agendarNatal, 250);
+
+// botaozinho na bandeja (so aparece no tema de natal) pra ligar e desligar so a musica
+function mostrarBotaoNatal() {
+    const b = $('#musica-natal-bandeja');
+    if (!b) return;
+    b.hidden = datasAgora.tema !== 'natal';
+    b.classList.toggle('mudo', musicaNatal.desligada);
+    b.title = musicaNatal.desligada ? 'Música de Natal desligada (clique pra ligar)' : 'Música de Natal tocando (clique pra desligar)';
+}
+$('#musica-natal-bandeja')?.addEventListener('click', () => {
+    musicaNatal.desligada = !musicaNatal.desligada;
+    guardar.salvar('musica-natal-desligada', musicaNatal.desligada);
+    mostrarBotaoNatal();
+});
+setTimeout(mostrarBotaoNatal, 0);
+
 // mewo (o gatinho do omori embaixo das visitas): clicando aparece o balao com a unica fala dele
 let esperaMewo;
 $('#mewo')?.addEventListener('click', () => {
@@ -11387,9 +11795,9 @@ function iniciar() {
     carregarDaNuvem();
     preencherOuvindo();
     carregarPlaylistSpotify();
-    if (DADOS.lastfm.usuario) {
-        carregarLastfm();
-        setInterval(carregarLastfm, 30000);
+    if (DADOS.listenbrainz.usuario) {
+        carregarOuvindo();
+        setInterval(carregarOuvindo, 30000);
         carregarMaisOuvida();
         setInterval(carregarMaisOuvida, 10 * 60000);
     }

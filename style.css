@@ -3668,3 +3668,136 @@ body.cel-app-janela #minado .placar-minado { max-width: 360px; margin: 0 auto 6p
 /* o video da musica fica escondido (so o som) */
 .toque-ligacao-cel { position: absolute; left: -9999px; width: 240px; height: 135px; overflow: hidden; }
 .toque-ligacao-cel iframe { width: 240px; height: 135px; border: 0; }
+
+/* --- arvore de natal (decore a arvore do lucas) --- */
+.caixa-natal { padding: 0; overflow: hidden; }
+.ceu-natal {
+    position: relative; overflow: hidden; padding: 14px 10px 16px; text-align: center; color: #fff;
+    background: radial-gradient(ellipse at 50% 110%, #1d3b6b 0%, #0a1430 45%, #02040d 100%);
+}
+.ceu-natal::before {
+    content: ''; position: absolute; inset: 0; pointer-events: none; opacity: .8;
+    background-image: radial-gradient(1px 1px at 8% 12%, #fff, transparent), radial-gradient(1px 1px at 22% 30%, #9cf, transparent),
+        radial-gradient(1px 1px at 37% 8%, #fff, transparent), radial-gradient(1.5px 1.5px at 63% 18%, #ffe, transparent),
+        radial-gradient(1px 1px at 78% 6%, #fff, transparent), radial-gradient(1px 1px at 91% 26%, #fcf, transparent),
+        radial-gradient(1px 1px at 52% 34%, #fff, transparent), radial-gradient(1px 1px at 15% 46%, #fff, transparent);
+}
+/* neve em pixel caindo */
+.neve-natal {
+    position: absolute; inset: -100% 0 0; pointer-events: none; z-index: 3;
+    background-image: radial-gradient(2px 2px at 10% 10%, #fff 50%, transparent 51%), radial-gradient(2px 2px at 30% 40%, #fff 50%, transparent 51%),
+        radial-gradient(3px 3px at 55% 20%, #fff 50%, transparent 51%), radial-gradient(2px 2px at 75% 60%, #fff 50%, transparent 51%),
+        radial-gradient(2px 2px at 90% 30%, #fff 50%, transparent 51%), radial-gradient(3px 3px at 42% 75%, #fff 50%, transparent 51%);
+    background-size: 160px 160px; animation: neve-natal 9s linear infinite; opacity: .85;
+}
+@keyframes neve-natal { to { transform: translateY(50%); } }
+.titulo-natal { position: relative; z-index: 2; margin: 0 0 4px; font-size: 26px; --wa1: #fff35a; --wa2: #ff3b3b; }
+.contagem-natal { position: relative; z-index: 2; margin: 0 0 6px; color: #bfe3ff; font: bold 12px 'Courier New', monospace; text-shadow: 0 0 4px #3d9bff; }
+.cena-natal { position: relative; z-index: 2; margin-top: 34px; display: flex; justify-content: center; align-items: flex-end; }
+.arvore-natal { position: relative; width: min(100%, 340px); aspect-ratio: 84 / 100; }
+.arvore-natal-img { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; filter: drop-shadow(0 0 12px rgba(120, 255, 160, .18)); }
+/* cada enfeite pendurado balanca de leve */
+.enfeite-natal {
+    position: absolute; z-index: 2; transform: translate(-50%, 0); display: flex; flex-direction: column; align-items: center;
+    padding: 2px 0 0; background: none; border: none; cursor: var(--mao); transform-origin: 50% 0;
+    animation: balanca-natal 3s ease-in-out infinite; animation-delay: var(--atraso, 0s);
+}
+.enfeite-natal svg { filter: drop-shadow(1px 1px 0 rgba(0, 0, 0, .55)); }
+.enfeite-natal span {
+    max-width: 70px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin-top: 1px; padding: 0 3px;
+    background: rgba(0, 0, 0, .65); border-radius: 2px; color: #fff; font: bold 9px Verdana, sans-serif;
+}
+.enfeite-natal:hover svg, .enfeite-natal:focus-visible svg { transform: scale(1.25); filter: drop-shadow(0 0 4px #fff35a); }
+@keyframes balanca-natal { 0%, 100% { rotate: -6deg; } 50% { rotate: 6deg; } }
+.dino-natal { position: absolute; z-index: 2; left: 4%; bottom: 6%; transform: translateX(-50%); }
+.presentes-natal { position: absolute; z-index: 2; left: 0; right: 0; bottom: 6%; height: 0; }
+.presentes-natal svg { position: absolute; bottom: -1px; width: auto; transform: translateX(-50%); }
+.paginas-natal { position: relative; z-index: 2; display: flex; justify-content: center; align-items: center; gap: 10px; margin-top: 10px; font: bold 12px Verdana, sans-serif; }
+.vazio-natal { position: relative; z-index: 2; margin: 8px 0 0; color: #ffd6e7; font-style: italic; }
+@media (max-width: 520px) {
+    .dino-natal svg { width: 54px; height: auto; }
+    .enfeite-natal svg { width: 24px; height: auto; }
+    .enfeite-natal span { max-width: 52px; font-size: 8px; }
+}
+/* formulario pra pendurar */
+.form-natal { display: flex; flex-direction: column; gap: 6px; }
+.escolher-enfeite { display: flex; flex-wrap: wrap; gap: 4px; padding: 6px; background: #0a1430; border: 2px inset #ccc; }
+.escolher-enfeite button {
+    display: flex; align-items: center; justify-content: center; width: 52px; height: 52px; padding: 0; cursor: var(--mao);
+    background: #13224a; border: 2px solid #13224a; border-radius: 3px;
+}
+.escolher-enfeite button:hover { border-color: #3d9bff; }
+.escolher-enfeite button.escolhido { background: #1f3d7a; border-color: #fff35a; box-shadow: 0 0 6px #fff35a; }
+/* cartinha que abre no enfeite */
+.cartinha-natal-fundo { position: fixed; inset: 0; z-index: 99990; display: flex; align-items: center; justify-content: center; padding: 16px; background: rgba(0, 0, 0, .55); }
+.cartinha-natal { position: relative; width: 100%; max-width: 340px; }
+.cartinha-natal .barra-titulo { display: flex; justify-content: space-between; align-items: center; }
+.fechar-cartinha { width: 21px; height: 21px; padding: 0; border: 1px solid #fff; border-radius: 3px; background: linear-gradient(#e0703f, #c03b10); color: #fff; font-weight: bold; cursor: var(--mao); }
+.corpo-cartinha {
+    padding: 14px; text-align: center; color: #333;
+    background: repeating-linear-gradient(#fffdf2 0 21px, #e8dfc4 21px 22px); border-top: 4px solid #c0392b;
+}
+.enfeite-cartinha { display: flex; justify-content: center; margin-bottom: 6px; animation: balanca-natal 3s ease-in-out infinite; }
+.de-cartinha { margin: 0 0 8px; font-size: 13px; }
+.de-cartinha small { color: #888; }
+.texto-cartinha { font: 15px/22px 'Comic Sans MS', cursive; color: #1a2a6c; text-align: left; white-space: pre-wrap; word-break: break-word; }
+.texto-cartinha.trancada { text-align: center; color: #8a1c1c; font-weight: bold; }
+.credito-natal { position: relative; z-index: 2; margin: 10px 0 0; color: #7f8fb8; font: 9px Verdana, sans-serif; }
+.credito-natal a { color: #9fb6ff; }
+
+/* fiozinho que segura o enfeite no galho */
+.enfeite-natal::before { content: ''; position: absolute; top: 0; left: 50%; width: 1px; height: 3px; background: #d8c38a; }
+/* pisca-pisca e estrela por cima da arvore */
+.luzes-arvore { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; z-index: 1; }
+.lampada-natal { animation: pisca-natal 1.6s steps(1) infinite; filter: drop-shadow(0 0 1px currentColor); }
+.lampada-natal.par { animation-delay: .8s; }
+@keyframes pisca-natal { 0%, 100% { opacity: 1; } 50% { opacity: .35; } }
+.estrela-arvore { animation: brilho-estrela 2s ease-in-out infinite; }
+@keyframes brilho-estrela { 50% { filter: drop-shadow(0 0 1.5px #fff35a) brightness(1.3); } }
+.dino-pixel { image-rendering: pixelated; filter: drop-shadow(1px 0 0 #fff) drop-shadow(-1px 0 0 #fff) drop-shadow(0 1px 0 #fff) drop-shadow(0 -1px 0 #fff); }
+/* o tamanho do enfeite acompanha o tamanho da arvore (nao se espreme em tela menor) */
+.enfeite-natal { width: 9.5%; }
+.enfeite-natal svg { width: 100%; height: auto; }
+.enfeite-natal svg.dino-pixel { width: 120%; }
+.enfeite-natal span { max-width: 180%; font-size: clamp(7px, 2.4cqw, 9px); }
+.arvore-natal { container-type: inline-size; }
+
+/* arvore no lugar dos enfeites do dia (tema de natal) */
+.arvore-mini { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 14px 0 6px; text-decoration: none; }
+.arvore-mini-desenho { position: relative; display: block; width: 120px; aspect-ratio: 84 / 100; transition: transform .15s; }
+.arvore-mini-desenho img { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; }
+.arvore-mini:hover .arvore-mini-desenho { transform: scale(1.06); }
+.arvore-mini small { color: #c0392b; font-weight: bold; }
+/* a pagina da arvore sem o fundo de ceu: so a arvore */
+.ceu-natal { background: none; color: inherit; }
+.ceu-natal::before, .neve-natal { display: none; }
+.contagem-natal { color: #1f4f8f; text-shadow: none; }
+.credito-natal { color: #777; }
+.credito-natal a { color: #2a5db0; }
+.arvore-natal-img { filter: none; }
+.escolher-enfeite { background: #f3f6ff; }
+.escolher-enfeite button { background: #fff; border-color: #c9d4ec; }
+.escolher-enfeite button:hover { border-color: #3d6bff; }
+.escolher-enfeite button.escolhido { background: #fff8d6; border-color: #e0a800; box-shadow: 0 0 6px #ffd23f; }
+
+/* titulo da arvore: dourado e vermelho de natal, com contorno */
+.titulo-natal { --wa1: #ffd700; --wa2: #e8202a; font-size: 28px; filter: drop-shadow(2px 2px 0 #0f5a24) drop-shadow(2px 2px 0 #000); }
+/* enfeites na arvorezinha da pagina inicial */
+.enfeite-mini { position: absolute; z-index: 2; width: 9.5%; transform: translateX(-50%); pointer-events: none; }
+.enfeite-mini svg { display: block; width: 100%; height: auto; }
+
+/* cenario da arvore: a sala com lareira e sofa atras, a arvore de pe no canto direito */
+.cena-natal {
+    margin-top: 0; padding: 40px 3% 1.5% 0; justify-content: flex-end; overflow: hidden;
+    background: url("imagens/natal/sala.webp") 20% bottom / cover no-repeat, #c88a55;
+    border: 3px solid #7a4a1e; border-radius: 4px; box-shadow: inset 0 0 0 2px #e2b07a;
+}
+.cena-natal .arvore-natal { width: min(74%, 330px); }
+
+/* a arvorezinha da pagina inicial tambem fica na sala (mesmo cenario da pagina da arvore) */
+.arvore-mini-cena {
+    display: flex; justify-content: flex-end; align-items: flex-end; width: 100%; max-width: 230px; padding: 18px 4% 1% 0; box-sizing: border-box;
+    background: url("imagens/natal/sala.webp") 20% bottom / cover no-repeat, #c88a55;
+    border: 2px solid #7a4a1e; border-radius: 3px; box-shadow: inset 0 0 0 1px #e2b07a;
+}
+.arvore-mini-cena .arvore-mini-desenho { width: 62%; }

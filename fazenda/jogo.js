@@ -1367,6 +1367,7 @@ function livreNoMapa(c, rio, X0, X1) {
         if (x > X1 - 160 && y < 60) return false; // estrelas
         if (x < X0 + 330 && y > 528) return false; // botoes Menu/Loja/Sair
         if (x > 520 && x < 690 && y > 440 && y < 590) return false; // culto
+        if (x > 495 - m && x < 625 + m && y > 315 && y < 432) return false; // deposito (arvore nao nasce em cima dele)
         for (const rua of ruasMapa()) for (let i = 1; i < rua.length; i++) if (dSeg(x, y, rua[i - 1], rua[i]) < (rua === PONTOS_MAPA ? 32 : 22) + m) return false;
         if (COISAS_MAPA.some(([cx, cy]) => Math.hypot(x - cx, y - cy) < 42 + m)) return false;
         return !teste.isPointInPath(rio, x, y) && !teste.isPointInPath(rio, x - m, y) && !teste.isPointInPath(rio, x + m, y);
@@ -1385,8 +1386,9 @@ function ruasMapa() {
     if (MARGEM > 130) {
         const xe = -MARGEM / 2, xd = LARG + MARGEM / 2;
         const [ix, iy] = PONTOS_MAPA[0], [fx, fy] = PONTOS_MAPA[PONTOS_MAPA.length - 1];
-        ruas.push([[ix, iy], [(ix + xe) / 2, iy + 14], [xe + 12, 470], [xe - 14, 380], [xe + 10, 280], [xe - 8, 180], [xe + 6, 104]]);
-        ruas.push([[fx, fy], [(fx + xd) / 2, fy - 18], [xd - 6, 140], [xd + 12, 210], [xd - 4, 286]]);
+        // as estradas dos lados seguem pra fora do mapa (como se levassem pra outras cidades)
+        ruas.push([[ix, iy], [(ix + xe) / 2, iy + 14], [xe + 12, 470], [xe - 14, 380], [xe + 10, 280], [xe - 8, 180], [xe + 4, 90], [xe - 6, 10], [xe, -40]]);
+        ruas.push([[fx, fy], [(fx + xd) / 2, fy - 14], [xd - 20, 104], [xd + MARGEM * .4, 96], [LARG + MARGEM + 40, 90]]);
     }
     return ruas;
 }
@@ -1399,6 +1401,25 @@ function pertoDaEstrada(x, y) {
         if (d < md) { md = d; melhor = [px, py]; }
     }
     return melhor;
+}
+// ponto mais perto em qualquer estrada (a das fases ou as dos lados)
+function pertoDeAlgumaRua(x, y) {
+    let melhor = null, md = Infinity;
+    for (const rua of ruasMapa()) for (let i = 1; i < rua.length; i++) {
+        const [ax, ay] = rua[i - 1], [bx, by] = rua[i], vx = bx - ax, vy = by - ay;
+        const t = Math.max(0, Math.min(1, ((x - ax) * vx + (y - ay) * vy) / (vx * vx + vy * vy))), px = ax + vx * t, py = ay + vy * t, d = Math.hypot(x - px, y - py);
+        if (d < md) { md = d; melhor = [px, py]; }
+    }
+    return melhor;
+}
+// a entradinha passa por cima de alguma estrada no meio do caminho? (so pode encostar na ponta)
+function entradaCruzaRua(x0, y0, x1, y1) {
+    const dSeg = (px, py, [ax, ay], [bx, by]) => { const vx = bx - ax, vy = by - ay, t = Math.max(0, Math.min(1, ((px - ax) * vx + (py - ay) * vy) / (vx * vx + vy * vy))); return Math.hypot(px - ax - vx * t, py - ay - vy * t); };
+    for (let k = 1; k < 8; k++) {
+        const t = k / 10, x = x0 + (x1 - x0) * t, y = y0 + (y1 - y0) * t;
+        for (const rua of ruasMapa()) for (let i = 1; i < rua.length; i++) if (dSeg(x, y, rua[i - 1], rua[i]) < (rua === PONTOS_MAPA ? 16 : 12)) return true;
+    }
+    return false;
 }
 // a vila: casinhas enfileiradas dos dois lados da estrada, cada uma com sua entradinha reta ate ela
 function lotesDaVila(livre) {
@@ -1427,6 +1448,14 @@ function enfeitesMapa(c, livre, X0, X1, fase) {
     if (fase === 'campos') {
         const lotes = lotesDaVila(livre);
         camposMapa = lotes.map(k => [k.x, k.y, 56, 46]);
+        // entradinhas (casas e fabricas ate a estrada mais perto), por baixo de todas as estradas;
+        // a que ia passar por cima de outra estrada no caminho nao e desenhada
+        c.lineCap = 'round';
+        const fabricas = [[40, 450], [215, 400], [470, 330], [90, 260], [330, 120], [720, 170], [560, 400]];
+        const ligacoes = [...lotes.filter(k => !k.jardim).map(k => [k.x, k.y + 6, ...pertoDeAlgumaRua(k.x, k.y + 6)]), ...fabricas.map(([x, y]) => [x, y + 8, ...pertoDeAlgumaRua(x, y + 8)])]
+            .filter(([x0, y0, x1, y1]) => !entradaCruzaRua(x0, y0, x1, y1));
+        for (const [w, cor] of [[9, 'rgba(120,80,40,.4)'], [6, '#dcc08a']]) { c.lineWidth = w; c.strokeStyle = cor; for (const [x0, y0, x1, y1] of ligacoes) { const mx = (x0 + x1) / 2 + (y1 - y0) * .12, my = (y0 + y1) / 2 - (x1 - x0) * .12; c.beginPath(); c.moveTo(x0, y0); c.quadraticCurveTo(mx, my, x1, y1); c.stroke(); } }
+        // estradas dos lados por cima das entradinhas
         for (const rua of ruasMapa().slice(1)) {
             curvaSuave(c, rua);
             c.lineJoin = 'round'; c.lineCap = 'round';
@@ -1434,11 +1463,6 @@ function enfeitesMapa(c, livre, X0, X1, fase) {
             c.lineWidth = 13; c.strokeStyle = '#d4ac70'; c.stroke();
             c.setLineDash([5, 9]); c.lineWidth = 1.6; c.strokeStyle = 'rgba(255,255,255,.45)'; c.stroke(); c.setLineDash([]);
         }
-        // entradinhas retas (casas e fabricas ate a estrada), por baixo de tudo
-        c.lineCap = 'round';
-        const fabricas = [[40, 450], [215, 400], [470, 330], [90, 260], [330, 120], [720, 170], [560, 400]];
-        const ligacoes = [...lotes.filter(k => !k.jardim).map(k => [k.x, k.y + 6, k.px, k.py]), ...fabricas.map(([x, y]) => { const [px, py] = pertoDaEstrada(x, y + 8); return [x, y + 8, px, py]; })];
-        for (const [w, cor] of [[9, 'rgba(120,80,40,.4)'], [6, '#dcc08a']]) { c.lineWidth = w; c.strokeStyle = cor; for (const [x0, y0, x1, y1] of ligacoes) { const mx = (x0 + x1) / 2 + (y1 - y0) * .12, my = (y0 + y1) / 2 - (x1 - x0) * .12; c.beginPath(); c.moveTo(x0, y0); c.quadraticCurveTo(mx, my, x1, y1); c.stroke(); } }
         // casinhas e jardins de tras pra frente
         for (const k of [...lotes].sort((p, q) => p.y - q.y)) {
             if (k.jardim) {
@@ -1496,12 +1520,13 @@ function lagoVila(c, rio, X1) {
     }
     c.restore();
     // pier de madeira saindo da margem com um barquinho amarrado
-    c.save(); c.translate(668, 452);
-    c.fillStyle = 'rgba(0,30,60,.25)'; c.fillRect(2, 6, 62, 14);
-    for (let i = 0; i < 9; i++) { c.fillStyle = i % 2 ? '#b8854a' : '#c8955a'; c.fillRect(i * 7, 0, 6.4, 14); }
-    c.strokeStyle = '#6e4220'; c.lineWidth = 1.2; c.strokeRect(0, 0, 63, 14);
-    for (const x of [2, 30, 60]) { c.fillStyle = '#6e4220'; c.fillRect(x, 13, 3, 7); }
-    c.translate(76, 26);
+    // o cais comeca na areia da margem e entra no lago
+    c.save(); c.translate(636, 445);
+    c.fillStyle = 'rgba(0,30,60,.25)'; c.fillRect(16, 6, 74, 14);
+    for (let i = 0; i < 13; i++) { c.fillStyle = i % 2 ? '#b8854a' : '#c8955a'; c.fillRect(i * 7, 0, 6.4, 14); }
+    c.strokeStyle = '#6e4220'; c.lineWidth = 1.2; c.strokeRect(0, 0, 91, 14);
+    for (const x of [2, 30, 58, 88]) { c.fillStyle = '#6e4220'; c.fillRect(x, 13, 3, 7); }
+    c.translate(104, 26);
     c.beginPath(); c.moveTo(-16, -4); c.quadraticCurveTo(0, 6, 16, -4); c.lineTo(13, -8); c.lineTo(-13, -8); c.closePath();
     c.fillStyle = '#d8402a'; c.fill(); traco(c, 1.2, '#7a2010');
     c.fillStyle = '#b8854a'; c.fillRect(-8, -8, 3, 3); c.fillRect(4, -8, 3, 3);

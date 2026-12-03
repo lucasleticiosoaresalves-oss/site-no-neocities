@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; frame-src 'self' https://open.spotify.com https://www.youtube-nocookie.com https://www.youtube.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; connect-src 'self' https://sdwlmxvpkexggupmrzmb.supabase.co https://ws.audioscrobbler.com https://translate.googleapis.com; media-src 'self' blob: https://sdwlmxvpkexggupmrzmb.supabase.co; object-src 'none'; base-uri 'self'; form-action 'self'">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; frame-src 'self' https://open.spotify.com https://www.youtube-nocookie.com https://www.youtube.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; connect-src 'self' https://sdwlmxvpkexggupmrzmb.supabase.co https://api.listenbrainz.org https://translate.googleapis.com; media-src 'self' blob: https://sdwlmxvpkexggupmrzmb.supabase.co; object-src 'none'; base-uri 'self'; form-action 'self'">
     <meta name="referrer" content="strict-origin-when-cross-origin">
     <title>QUARTO DO LUCAS</title>
     <meta name="description" content="O quarto do Lucas na internet: recados, álbuns, diário e playlists no estilo orkut.">
@@ -12,7 +12,7 @@
     <link rel="apple-touch-icon" href="imagens/icone-180.png">
     <link rel="manifest" href="manifest.webmanifest">
     <meta name="theme-color" content="#3a6ea5">
-    <link rel="stylesheet" href="style.css?v=258">
+    <link rel="stylesheet" href="style.css?v=285">
 </head>
 <body>
 
@@ -178,6 +178,7 @@
                         </div>
 
                         <nav class="menuperfil">
+                            <a href="#natal" data-rota="natal" class="link-natal"><img class="ico" data-ico="gift_add" alt=""> Árvore de Natal. <img class="novo-gif" src="imagens/gifs/novo.gif" alt="NOVO!" width="40" height="20"></a>
                             <a href="#sobre" data-rota="sobre"><img class="ico" data-ico="heart" alt=""> Sobre mim.</a>
                             <a href="#photodump" data-rota="photodump"><img class="ico" data-ico="camera" alt=""> Photodump.</a>
                             <a href="#projetos" data-rota="projetos"><img class="ico" data-ico="wrench" alt=""> Projetos.</a>
@@ -565,7 +566,7 @@
             <button data-janela="fechar" class="fechar" title="Fechar">✕</button>
         </div>
     </div>
-    <iframe id="fazenda-frame" title="Fazenda do Lucas" data-src="fazenda/index.html?v=81" data-src-antiga="fazenda-antiga/index.html?v=36" allow="fullscreen"></iframe>
+    <iframe id="fazenda-frame" title="Fazenda do Lucas" data-src="fazenda/index.html?v=84" data-src-antiga="fazenda-antiga/index.html?v=36" allow="fullscreen"></iframe>
 </div>
 
 
@@ -698,6 +699,7 @@
     <button class="botao-iniciar" id="botao-iniciar"><span class="bandeira" aria-hidden="true"><i></i><i></i><i></i><i></i></span> iniciar</button>
     <div class="tarefas" id="tarefas"></div>
     <div class="bandeja">
+        <button type="button" class="volume-bandeja musica-natal-bandeja" id="musica-natal-bandeja" hidden title="Música de Natal"><img class="ico" data-ico="music" alt="Música de Natal"></button>
         <button type="button" class="volume-bandeja" id="volume-bandeja" title="Sons ligados (clique pra desligar)"><img class="ico" data-ico="sound" alt="Volume"></button>
         <button class="icone-net" id="icone-net" data-comando="internet" title="Conectado à internet (clique pra desconectar)"><img class="ico" data-ico="network_wireless" alt=""></button>
         <span class="estacao" id="estacao"></span>
@@ -776,6 +778,6 @@
 
 <script src="js/supabase.js"></script>
 
-<script src="script.js?v=460"></script>
+<script src="script.js?v=487"></script>
 </body>
 </html>

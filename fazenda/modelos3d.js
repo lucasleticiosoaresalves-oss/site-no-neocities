@@ -706,7 +706,19 @@ Object.assign(ICONES, {
             for (const [x, y] of [[-8, 5], [3, 9], [9, 4]]) { m3push(); m3mov(x, y, 10.3); m3cil(2.2, 2.2, .3, 6, '#c88a10'); m3pop(); }
         });
     },
-    pizza: c => { sombra(c, 24, 40, 18, 4, .3); icone3d(c, () => { m3cil(17, 17, 3, 10, '#e0a050'); m3push(); m3mov(0, 3, 0); m3cil(14.5, 14.5, .8, 10, '#e8c050'); m3pop(); for (const [x, z] of [[-6, -5], [6, -6], [0, 5], [-9, 4], [9, 4], [1, -1]]) { m3push(); m3mov(x, 4, z); m3cil(2.6, 2.6, 1, 6, '#c0302a'); m3pop(); } }, 34); },
+    // pizza no chao: massa, molho, queijo e calabresa em camadas (cada uma por cima da outra, igual a pizza da pizzaria)
+    pizza: c => {
+        sombra(c, 24, 40, 18, 4, .3);
+        icone3d(c, () => {
+            m3cil(17, 17, 3, 12, '#d89a3a');
+            m3mov(0, 3, 0);
+            m3decal(() => m3cil(14.5, 14.5, .6, 12, '#d8402a'), 40);
+            m3mov(0, .6, 0);
+            m3decal(() => m3cil(13, 13, .5, 12, '#f5d870'), 80);
+            m3mov(0, .5, 0);
+            m3decal(() => { for (const [x, z] of [[-6, -6], [5, -8], [8, 3], [-3, 7], [1, -1], [-9, 2], [6, 9]]) { m3push(); m3mov(x, 0, z); m3cil(2.8, 2.8, .5, 8, '#9e2416', '#b8321e'); m3pop(); } }, 120);
+        }, 34);
+    },
     pena: c => { sombra(c, 24, 42, 12, 3, .25); icone3d(c, () => { m3mov(0, 20, 0); m3rz(-.5); m3esf(5, 17, 1.6, '#f4f4f8', 4, 7); m3push(); m3mov(0, -20, 0); m3cil(.9, .9, 34, 4, '#8a96a0'); m3pop(); }); },
     travesseiro: c => { sombra(c, 24, 40, 18, 4, .3); icone3d(c, () => { m3mov(0, 9, 0); m3esf(21, 8, 15, '#eef2ff', 3, 6); m3push(); m3mov(-6, 5, 5); m3esf(2, 1, 2, '#ff9cc4', 2, 4); m3pop(); }, 36); },
     urso: c => { icone3d(c, () => { m3mov(0, 12, 0); m3esf(12, 11, 10, '#8a5630', 3, 7); m3push(); m3mov(-8, 10, 0); m3esf(4, 4, 3, '#7a4a26', 2, 5); m3pop(); m3push(); m3mov(8, 10, 0); m3esf(4, 4, 3, '#7a4a26', 2, 5); m3pop(); m3push(); m3mov(0, -3, 9); m3esf(5, 4, 3, '#dcb488', 2, 5); m3pop(); }, 34); jaulaDes2(c); },
