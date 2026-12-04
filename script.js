@@ -11589,6 +11589,50 @@ $('#musica-natal-bandeja')?.addEventListener('click', () => {
 });
 setTimeout(mostrarBotaoNatal, 0);
 
+// --- botoes 88x31 dos sites do neocities no rodape ---
+// [site, nome do site, arquivo em imagens/botoes]. quem nao tinha botao proprio ganhou um feito aqui no estilo windows antigo
+// sites que eu sigo (os que tambem me seguem ficam so nos queridinhos)
+const BOTOES_SEGUINDO = [
+    ["olliveen", "olliveen into the ollieverse", "olliveen.gif"],
+    ["lydels", "lydels", "lydels.gif"],
+    ["meyyebs", "STICKY HANDS", "meyyebs.gif"],
+    ["combatbaby", "bRYcE's SitE", "combatbaby.gif"],
+    ["lupinus", "Vampire's Nest", "lupinus.gif"],
+    ["monsieurdoll", "SCANNING BLUE !", "monsieurdoll.png"],
+    ["calzonie", "LOOK ALIVE, SUNSHINE!", "calzonie.gif"],
+    ["ughbees", "UGHBEES", "ughbees.gif"],
+    ["nomnomnami", "NomnomNami", "nomnomnami.gif"],
+    ["alienheadshitkid", "Alien Head Shit Kid", "alienheadshitkid.gif"],
+    ["berbardo", "berbardo", "berbardo.png"],
+    ["melankorin", "melankorin.net", "melankorin.gif"],
+    ["dorival", "Buteco do Dorival", "dorival.gif"],
+    ["falaalgumacoisajeff", "Fala alguma coisa, Jeff!", "falaalgumacoisajeff.png"],
+];
+// sites que me seguem
+const BOTOES_QUERIDINHOS = [
+    ["humanfinny", "the human finny", "humanfinny.jpg"],
+    ["aetherway", "Aetherway", "aetherway.gif"],
+    ["crystalsweb", "Crystal's Website", "crystalsweb.gif"],
+    ["hisahito", "angel's yaoi realm", "hisahito.gif"],
+    ["kuroi", "kuroiOS Desktop", "kuroi.png"],
+    ["dudaeletrohits", "duda.eletrohits", "dudaeletrohits.png"],
+    ["edhmr", "pensando aqui...", "edhmr.gif"],
+    ["phantasmagorya", "pieces of wonderland", "phantasmagorya.png"],
+    ["cyberstheb", "stheb", "cyberstheb.gif"],
+    ["pega-um", "Pega Um!", "pega-um.gif"],
+    ["anatelesetc", "anatelesetc", "anatelesetc.gif"],
+    ["devaneios-escritos", "Devaneios Escritos", "devaneios-escritos.png"],
+    ["sujeira", "sujeira", "sujeira.png"],
+];
+
+function paredeBotoes(lista) {
+    return lista.map(([site, nome, arquivo]) => `<a href="https://${site}.neocities.org" target="_blank" rel="noopener" title="${esc(nome)}"><img src="imagens/botoes/${arquivo}" alt="${esc(nome)}" width="88" height="31" loading="lazy"></a>`).join('');
+}
+if ($('#botoes-seguindo')) {
+    $('#botoes-seguindo').innerHTML = paredeBotoes(BOTOES_SEGUINDO);
+    $('#botoes-queridinhos').innerHTML = paredeBotoes(BOTOES_QUERIDINHOS);
+}
+
 // mewo (o gatinho do omori embaixo das visitas): clicando aparece o balao com a unica fala dele
 let esperaMewo;
 $('#mewo')?.addEventListener('click', () => {
