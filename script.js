@@ -3504,6 +3504,7 @@ function faixaListenbrainz(l, agora = false) {
     return {
         titulo: m.track_name || '',
         artista: m.artist_name || '',
+        disco: m.release_name || '',
         capa: capaDisco(mapa.caa_release_mbid, mapa.caa_id),
         agora,
         quando: l.listened_at ? l.listened_at * 1000 : Date.now(),
@@ -3514,17 +3515,28 @@ function faixaListenbrainz(l, agora = false) {
 // procura o disco pelo nome na busca do itunes; guarda pra nao ficar buscando de novo
 const capasAchadas = guardar.ler('capas-musicas', {});
 
-async function capaPorNome(titulo, artista) {
+async function buscarItunes(termo, limite) {
+    const url = `https://itunes.apple.com/search?entity=song&limit=${limite}&term=${encodeURIComponent(termo)}`;
+    const json = await fetch(url).then(r => (r.ok ? r.json() : null));
+    return json?.results || [];
+}
+
+async function capaPorNome(titulo, artista, disco = '') {
     const chave = (artista + ' - ' + titulo).toLowerCase();
     if (chave in capasAchadas) return capasAchadas[chave];
     // tira o "- 2011 Remaster" e coisas assim que atrapalham a busca
     const limpo = titulo.replace(/\s+-\s+.*(remaster|version|vers[aã]o|mix|edit|live|ao vivo).*$/i, '').replace(/\s*\(.*?\)\s*/g, ' ').trim();
+    const nomeArtista = artista.toLowerCase().split(/[,&]/)[0].trim();
+    const doArtista = r => (r.artistName || '').toLowerCase().includes(nomeArtista);
     try {
-        const url = `https://itunes.apple.com/search?entity=song&limit=5&term=${encodeURIComponent(artista + ' ' + limpo)}`;
-        const json = await fetch(url).then(r => (r.ok ? r.json() : null));
-        const lista = json?.results || [];
-        const mesmo = lista.find(r => (r.artistName || '').toLowerCase().includes(artista.toLowerCase().split(/[,&]/)[0].trim())) || lista[0];
-        capasAchadas[chave] = mesmo?.artworkUrl100 ? mesmo.artworkUrl100.replace('100x100bb', '250x250bb') : '';
+        // 1) a propria musica
+        let achada = (await buscarItunes(artista + ' ' + limpo, 5)).find(doArtista);
+        // 2) se a musica nao ta no itunes, procura o disco dela entre as musicas do artista
+        if (!achada && disco) {
+            const nomeDisco = disco.toLowerCase();
+            achada = (await buscarItunes(artista, 50)).find(r => doArtista(r) && (r.collectionName || '').toLowerCase().includes(nomeDisco));
+        }
+        capasAchadas[chave] = achada?.artworkUrl100 ? achada.artworkUrl100.replace('100x100bb', '250x250bb') : '';
     } catch {
         return ''; // sem internet ou bloqueado: tenta de novo depois
     }
@@ -3533,7 +3545,7 @@ async function capaPorNome(titulo, artista) {
 }
 
 async function completarCapas(faixas) {
-    await Promise.all(faixas.filter(f => !f.capa && f.titulo && f.artista).map(async f => { f.capa = await capaPorNome(f.titulo, f.artista); }));
+    await Promise.all(faixas.filter(f => !f.capa && f.titulo && f.artista).map(async f => { f.capa = await capaPorNome(f.titulo, f.artista, f.disco); }));
 }
 
 async function carregarOuvindo() {
@@ -3543,9 +3555,12 @@ async function carregarOuvindo() {
     try {
         const [tocando, ultimas] = await Promise.all([
             lerListenbrainz(`/user/${quem}/playing-now`),
-            lerListenbrainz(`/user/${quem}/listens?count=8`),
+            lerListenbrainz(`/user/${quem}/listens?count=25`),
         ]);
-        const faixas = (ultimas?.payload?.listens || []).map(l => faixaListenbrainz(l));
+        // historico: so o que o listenbrainz importou do spotify (com capa e tudo);
+        // o pano scrobbler fica so pro "tocando agora", assim nada aparece repetido
+        const doSpotify = (ultimas?.payload?.listens || []).filter(l => !/pano/i.test(l.track_metadata?.additional_info?.submission_client || ''));
+        const faixas = doSpotify.map(l => faixaListenbrainz(l));
         const agora = tocando?.payload?.listens?.[0];
         if (agora) {
             const f = faixaListenbrainz(agora, true);
@@ -3574,7 +3589,7 @@ async function contarMaisOuvida(usuario) {
     const contagem = new Map();
     for (const l of json?.payload?.listens || []) {
         const m = l.track_metadata || {};
-        if (!m.track_name) continue;
+        if (!m.track_name || /pano/i.test(m.additional_info?.submission_client || '')) continue;
         const chave = (m.artist_name + ' - ' + m.track_name).toLowerCase();
         const mapa = m.mbid_mapping || {};
         const atual = contagem.get(chave) || { track_name: m.track_name, artist_name: m.artist_name, listen_count: 0, caa_release_mbid: mapa.caa_release_mbid, caa_id: mapa.caa_id };
