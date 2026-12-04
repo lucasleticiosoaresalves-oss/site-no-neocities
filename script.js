@@ -3510,6 +3510,32 @@ function faixaListenbrainz(l, agora = false) {
     };
 }
 
+// quando o listenbrainz nao sabe a capa (o pano scrobbler so manda nome e artista),
+// procura o disco pelo nome na busca do itunes; guarda pra nao ficar buscando de novo
+const capasAchadas = guardar.ler('capas-musicas', {});
+
+async function capaPorNome(titulo, artista) {
+    const chave = (artista + ' - ' + titulo).toLowerCase();
+    if (chave in capasAchadas) return capasAchadas[chave];
+    // tira o "- 2011 Remaster" e coisas assim que atrapalham a busca
+    const limpo = titulo.replace(/\s+-\s+.*(remaster|version|vers[aã]o|mix|edit|live|ao vivo).*$/i, '').replace(/\s*\(.*?\)\s*/g, ' ').trim();
+    try {
+        const url = `https://itunes.apple.com/search?entity=song&limit=5&term=${encodeURIComponent(artista + ' ' + limpo)}`;
+        const json = await fetch(url).then(r => (r.ok ? r.json() : null));
+        const lista = json?.results || [];
+        const mesmo = lista.find(r => (r.artistName || '').toLowerCase().includes(artista.toLowerCase().split(/[,&]/)[0].trim())) || lista[0];
+        capasAchadas[chave] = mesmo?.artworkUrl100 ? mesmo.artworkUrl100.replace('100x100bb', '250x250bb') : '';
+    } catch {
+        return ''; // sem internet ou bloqueado: tenta de novo depois
+    }
+    guardar.salvar('capas-musicas', capasAchadas);
+    return capasAchadas[chave];
+}
+
+async function completarCapas(faixas) {
+    await Promise.all(faixas.filter(f => !f.capa && f.titulo && f.artista).map(async f => { f.capa = await capaPorNome(f.titulo, f.artista); }));
+}
+
 async function carregarOuvindo() {
     const { usuario } = DADOS.listenbrainz;
     if (!usuario) return;
@@ -3530,6 +3556,7 @@ async function carregarOuvindo() {
         }
         // a lista gira: a mais nova entra em cima e a mais velha sai
         ouvindo.faixas = faixas.slice(0, 7);
+        await completarCapas(ouvindo.faixas);
         guardar.salvar('ouvindo', ouvindo.faixas);
         ouvindo.erro = false;
     } catch (erro) {
@@ -3550,6 +3577,7 @@ async function carregarMaisOuvida() {
         if (!t) return;
         const faixa = { titulo: t.track_name, artista: t.artist_name || '', vezes: Number(t.listen_count) || 0, capa: capaDisco(t.caa_release_mbid, t.caa_id) };
         faixa.capa ||= ouvindo.faixas.find(f => f.titulo === faixa.titulo && f.capa)?.capa || '';
+        if (!faixa.capa && faixa.artista) faixa.capa = await capaPorNome(faixa.titulo, faixa.artista);
         ouvindo.semana = faixa;
         guardar.salvar('mais-ouvida', faixa);
         preencherOuvindo();
