@@ -3568,12 +3568,31 @@ async function carregarOuvindo() {
 }
 
 // musica que eu mais ouvi nos ultimos 7 dias
+async function contarMaisOuvida(usuario) {
+    const desde = Math.floor(Date.now() / 1000) - 7 * 86400;
+    const json = await lerListenbrainz(`/user/${encodeURIComponent(usuario)}/listens?count=1000&min_ts=${desde}`);
+    const contagem = new Map();
+    for (const l of json?.payload?.listens || []) {
+        const m = l.track_metadata || {};
+        if (!m.track_name) continue;
+        const chave = (m.artist_name + ' - ' + m.track_name).toLowerCase();
+        const mapa = m.mbid_mapping || {};
+        const atual = contagem.get(chave) || { track_name: m.track_name, artist_name: m.artist_name, listen_count: 0, caa_release_mbid: mapa.caa_release_mbid, caa_id: mapa.caa_id };
+        atual.listen_count++;
+        contagem.set(chave, atual);
+    }
+    // a lista vem da mais nova pra mais velha, entao no empate ganha a mais recente
+    return [...contagem.values()].reduce((melhor, t) => (!melhor || t.listen_count > melhor.listen_count ? t : melhor), null);
+}
+
 async function carregarMaisOuvida() {
     const { usuario } = DADOS.listenbrainz;
     if (!usuario) return;
     try {
         const json = await lerListenbrainz(`/stats/user/${encodeURIComponent(usuario)}/recordings?range=week&count=1`);
-        const t = json?.payload?.recordings?.[0];
+        // as estatisticas do listenbrainz demoram dias pra ficar prontas (conta nova da 204),
+        // entao se nao vier nada eu mesmo conto as musicas ouvidas nos ultimos 7 dias
+        const t = json?.payload?.recordings?.[0] || await contarMaisOuvida(usuario);
         if (!t) return;
         const faixa = { titulo: t.track_name, artista: t.artist_name || '', vezes: Number(t.listen_count) || 0, capa: capaDisco(t.caa_release_mbid, t.caa_id) };
         faixa.capa ||= ouvindo.faixas.find(f => f.titulo === faixa.titulo && f.capa)?.capa || '';
