@@ -3707,6 +3707,23 @@ body.cel-app-janela #minado .placar-minado { max-width: 360px; margin: 0 auto 6p
 .enfeite-natal:hover svg, .enfeite-natal:focus-visible svg { transform: scale(1.25); filter: drop-shadow(0 0 4px #fff35a); }
 @keyframes balanca-natal { 0%, 100% { rotate: -6deg; } 50% { rotate: 6deg; } }
 .dino-natal { position: absolute; z-index: 2; left: 4%; bottom: 6%; transform: translateX(-50%); }
+/* o dino fica escondido e so sobe pra dar feliz natal quando penduram um enfeite */
+.dino-natal { opacity: 0; visibility: hidden; transition: opacity .4s, visibility .4s; }
+.dino-natal.aparece { opacity: 1; visibility: visible; animation: dino-sobe .5s ease-out; }
+@keyframes dino-sobe { from { transform: translate(-50%, 30px); } to { transform: translateX(-50%); } }
+.dino-natal.pula { animation: dino-pula .7s ease-in forwards; transition: none; }
+.dino-natal.pula .balao-dino { display: none; }
+@keyframes dino-pula {
+    0% { transform: translateX(-50%); opacity: 1; }
+    25% { transform: translate(-50%, 6px) scaleY(.85); opacity: 1; }
+    60% { transform: translate(-50%, -70px); opacity: 1; }
+    100% { transform: translate(-50%, -110px); opacity: 0; }
+}
+.balao-dino {
+    position: absolute; bottom: 100%; left: 50%; margin-bottom: 4px; padding: 4px 8px; white-space: nowrap;
+    background: #fff; color: #c0392b; border: 2px solid #c0392b; border-radius: 10px; font: bold 12px Verdana, sans-serif;
+}
+.balao-dino::after { content: ""; position: absolute; top: 100%; left: 40%; border: 6px solid transparent; border-top-color: #c0392b; }
 .presentes-natal { position: absolute; z-index: 2; left: 0; right: 0; bottom: 6%; height: 0; }
 .presentes-natal svg { position: absolute; bottom: -1px; width: auto; transform: translateX(-50%); }
 .paginas-natal { position: relative; z-index: 2; display: flex; justify-content: center; align-items: center; gap: 10px; margin-top: 10px; font: bold 12px Verdana, sans-serif; }
@@ -3762,6 +3779,7 @@ body.cel-app-janela #minado .placar-minado { max-width: 360px; margin: 0 auto 6p
 /* arvore no lugar dos enfeites do dia (tema de natal) */
 .arvore-mini { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 14px 0 6px; text-decoration: none; }
 .arvore-mini-desenho { position: relative; display: block; width: 120px; aspect-ratio: 84 / 100; transition: transform .15s; }
+.arvore-mini-desenho { container-type: inline-size; }
 .arvore-mini-desenho img { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; }
 .arvore-mini:hover .arvore-mini-desenho { transform: scale(1.06); }
 .arvore-mini small { color: #c0392b; font-weight: bold; }

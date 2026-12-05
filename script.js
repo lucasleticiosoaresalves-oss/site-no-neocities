@@ -1174,10 +1174,15 @@ function cartinhasAbertas() {
     return souDono || (agora.getMonth() === 11 && agora.getDate() >= 24) || agora.getMonth() === 0;
 }
 
+// os presentes no pe da arvore (na pequena o tamanho acompanha a largura da arvore)
+function presentesArvoreHTML(pequena = false) {
+    return `<div class="presentes-natal" aria-hidden="true">${PRESENTES_PE.map(([cor, x, alto, frente]) => enfeiteSVG(PRESENTES_NATAL[cor], 4).replace('<svg', `<svg style="left:${x}%;height:${pequena ? `${(alto / 3.3).toFixed(1)}cqw` : `${alto}px`};z-index:${frente ? 3 : 1}"`)).join('')}</div>`;
+}
+
 // a arvorezinha da lateral: mesma arvore, com os enfeites da primeira arvore (sem os nomes)
 function arvoreMiniHTML() {
     const enfeites = [...natal.todos()].reverse().slice(0, LUGARES_NATAL.length);
-    return `<img src="imagens/natal/arvore.png" alt="Árvore de Natal" width="84" height="100" draggable="false">${luzesArvoreSVG()}`
+    return `<img src="imagens/natal/arvore.png" alt="Árvore de Natal" width="84" height="100" draggable="false">${luzesArvoreSVG()}${presentesArvoreHTML(true)}`
         + enfeites.map((r, i) => `<span class="enfeite-mini" style="left:${LUGARES_NATAL[i][0]}%;top:${LUGARES_NATAL[i][1]}%">${enfeiteSVG(r.enfeite, 1)}</span>`).join('');
 }
 
@@ -1215,8 +1220,8 @@ function paginaNatal() {
                     <div class="arvore-natal">
                         <img class="arvore-natal-img" src="imagens/natal/arvore.png" alt="Árvore de Natal" width="84" height="100" draggable="false">
                         ${luzesArvoreSVG()}
-                        <div class="dino-natal" aria-hidden="true">${dinoNatalSVG(76)}</div>
-                        <div class="presentes-natal" aria-hidden="true">${PRESENTES_PE.map(([cor, x, alto, frente]) => enfeiteSVG(PRESENTES_NATAL[cor], 4).replace('<svg', `<svg style="left:${x}%;height:${alto}px;z-index:${frente ? 3 : 1}"`)).join('')}</div>
+                        <div class="dino-natal" aria-hidden="true"><span class="balao-dino">Feliz Natal!</span>${dinoNatalSVG(76)}</div>
+                        ${presentesArvoreHTML()}
                         ${daqui.map((r, i) => `<button type="button" class="enfeite-natal" data-enfeite-natal="${r.id}" style="left:${LUGARES_NATAL[i][0]}%;top:${LUGARES_NATAL[i][1]}%;--atraso:${(i % 7) * -0.4}s" title="${esc(r.autor)}">${enfeiteSVG(r.enfeite, 2.5)}<span>${esc(r.autor)}</span></button>`).join('')}
                     </div>
 
@@ -1290,6 +1295,22 @@ document.addEventListener('click', e => {
     }
 });
 
+// o dino so aparece quando alguem pendura um enfeite, deseja feliz natal e vai embora
+let esperaDino;
+function dinoFelizNatal() {
+    const dino = $('.dino-natal');
+    if (!dino) return;
+    clearTimeout(esperaDino);
+    dino.classList.remove('aparece', 'pula');
+    void dino.offsetWidth; // reinicia a animacao se ja tava aparecendo
+    dino.classList.add('aparece');
+    // depois de desejar feliz natal ele da um pulo e some
+    esperaDino = setTimeout(() => {
+        dino.classList.add('pula');
+        esperaDino = setTimeout(() => dino.classList.remove('aparece', 'pula'), 700);
+    }, 5000);
+}
+
 document.addEventListener('submit', async e => {
     if (e.target.id !== 'form-natal') return;
     e.preventDefault();
@@ -1307,6 +1328,7 @@ document.addEventListener('submit', async e => {
         tocarSom('tcharam');
         mostrarPagina();
         atualizarArvoreMini();
+        dinoFelizNatal();
         dialogo({ titulo: 'Árvore de Natal', icone: 'award_star_gold_1', texto: `Enfeite pendurado! (Y)\nSeu recado vira ${ENFEITES_NATAL[arvore.escolhido].nome.toLowerCase()} na árvore${cartinhasAbertas() ? '.' : ' e o ' + DADOS.nome + ' lê no Natal.'}` });
     } catch (erro) {
         botao.disabled = false;
@@ -3506,6 +3528,7 @@ function faixaListenbrainz(l, agora = false) {
         artista: m.artist_name || '',
         disco: m.release_name || '',
         capa: capaDisco(mapa.caa_release_mbid, mapa.caa_id),
+        spotify: m.additional_info?.spotify_id || '',
         agora,
         quando: l.listened_at ? l.listened_at * 1000 : Date.now(),
     };
@@ -3544,8 +3567,29 @@ async function capaPorNome(titulo, artista, disco = '') {
     return capasAchadas[chave];
 }
 
+// capa direto do spotify (quando o listenbrainz sabe qual e a musica la): rapida e toda musica tem
+async function capaSpotify(link) {
+    const chave = 'spotify:' + link;
+    if (chave in capasAchadas) return capasAchadas[chave];
+    try {
+        const json = await fetch('https://open.spotify.com/oembed?url=' + encodeURIComponent(link)).then(r => (r.ok ? r.json() : null));
+        capasAchadas[chave] = json?.thumbnail_url || '';
+    } catch {
+        return '';
+    }
+    guardar.salvar('capas-musicas', capasAchadas);
+    return capasAchadas[chave];
+}
+
+// ordem: spotify, depois itunes, e por ultimo o cover art archive do listenbrainz
+// (o cover art archive as vezes demora uns 8 segundos pra abrir a imagem e fica o quadrado vazio)
 async function completarCapas(faixas) {
-    await Promise.all(faixas.filter(f => !f.capa && f.titulo && f.artista).map(async f => { f.capa = await capaPorNome(f.titulo, f.artista, f.disco); }));
+    // a que ta tocando agora (pano) nao tem o link do spotify: pega de outra igual no historico
+    for (const f of faixas) f.spotify ||= faixas.find(x => x.titulo === f.titulo && x.spotify)?.spotify || '';
+    await Promise.all(faixas.filter(f => f.titulo && f.artista).map(async f => {
+        const caa = f.capa;
+        f.capa = (f.spotify && await capaSpotify(f.spotify)) || (await capaPorNome(f.titulo, f.artista, f.disco)) || caa;
+    }));
 }
 
 async function carregarOuvindo() {
@@ -3610,7 +3654,8 @@ async function carregarMaisOuvida() {
         const t = json?.payload?.recordings?.[0] || await contarMaisOuvida(usuario);
         if (!t) return;
         const faixa = { titulo: t.track_name, artista: t.artist_name || '', vezes: Number(t.listen_count) || 0, capa: capaDisco(t.caa_release_mbid, t.caa_id) };
-        faixa.capa ||= ouvindo.faixas.find(f => f.titulo === faixa.titulo && f.capa)?.capa || '';
+        // usa a mesma capa do historico (spotify/itunes), que abre mais rapido que a do cover art archive
+        faixa.capa = ouvindo.faixas.find(f => f.titulo === faixa.titulo && f.capa)?.capa || faixa.capa;
         if (!faixa.capa && faixa.artista) faixa.capa = await capaPorNome(faixa.titulo, faixa.artista);
         ouvindo.semana = faixa;
         guardar.salvar('mais-ouvida', faixa);
