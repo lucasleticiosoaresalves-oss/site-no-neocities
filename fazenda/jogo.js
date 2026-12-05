@@ -2025,7 +2025,7 @@ function renderCulto(el) {
         <div class="culto-caixas">
             <div class="culto-caixa"><div class="presente-icones">${presenteDisponivel() ? iconesPresente(pr) : ic('interrogacao')}</div><b>Presente semanal</b>
                 ${presenteDisponivel() ? `<small>Hoje é fim de semana! O cavalo giratório trouxe <b>${pr.nome}</b>: ${pr.estrelas} estrelas + bênção por ${pr.fases} fases.</small><button class="bt-azul verde" data-agradecer>Obrigado, cavalo giratório!</button>`
-            : `<small>Você já agradeceu ${semanaCulto() ? 'neste fim de semana' : 'esta semana'}. O próximo presente chega ${dias === 1 ? 'amanhã (sábado)' : `no sábado (falta${dias > 1 ? 'm' : ''} ${dias} dias)`}.</small>`}</div>
+            : `<small>${semanaCulto() ? 'Você já agradeceu neste fim de semana. O próximo presente' : 'O cavalo giratório só dá presente no fim de semana. O próximo'} chega ${dias === 1 ? 'amanhã (sábado)' : `no sábado (falta${dias > 1 ? 'm' : ''} ${dias} dias)`}.</small>`}</div>
             <div class="culto-caixa">${ic('obj:animal:cavalo')}<b>Missão extra ${m ? ic(NOME_MEDALHA[m], 'class="mini"') : ''}</b>
                 <small>O cavalo giratório gira no pasto e solta cestas de maçãs. Uma vez por dia, até ${estrelasDa(3, FASE_EXTRA)} estrelas!</small>
                 ${missaoDisponivel() ? '<button class="bt-azul" data-missao>Jogar missão de hoje</button>' : `<button class="bt-azul" disabled>Feita! Volte em ${tempoAteAmanha()}</button>`}</div>
