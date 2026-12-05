@@ -9507,6 +9507,17 @@ const AJUDA_JUJUBA = [
     { id: 'celular', pergunta: 'Tem versão de celular?', chaves: 'celular telefone mobile android modo pc computador',
         resposta: () => cel.ativo ? 'Você já tá nela! Pra voltar pro computador, vai em Configurações > Interface de computador.' : 'Tem! Em tela de toque aparece o "Modo celular" no menu Iniciar. Fica igualzinho um celular antigo.',
         ir: { comando: 'modo-celular', texto: 'Abrir o modo celular', soToque: true } },
+    { id: 'atalho', pergunta: 'Como coloco o site como atalho?', chaves: 'atalho atalhos icone instalar app aplicativo tela inicial area trabalho favorito favoritos salvar',
+        resposta: () => {
+            const ua = navigator.userAgent;
+            const pronto = pedidoInstalar ? ' Ou é só tocar no botão aqui embaixo que eu instalo pra você!' : '';
+            // iphone e ipad (o ipad novo diz que e mac, mas tem tela de toque)
+            if (/iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1))
+                return 'No iPhone: abre o site no Safari, toca no botão de compartilhar (o quadradinho com a setinha pra cima) e escolhe "Adicionar à Tela de Início". Aí o Quarto do Lucas vira um ícone junto dos seus apps!';
+            if (/Android/.test(ua))
+                return 'No Android: abre o site no Chrome, toca nos três pontinhos lá em cima e escolhe "Adicionar à tela inicial" (ou "Instalar app"). Aí o Quarto do Lucas vira um ícone junto dos seus apps!' + pronto;
+            return 'No computador: no Chrome ou no Edge, clica nos três pontinhos lá em cima e procura "Instalar" ou "Criar atalho". Também dá pra arrastar o cadeadinho do lado do endereço pra área de trabalho. E pra só salvar nos favoritos, aperta Ctrl+D!' + pronto;
+        }, ir: { comando: 'instalar', texto: 'Instalar agora' } },
     { id: 'lucas', pergunta: 'Quem é o Lucas?', chaves: 'lucas quem dono sobre perfil ele idade',
         resposta: () => `Ele é o dono desse quarto! ${DADOS.sobre?.[0] ? DADOS.sobre[0].slice(0, 140) + (DADOS.sobre[0].length > 140 ? '...' : '') : ''}`, ir: { rota: 'sobre' } },
     { id: 'piada', pergunta: 'Me conta uma piada', chaves: 'piada piadas rir engracado graca humor',
@@ -9534,7 +9545,7 @@ function responderAjuda(id) {
     if (!item) return;
     const botoes = [];
     const ir = item.ir;
-    const podeIr = ir && !(ir.soPc && cel.ativo) && !(ir.soToque && (cel.ativo || !celularPossivel()));
+    const podeIr = ir && !(ir.soPc && cel.ativo) && !(ir.soToque && (cel.ativo || !celularPossivel())) && !(ir.comando === 'instalar' && !pedidoInstalar);
     if (podeIr) botoes.push({ texto: ir.texto || 'Me leva lá', acao: 'ir:' + item.id });
     if (item.maisUma) botoes.push({ texto: 'Outra!', acao: 'topico:' + item.id });
     botoes.push({ texto: 'Outra pergunta', acao: 'ajuda' });
@@ -9554,7 +9565,22 @@ function irAjuda(id) {
     if (ir.comando === 'internet') alternarInternet();
     if (ir.comando === 'modo-celular') entrarModoCelular(true);
     if (ir.comando === 'esconder') esconderAssistente();
+    if (ir.comando === 'instalar' && pedidoInstalar) {
+        pedidoInstalar.prompt();
+        pedidoInstalar.userChoice.then(r => {
+            if (r.outcome === 'accepted') assistenteFalar('Pronto! Agora o Quarto do Lucas tem um ícone só dele. Volta sempre!');
+        });
+        pedidoInstalar = null;
+    }
 }
+
+// o navegador avisa quando da pra instalar o site como app: a jujuba guarda isso pro botao "instalar agora"
+let pedidoInstalar = null;
+window.addEventListener('beforeinstallprompt', e => {
+    e.preventDefault();
+    pedidoInstalar = e;
+});
+window.addEventListener('appinstalled', () => { pedidoInstalar = null; });
 
 // palavras que nao ajudam a achar nada
 const PALAVRAS_VAZIAS = new Set('como onde quando qual quais que quem pra para por com sem uma umas uns dos das nos nas pelo pela isso esse essa este esta aqui ali voce vc eu meu minha seu sua tem ter faz fazer faco consigo posso pode quero queria gostaria preciso saber ajuda ajudar site lucas jujuba favor obrigado oi ola tudo bem entao ai'.split(' '));
@@ -9566,7 +9592,8 @@ const SINONIMOS_JUJUBA = {
     tv: 'tv televisao canal desenho filme video assistir youtube', musica: 'musica musicas som cancao spotify playlist ouvir ouvindo',
     fazenda: 'fazenda jogo jogar grama poco bicho galinha vaca porco urso caminhao fabrica', dino: 'dino dinossauro escondido offline internet caiu',
     segredo: 'secreto secreta senha calculadora segredo', papel: 'papel parede fundo wallpaper tema',
-    celular: 'celular telefone mobile android tela toque', lucas: 'lucas dono quem idade aniversario',
+    celular: 'celular telefone mobile android tela toque', atalho: 'atalho icone instalar app aplicativo inicio inicial favorito favoritar salvar baixar criar',
+    lucas: 'lucas dono quem idade aniversario',
     piada: 'piada piadas rir engracado graca', dica: 'dica dicas conselho', jujuba: 'voce jujuba agua viva assistente clippy',
     sumir: 'sumir esconder sair fechar embora chata desligar',
 };

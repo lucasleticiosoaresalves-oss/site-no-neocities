@@ -2902,6 +2902,14 @@ body.cel-nativo .conteudo { padding: 0 !important; gap: 0 !important; display: b
 body.cel-nativo #central { font-size: 15px; line-height: 1.4; }
 body.cel-nativo .area-pagina, body.cel-nativo .pagina-site { padding: 0 !important; margin: 0 !important; background: #f2f2f2 !important; border: 0 !important; box-shadow: none !important; }
 body.cel-nativo .faixa-comemorativa { margin: 0 !important; }
+/* no celular o varal some, entao a folga que ele deixava em cima tambem some (antes sobrava um vao cinza) */
+body.modo-celular[class*="tema-"] .area-trabalho { padding-top: 0 !important; }
+/* faixa da data dentro dos apps: menor e numa linha so, sem os gifs do lado pra nao ficar espremida */
+body.cel-app .faixa-comemorativa { gap: 8px; padding: 6px 8px; }
+body.cel-app .faixa-comemorativa .gif-faixa { display: none; }
+body.cel-app .faixa-comemorativa .lado-faixa .pixel { width: 28px; height: auto; }
+body.cel-app .faixa-comemorativa .wordart { font-size: 19px; -webkit-text-stroke: 1px #000; }
+body.cel-app .faixa-comemorativa .sub-faixa { margin-top: 2px; font-size: 11px; }
 .app-nativo { min-height: calc(100vh - 114px); padding-bottom: 16px; background: #f2f2f2; color: #222; font-family: Roboto, "Helvetica Neue", Arial, sans-serif; }
 .app-nativo.com-compor { padding-bottom: 150px; }
 .secao-cel { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin: 0 10px; padding: 16px 4px 5px; border-bottom: 1px solid #0099cc; color: #0099cc; font-size: 13px; font-weight: bold; text-transform: uppercase; }
