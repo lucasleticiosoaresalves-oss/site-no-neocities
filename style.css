@@ -3567,7 +3567,8 @@ body.cel-app-janela #minado .placar-minado { max-width: 360px; margin: 0 auto 6p
 /* nyan cat atravessando o rodape */
 .rodape-site { position: relative; overflow: hidden; }
 .nyan-cat { position: absolute; top: 2px; left: 0; z-index: 2; display: flex; align-items: center; pointer-events: none; animation: nyan-passa 11s linear infinite; }
-.gato-nyan { width: 68px; height: 42px; flex: none; image-rendering: pixelated; }
+/* o arco-iris tem animacao (transform), entao ele pintava por cima do gato e cobria o rabinho: o gato fica na frente */
+.gato-nyan { position: relative; z-index: 1; width: 68px; height: 42px; flex: none; image-rendering: pixelated; }
 /* arco-iris em degraus, saindo de tras da torrada (no gif ela comeca 16px pra dentro, de 2px a 34px de altura) */
 .arco-nyan { display: flex; align-self: flex-start; margin: 3px -16px 0 0; flex: none; }
 .arco-nyan i {
