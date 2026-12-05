@@ -309,6 +309,12 @@ function corDoNome(nome) {
     return CORES_AVATAR[soma % CORES_AVATAR.length];
 }
 
+// nome igual ao do dono (sem ligar pra maiuscula, acento e espaco)
+function ehNomeDoDono(nome) {
+    const chave = semAcento(String(nome || '').trim());
+    return Boolean(chave) && chave === semAcento(String(DADOS.nome || '').trim());
+}
+
 // amigo cadastrado com esse nome (sem ligar pra maiuscula e acento)
 function amigoPeloNome(nome) {
     const chave = semAcento(String(nome || '').trim());
@@ -317,6 +323,9 @@ function amigoPeloNome(nome) {
 }
 
 function avatar(nome, classe = '', boneco = numeroBoneco(nome)) {
+    // o dono do site usa a foto de perfil dele, igual os amigos usam a foto que salvaram
+    const fotoDono = imagemSegura(DADOS.foto);
+    if (fotoDono && ehNomeDoDono(nome)) return `<img class="avatar foto-amigo ${classe}" src="${esc(fotoDono)}" alt="" title="${esc(DADOS.nome)}, o dono do quarto">`;
     const cadastrado = amigoPeloNome(nome);
     const foto = cadastrado && imagemSegura(cadastrado.foto);
     if (foto) return `<img class="avatar foto-amigo ${classe}" src="${esc(foto)}" alt="" title="${esc(cadastrado.nome)} é amigo do ${esc(DADOS.nome)}">`;
@@ -4757,7 +4766,7 @@ function desenharZap() {
     conversa.innerHTML = `<p><span class="quem dono-zap">${esc(DADOS.nome)} diz:</span>${textoRico(DADOS.zapBoasVindas)}</p>`
         + mensagensZap().map(m => (m.texto === '/atencao'
             ? `<p class="sistema">${esc(m.nome)} chamou a atenção!${apagar(m)}</p>`
-            : `<p><span class="quem ${m.dono ? 'dono-zap' : ''}">${!m.dono && amigoPeloNome(m.nome) ? avatar(m.nome, 'mini-zap') + ' ' : ''}${esc(m.nome)}${m.dono ? ' ' + icone('award_star_gold_1') : ''} diz: <small>${horaZap(m)}</small></span>${textoRico(m.texto)}${apagar(m)}</p>`)).join('');
+            : `<p><span class="quem ${m.dono ? 'dono-zap' : ''}">${m.dono || amigoPeloNome(m.nome) ? avatar(m.nome, 'mini-zap') + ' ' : ''}${esc(m.nome)}${m.dono ? ' ' + icone('award_star_gold_1') : ''} diz: <small>${horaZap(m)}</small></span>${textoRico(m.texto)}${apagar(m)}</p>`)).join('');
     if (noFim) conversa.scrollTop = conversa.scrollHeight;
 }
 
@@ -8002,6 +8011,10 @@ async function enviarFormulario(form) {
     // robo preenche o campo escondido, gente de verdade nem ve ele
     if (dados.site) return;
     if (['recado', 'depoimento', 'desenho', 'amigo'].includes(tipo) && !souDono) {
+        // o nome do dono (que mostra a foto dele) so o dono usa, igual no zap
+        if (ehNomeDoDono(dados.autor || dados.nome)) {
+            return dialogo({ titulo: 'Ops!', icone: 'error', texto: 'Esse nome é do dono do site. Escolhe outro :P' });
+        }
         if (Date.now() - ultimoEnvio < 15000) {
             return dialogo({ titulo: 'Calma!', icone: 'information', texto: 'Espera uns segundinhos antes de mandar de novo.' });
         }
