@@ -11755,8 +11755,13 @@ const BOTOES_SEGUINDO = [
     ["berbardo", "berbardo", "berbardo.png"],
     ["melankorin", "melankorin.net", "melankorin.gif"],
     ["dorival", "Buteco do Dorival", "dorival.gif"],
+    ["coredreamz", "Coredreamz", "coredreamz.gif"],
     ["falaalgumacoisajeff", "Fala alguma coisa, Jeff!", "falaalgumacoisajeff.png"],
     ["evilfleurs", "my machine", "evilfleurs.gif"],
+    ["irony-machine", "Irony Machine", "irony-machine.png"],
+    ["pkarts", "PK", "pkarts.gif"],
+    ["sabrin", "sabrin.party", "sabrin.gif"],
+    ["vinizinho", "vinizone", "vinizinho.png"],
 ];
 // sites que me seguem
 const BOTOES_QUERIDINHOS = [
@@ -11773,6 +11778,7 @@ const BOTOES_QUERIDINHOS = [
     ["anatelesetc", "anatelesetc", "anatelesetc.gif"],
     ["devaneios-escritos", "Devaneios Escritos", "devaneios-escritos.png"],
     ["mlklucasb", "webcorner", "mlklucasb.png"],
+    ["fi-do-manin", "Fidomanin", "fi-do-manin.png"],
     ["sujeira", "sujeira", "sujeira.png"],
 ];
 
